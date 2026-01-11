@@ -8,7 +8,7 @@ Code execution runs through Docker. To set up Docker for code execution, run:
 docker build -t agent-docker docker/
 ```
 
-Paper search is a tool (currently not included in any agent) that uses OCR to read research papers and a vector database to search through them. Before running OCR, you need to set up the OCR model by running:
+Paper search is a tool (currently not included in any agent) that uses OCR to read research papers. Before running OCR, you need to set up the OCR model by running:
 ```bash
 CUDA_VISIBLE_DEVICES=0,1 nohup vllm serve deepseek-ai/DeepSeek-OCR \
   --tensor-parallel-size 2 \
