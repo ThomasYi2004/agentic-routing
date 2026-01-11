@@ -1,0 +1,65 @@
+"""This module defines the base Agent class for solving math problems."""
+
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, override
+
+from loguru import logger
+from tqdm import tqdm
+
+from agent_route.agents import BaseSolver, SelfcheckAgent, EulerAgent, MathAgent, StaticMathAgent, DeepSeekMathAgent
+
+
+class AgentPool(BaseSolver):
+    """
+    A solver that manages a pool of agents to solve problems.
+    """
+
+    AGENT_CLASSES = {"selfcheck": SelfcheckAgent, 
+                     "math_agent": MathAgent, "static_math_agent": StaticMathAgent, 
+                     "deepseek_agent": DeepSeekMathAgent, "euler": EulerAgent}  # Add other agent classes as needed
+
+    def __init__(self, solver_config):
+        super().__init__(solver_config)
+
+        # AgentPool handles multithreading, individual agents use
+        # model_config["concurrent_requests"] internally, but usually send 1 query at a time to APIClient.
+        self.scaffold_config = self.solver_config["scaffold_config"]
+        self.n_threads = self.scaffold_config.get("n_threads", 1)
+        self.AGENT_CLASS = AgentPool.AGENT_CLASSES[self.scaffold_config["scaffold_name"]]
+
+    def _run_agent(self, batch_idx: int, problem_idx: int, run_idx: int, stmt: str):
+        agent = self.AGENT_CLASS(
+            batch_idx=batch_idx,
+            problem_idx=problem_idx,
+            run_idx=run_idx,
+            solver_config=self.solver_config,
+        )
+        return agent.solve(stmt)
+
+    @override
+    def solve_batch(self, stmt_batch: list[tuple[str, Any]], batch_idx_to_problem_idx: dict[int, int], batch_idx_to_run_idx: dict[int, int]):
+        """
+        Solves a batch of problems. Handles multithreading, launching one Agent per problem.
+
+        Args:
+            stmt_batch (list[tuple[str, Any]]): A batch of problem statements as (text, image) pairs.
+            batch_idx_to_problem_idx (dict[int, int]): A mapping from batch indices to original problem indices.
+            batch_idx_to_run_idx (dict[int, int]): A mapping from batch indices to run indices.
+
+        Yields:
+            solver_response: A SolverResponse object containing the batch_index, the conversation array, detailed cost, and history for each problem.
+        """
+        logger.info(f"Starting agents with n_threads={self.n_threads} for batch of size {len(stmt_batch)}.")
+        with ThreadPoolExecutor(max_workers=self.n_threads) as executor:
+            futures = []
+            for batch_idx, stmt in enumerate(stmt_batch):
+                problem_idx = batch_idx_to_problem_idx[batch_idx]
+                run_idx = batch_idx_to_run_idx[batch_idx]
+                futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt))
+            iterator = as_completed(futures)
+            iterator = tqdm(iterator, total=len(futures))
+            for future in iterator:
+                solver_response = future.result()
+                logger.info(f"[{solver_response.idx}] Agent completed solving problem.")
+                yield solver_response

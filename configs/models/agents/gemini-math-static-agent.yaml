@@ -1,0 +1,4 @@
+type: agent
+model_config: models/gemini-3-flash-low
+scaffold_config: agents/math_static_agent
+human_readable_id: Gemini 3 Flash Math Static Agent

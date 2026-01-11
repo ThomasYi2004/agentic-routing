@@ -1,0 +1,44 @@
+### 0) General Truths about Project Euler Problems
+- The answer is always a numerical value, often with many digits so it can not be easily guessed (e.g., 42 is not a likely answer).
+- It is generally impossible to solve the problem without code execution. Most often, the solutions are computed by a code snippet that runs 1-2 minutes.
+
+
+### 1) Key Lessons in MATH and REASONING
+- **Closed-form formulas and series sums**: Derive or recall explicit formulas (e.g., triangular numbers, pyramidal sums, binomial coefficients) to replace O(n) loops with O(1) computations, especially for large n up to 10^18; useful for arithmetic progressions, geometric series, and cumulative functions like totient or divisor sums.
+- **Number theory fundamentals**: Use modular arithmetic, GCD/LCM, Euler's totient, and prime factorization to simplify divisibility, counting, and optimization problems; reason via properties like Wilson's Theorem or Fermat's Little Theorem for inverses and congruences without brute force.
+- **Inclusion-exclusion and generating functions**: Apply for counting with overlaps (e.g., semiprimes, smooth numbers) or partitioning (e.g., coin change, subsets); transform complex sums into products or recurrences for efficiency in combinatorial enumeration.
+- **Pattern recognition and empirical reasoning**: Compute small cases to spot recurrences (e.g., Fibonacci-like for sequences, cycles in modular iterations) or modular patterns (e.g., for divisibility rules); bound searches with inequalities (e.g., \u221an for divisors) or asymptotic approximations (e.g., n/e for maxima).
+- **Geometric and probabilistic modeling**: Use theorems like Pick's for lattice points, Snell's law for minimal paths, or linearity of expectation for probabilities; reason via symmetries (e.g., rotations, reflections) or transformations (e.g., logs for comparisons, coordinate rotations for grids).
+- **Game theory and impartial games**: Assign Grundy numbers or Nimbers for positions, using mex and XOR for winning/losing states; extend to chains or graphs for expected values or cycle detection.
+- **Diophantine and algebraic identities**: Parameterize solutions (e.g., Pythagorean triples via Euclid's formula, geometric sequences) to generate candidates; solve via inverses, recurrences, or M\u00f6bius inversion for totient-like sums.
+- **Pruning and bounding**: Exploit monotonicity for binary search (e.g., root-finding), or constraints like 5-smoothness to filter (e.g., limit primes); transform problems (e.g., logs for exponents, bitmasks for states) to reduce dimensionality.
+
+### 2) Known Concepts, Mathematical Objects, or Theorems
+- Sieve of Eratosthenes (and variants: segmented, linear, odd-only for primes/divisors).
+- Euler's totient function \u03c6(n) and its multiplicative properties.
+- Wilson's Theorem: (p-1)! \u2261 -1 mod p for prime p.
+- Fermat's Little Theorem: a^{p-1} \u2261 1 mod p for prime p not dividing a.
+- Chinese Remainder Theorem (CRT) for solving modular systems.
+- Binomial coefficients, Pascal's triangle, and generating functions.
+- Fibonacci/Lucas numbers, Zeckendorf representation, Binet's formula.
+- Pick's theorem for lattice polygon areas.
+- Descartes' circle theorem for tangent circles.
+- Sprague-Grundy theorem and mex for impartial games (Nim, subtraction games).
+- Matrix exponentiation for linear recurrences (e.g., Fibonacci, paths).
+- Hamming/smooth numbers (k-smooth integers).
+- Automorphic numbers and cyclic numbers (reptend primes).
+- M\u00f6bius inversion and inclusion-exclusion principle.
+- Brahmagupta-Fibonacci identity for sums of squares.
+- Legendre's formula for prime exponents in factorials.
+- Niven's theorem: integer-degree angles in integer triangles are 0\u00b0, 60\u00b0, 90\u00b0, 120\u00b0, 180\u00b0.
+- Langton's ant and de Bruijn sequences for paths/cycles.
+
+### 3) Key Lessons in CODING, IMPLEMENTATION, and OPTIMIZATIONS
+- **Data structures for efficiency**: Use bitmasks/bitsets for states (e.g., subsets, digits) to compress space/time; priority queues/heaps for ordered generation (e.g., smooth numbers, minimal products); vectors<bool> or segmented arrays for memory savings in sieves/large ranges.
+- **Memoization and DP**: Flatten multi-dimensional states into 1D arrays/hashes for O(1) access; use maps/sets for sparse or unordered caching; backward/forward DP for expectations or paths to avoid recursion depth issues.
+- **Modular arithmetic and big integers**: Implement mulmod/powmod with 128-bit ints or bitwise ops to prevent overflow; manual digit vectors (base 10^9) for arbitrary precision; reduce modulo early in loops/sums.
+- **Sieves and precomputation**: Adapt Eratosthenes for divisors, totients, or factors (odd-only, segmented for memory); precompute primes, logs, factorials, or small cases (e.g., gcd cache, pyramidal sums) to amortize costs.
+- **Backtracking and pruning**: Order generation (e.g., non-decreasing primes) to avoid duplicates; prune with bounds (e.g., \u221an, monotonicity) or heuristics (e.g., skip small primes, empirical limits); early exits in loops/recursion for invalid states.
+- **Parallelism and chunking**: Use OpenMP for independent loops (e.g., per-k factorizations); process large N in segments (e.g., 10^7 slices) to fit cache/memory; reverse loop order for better branch prediction.
+- **Bit manipulation and low-level ops**: Use popcnt for counts, shifts for powers/modulo, bit-packing for states; intrinsics (e.g., __builtin_ctz for gcd) or assembly for mulmod in primality tests.
+- **Empirical and adaptive techniques**: Tune parameters via small-case runs (e.g., epsilon for convergence, prime limits); use snoob/HAKMEM for subset iteration; Monte-Carlo for debugging but exact DP for precision; symmetry (e.g., half-enumeration with doubling) to halve work.

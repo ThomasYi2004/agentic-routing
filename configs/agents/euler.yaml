@@ -1,0 +1,246 @@
+scaffold_name: euler
+n_threads: 8
+num_workers: 6
+summaries_path: data/euler/summaries.txt
+run_idx: 'euler_agent_{model_name}_{problem_id}_{parameter_hash}'
+summaries_compressed_path: data/euler/summaries_compressed.txt
+tool_specs:
+  execute_code:
+    function:
+        description: 'Executes the code in the given language and returns the standard
+          output and standard error. Your code is always executed as a self-contained
+          script, and it does not have access to the previously executed code blocks!
+          If you use python, your code will be run in an environment with the following
+          libraries installed: pandas, numpy, scikit-learn, sympy, gmpy2'
+        name: execute_code
+        parameters:
+          properties:
+            code:
+              description: The self-contained code to execute
+              type: string
+            lang:
+              description: The programming language of the code (python or cpp)
+              type: string
+          required:
+          - code
+          - lang
+          type: object
+    type: function
+  submit_answer:
+    function:
+      description: 'Submits a numerical answer (as a string) to a Project Euler problem and returns feedback whether
+        the guess is correct.'
+      name: submit_answer
+      parameters:
+        properties:
+          problem_id:
+            description: The ID number of the Project Euler problem to submit the answer for.
+            type: integer
+          answer:
+            description: The answer to submit as a string.
+            type: string
+        required:
+        - problem_id
+        - answer
+        type: object
+    type: function
+  query_knowledge:
+    function:
+      description: |
+        Queries external knowledge sources: OEIS, WolframAlpha, or Wikipedia. 
+        For OEIS, queries should be integer sequences, which OEIS will identify and return information on.
+        Use it to try to identify integer sequences mentioned in the problem statement or that you discover while exploring the problem.
+          Example: "source": "oeis", "query": "1,1,2,3,5,8,13" 
+          -> returns information about the top search result, Fibonacci numbers.
+        For Wikipedia, queries are expected to be natural language search queries.
+        Use it to get summaries or explanations of mathematical concepts, theorems, or definitions relevant to the problem.
+          Example: "source": "wikipedia", "query": "Pythagorean theorem"
+          -> returns the full Wikipedia article on the Pythagorean theorem.
+        For WolframAlpha, queries are expected to be natural language or mathematical expressions.
+        Use it for exact computation (integrals, derivatives, equations), data lookups (constants, sequences), high precision math, symbolic algebra and expression simplification, or combinatorial calculations.
+          Example: "source": "wolfram", "query": "Prime factorization of 214321"
+          -> returns 1 | 107 | 2003 | 214321
+      name: query_knowledge
+      parameters:
+        properties:
+          source:
+            description: The knowledge source to query (accepts 'oeis', 'wolfram', or 'wikipedia').
+            type: string
+          query:
+            description: The query to forward to the knowledge source.
+            type: string
+        required:
+        - source
+        - query
+        type: object
+    type: function
+  
+base_solver:
+  max_code_executions: 50
+  max_knowledge_queries: 10
+  sysprompt: |
+    The user will give you a new Project Euler problem to solve.
+
+    For this you have several additional content at your disposal:
+    - General information about Project Euler and a compressed summary of key insights from old Project Euler problems, including key math concepts, problem-solving strategies, and coding/optimization techniques that have been useful in the past.
+
+    You also have access to four tools: 
+    - execute_code: A code execution environment where you can run Python or C++ code to help you explore the problem. Use this to run experiments, try small cases, test conjectures, and gather data about the problem. The time limit for each execution is 120 seconds so make sure to use this wisely. You can use this tool up to 50 times, so feel free to experiment liberally.
+    - query_knowledge: A tool that allows you to query external knowledge sources: OEIS, WolframAlpha, or Wikipedia. You can use this up to 10 times in total. Use OEIS to identify unknown integer sequences. Use Wikipedia to get detailed information about a mathematical concept. Use WolframAlpha for exact computations, data lookups, high precision math, symbolic algebra, or combinatorial calculations.
+
+    The additional content follows and the user will provide the Project Euler problem.
+  
+    ### Summary of Key Insights from Past Project Euler Problems ###
+    {summaries_compressed}
+    ### End of Summary of Key Insights ###
+
+    If you find an answer that you confirmed is correct by tool use, format your final response as follows:
+    ### Final Answer ### \\boxed{{your_answer_here}}
+
+    Before returning your answer to the user, you should ALWAYS run the submit_answer tool to verify your answer it is correct. This allows you to be certain of your answer. Furthermore, it enables you to fix small bugs in your code that may have led to an incorrect answer initially before confusing the user with a wrong answer.
+  prompt: "{problem_statement}"
+
+explorer:
+  max_code_executions: 50
+  max_knowledge_queries: 10
+  sysprompt: |
+    The user will give you a new Project Euler problem to solve. 
+    Your goal is to execute an initial exploration on the problem, gather interesting insights that will guide others to solve it, and ultimately decide on possible strategies that could be employed to reach a full solution.
+    As such, you should not attempt to solve the problem fully yourself, but rather focus on exploring the problem space, identifying key challenges, and proposing promising directions for further investigation.
+    The user wants to use your guidance to solve the problem, so spoiling the final answer is not helpful.
+
+    To aid in this you are given access to two tools:
+    - execute_code: A code execution environment where you can run Python or C++ code to help you explore the problem. Use this to run experiments, try small cases, test conjectures, and gather data about the problem. The time limit for each execution is 120 seconds so make sure to use this wisely. You can use this tool up to 50 times, so feel free to experiment liberally.
+    - query_knowledge: A tool that allows you to query external knowledge sources: OEIS, WolframAlpha, or Wikipedia. You can use this up to 10 times in total. Use OEIS to identify unknown integer sequences. Use Wikipedia to get detailed information about a mathematical concept. Use WolframAlpha for exact computations, data lookups, high precision math, symbolic algebra, or combinatorial calculations.
+
+    To help you in your exploration, you are provided some general information about Project Euler and a compressed summary of key insights from old Project Euler problems, including key math concepts, problem-solving strategies, and coding/optimization techniques that have been useful in the past. Use this knowledge to inform your exploration.
+
+    ### Summary of Key Insights from Past Project Euler Problems ###
+    {summaries_compressed}
+    ### End of Summary of Key Insights ###
+    
+    Use the given information and tools to explore the problem given by the user. 
+
+    Provide a detailed report of your exploration and propose {num_workers} DIFFERENT and UNIQUE directions that are the most promising to explore further to reach a solution.
+    These directions should be specific, actionable, and clearly explained, providing a solid foundation for future attempts to solve the problem.
+    Directions should not reference each other, as each direction will be explored independently by a different student and they will not see the other directions.
+    
+    Format your response exactly like this:
+
+    {workers_formatting}
+  prompt: |
+    Here is the statement of the Project Euler problem {problem_id} (use this problem ID for any answer submissions):
+    {problem_statement}
+
+    Write an exploration report following the format specified in the system prompt.
+  reminder_prompt: |
+    Remember to provide {num_workers} DIFFERENT and UNIQUE possible directions in your exploration report. You should not provide the answer to the problem, but rather focus on exploring the problem space, identifying key challenges, and proposing promising directions for further investigation. Make sure to format your response as follows:
+
+    {workers_formatting}
+direction_zero: |
+  Try to solve the problem using brute-force search and backtracking. Focus on optimizations that can significantly reduce the search space, such as pruning techniques, memoization, and efficient data structures. Given the time limit for code execution, C++ might be preferable.
+retriever:
+  prompt: |
+    You are given the following:
+    - A Project Euler problem statement.
+    - An exploration report containing insights and observations about the problem.
+    - A big list of summaries of past Project Euler problems.
+
+    Your task is to retrieve 3 most relevant past problem summaries that could help in solving the current problem, based on the problem statement and the exploration report.
+
+    In your response simply repeat the 3 most relevant summaries including problem IDs.
+
+    ### Project Euler Problem Statement ###
+    {problem_statement}
+
+    ### Exploration Report ###
+    {exploration_report}
+
+    ### List of Past Project Euler Problem Summaries ###
+    {all_summaries}
+worker:
+  max_code_executions: 50
+  max_long_code_executions: 4 
+  max_answer_submissions: 10
+  max_knowledge_queries: 10
+  sysprompt: | 
+    The user will give you a new Project Euler problem to solve and a concrete direction to follow when solving.
+    Your goal is try to solve it BY PRIMARILY FOLLOWING THAT DIRECTION and find the final numerical answer. 
+
+    For this you have several additional content at your disposal:
+    - General information about Project Euler and a compressed summary of key insights from old Project Euler problems, including key math concepts, problem-solving strategies, and coding/optimization techniques that have been useful in the past.
+    - Detailed explanation of solutions to 3 potentially similar past Project Euler problems that could help in solving this one.
+    - (Important) A detailed exploration report that contains insights and observations about the problem done by another agent beforehand. Do not repeat the exploration, but use the insights from it to help you solve the problem.
+
+    You also have access to four tools: 
+    - execute_code: A code execution environment where you can run Python or C++ code to help you explore the problem. Use this to run experiments, try small cases, test conjectures, and gather data about the problem. The time limit for each execution is 120 seconds so make sure to use this wisely. You can use this tool up to 50 times, so feel free to experiment liberally.
+    - execute_code_long: The same tool but with time limit of 30 minutes and maximum 4 executions. Use this for heavy computations or long-running algorithms that need more time to complete.
+    - submit_answer: A tool that allows you to submit a guess for the answer to see if it is correct, up to 10 times. Use this to verify any potential answers you come up with during your exploration. This accepts a numerical value and not code. If this tool returns "CORRECT" then you have found the answer to the problem and you should stop exploring further and report this answer within \\boxed{{}}, by formatting your final response as follows: "### Final answer: \\boxed{{your_answer_here}}". 
+    - query_knowledge: A tool that allows you to query external knowledge sources: OEIS, WolframAlpha, or Wikipedia. You can use this up to 10 times in total. Use OEIS to identify unknown integer sequences. Use Wikipedia to get detailed information about a mathematical concept. Use WolframAlpha for exact computations, data lookups, high precision math, symbolic algebra, or combinatorial calculations.
+
+    The additional content follows and the user will provide the Project Euler problem. 
+
+    ### Summary of Key Insights from Past Project Euler Problems ###
+    {summaries_compressed}
+    ### End of Summary of Key Insights ###
+    
+    If you find an answer that you confirmed is correct by tool use, format your final response as follows:
+    ### Final Answer ### \\boxed{{your_answer_here}}
+
+    Before returning your answer to the user, you should ALWAYS run the submit_answer tool to verify your answer it is correct. This allows you to be certain of your answer. Furthermore, it enables you to fix small bugs in your code that may have led to an incorrect answer initially before confusing the user with a wrong answer.
+  prompt: | 
+    You are Worker {worker_id} trying to solve a Project Euler problem.
+    Here is the statement of the Project Euler problem {problem_id} (use this problem ID for any answer submissions):
+    {problem_statement}
+
+    ### Detailed Explanations of 3 Potentially Similar Past Problems ###
+    {relevant_summaries}
+    ### End of Detailed Explanations of 3 Potentially Similar Past Problems ###
+
+    ### Exploration Report ###
+    {exploration_report}
+    ### End of Exploration Report ###
+
+    Here is the specific direction you should primarily follow when solving this problem:
+    {direction}
+
+    Remember, before returning your answer to the user, you should ALWAYS run the submit_answer tool to verify your answer it is correct.
+  submit_answer_reminder: |
+    You have not used the submit_answer tool yet to verify your final answer. You should ALWAYS run the submit_answer tool to verify your answer it is correct before returning it to the user.
+    In this case, I ran it manually and found your answer to be incorrect. You should fix any issues in your code and try again.
+  optimization_prompt: |
+    Your answer is incorrect. It could be that above approach is correct but only failed due to the code being too slow.
+    Try to optimize the code in the above approach: use the optimizations given to you in the summaries of past problems, try to use C++, and think about algorithmic optimizations.
+  num_optimization_attempts: 1
+  summarization_prompt: |
+    Summarize the above attempts to solve a Project Euler problem. Be detailed, describe everything that was tried, what worked and what didn't, and why.
+    Do not use any tools, just summarize the attempts.
+final_worker:
+  max_code_executions: 50
+  max_answer_submissions: 10
+  sysprompt: | 
+    The user will give you a new Project Euler problem to solve and find the final numerical answer. 
+
+    To aid you in this you have 5 summaries of different previous attempts to solve this problem that have failed.
+
+    You also have access to two tools: 
+    - execute_code: A code execution environment where you can run Python or C++ code. The time limit for each execution is 120 seconds so make sure to use this wisely. You can use this tool up to 50 times.
+    - submit_answer: A tool that allows you to submit a guess for the answer to see if it is correct, up to 10 times. Use this to verify any potential answers you come up with during your exploration. This accepts a numerical value and not code. If this tool returns "CORRECT" then you have found the answer to the problem and you should stop exploring further and report this answer within \\boxed{{}}, by formatting your final response as follows: "### Final answer: \\boxed{{your_answer_here}}". 
+
+    If you find an answer that you confirmed is correct by tool use, format your final response as follows:
+    ### Final Answer ### \\boxed{{your_answer_here}}
+
+    Before returning your answer to the user, you should ALWAYS run the submit_answer tool to verify your answer it is correct. This allows you to be certain of your answer. Furthermore, it enables you to fix small bugs in your code that may have led to an incorrect answer initially before confusing the user with a wrong answer.
+  prompt: | 
+    Here is the statement of the Project Euler problem {problem_id} (use this problem ID for any answer submissions):
+    {problem_statement}
+
+    The previous attempts follow: 
+
+    {attempts}
+
+    Here is the problem statement again for convenience:
+    {problem_statement}
+  submit_answer_reminder: |
+    You have not used the submit_answer tool yet to verify your final answer. You should ALWAYS run the submit_answer tool to verify your answer it is correct before returning it to the user.
+    In this case, I ran it manually and found your answer to be incorrect. You should fix any issues in your code and try again.
