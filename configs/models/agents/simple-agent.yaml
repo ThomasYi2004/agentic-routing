@@ -1,0 +1,4 @@
+type: agent
+model_config: models/gemini-3-flash-low
+scaffold_config: agents/simple-math
+human_readable_id: Simple Agent

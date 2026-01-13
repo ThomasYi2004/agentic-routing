@@ -7,7 +7,7 @@ from typing import Any, override
 from loguru import logger
 from tqdm import tqdm
 
-from agent_route.agents import BaseSolver, SelfcheckAgent, EulerAgent, MathAgent, StaticMathAgent, DeepSeekMathAgent
+from agent_route.agents import BaseSolver, SelfcheckAgent, EulerAgent, MathAgent, StaticMathAgent, DeepSeekMathAgent, SimpleAgent
 
 
 class AgentPool(BaseSolver):
@@ -17,7 +17,8 @@ class AgentPool(BaseSolver):
 
     AGENT_CLASSES = {"selfcheck": SelfcheckAgent, 
                      "math_agent": MathAgent, "static_math_agent": StaticMathAgent, 
-                     "deepseek_agent": DeepSeekMathAgent, "euler": EulerAgent}  # Add other agent classes as needed
+                     "deepseek_agent": DeepSeekMathAgent, "euler": EulerAgent,
+                     "simple_agent": SimpleAgent}  # Add other agent classes as needed
 
     def __init__(self, solver_config):
         super().__init__(solver_config)

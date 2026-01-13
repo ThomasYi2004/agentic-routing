@@ -12,6 +12,7 @@ from loguru import logger
 from openai import OpenAI, RateLimitError
 from together import Together
 from tqdm import tqdm
+from dotenv import load_dotenv
 
 
 from agent_route.request_logger import request_logger
@@ -175,6 +176,8 @@ class APIClient:
 
     def _initialize_api_keys(self):
         """Initializes the API keys and base URLs for the selected API."""
+        load_dotenv()
+        print(self.api)
         if self.api == "sri":
             self.api_key = os.getenv("SRI_API_KEY")
             self.base_url = "https://srlx.inf.ethz.ch/openai"
@@ -210,7 +213,6 @@ class APIClient:
             self.api_key = os.getenv(self.api_key_env) if self.api_key_env is not None else None
         else:
             raise ValueError(f"API {self.api} not supported.")
-
         assert self.api_key is not None or self.api == "custom", "API key not found."
 
     class InternalRequestResult:
@@ -388,6 +390,7 @@ class APIClient:
             client = OpenAI(api_key=self.api_key, 
                             base_url=self.base_url, 
                             timeout=self.timeout, max_retries=0)
+
 
         if self.use_openai_responses_api:
             return self._openai_query_responses_api(client, idx, query, ignore_tool_calls=ignore_tool_calls)
@@ -589,6 +592,7 @@ class APIClient:
                         "timeout": self.timeout,
                         **kwargs_copy,
                     }
+                    print(conversation, type(conversation), type(conversation[0]))
                     if extra_body:
                         payload["extra_body"] = extra_body
                     ts = time.strftime("%m%d-%H:%M:%S", time.localtime(time.time()))

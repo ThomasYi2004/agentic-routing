@@ -27,27 +27,27 @@ Find $S(10^{14}) \bmod 1234567891$.</p>"""
 first_agent = load_model_config("configs/models/agents/gemini-euler-agent.yaml")
 second_agent = load_model_config("configs/models/agents/gemini-deepseek-agent.yaml")
 normal_solver = load_model_config("configs/models/gemini-3-flash-low.yaml")
-request_logger.set_metadata("gemini-3-flash") # sets directory where logs are saved
+# request_logger.set_metadata("gemini-3-flash") # sets directory where logs are saved
 
-for solver_response in first_agent.solve_batch([euler_944], {0:2}, {0:0}): # runs the problems parallelized
-    # {0:0}, {0:0} maps batch index 0 to problem index 0 and run index 0
-    # this is necessary for running a benchmark with multiple problems and multiple runs per problem
-    # -> allows to save and store results correctly. In this example it is a bit meaningless since we only have one problem and one run.
-    # Problem idx for euler is offset by 942 (so 2 + 942 = 944) for compatibility with the euler benchmark dataset, normally you dont have to do this weird thing.
-    print(solver_response.idx) # batch index, in this case for sure 0
-    print(solver_response.conversation[-1]["content"]) # final answer from the agent
-    print(solver_response.detailed_cost) # detailed cost breakdown
-    # print(solver_response.history) # history of the agent, contains lots of logs of interaction
-    full_response = {
-        "response": solver_response.conversation,
-        "history": solver_response.history,
-        "cost" : solver_response.detailed_cost,
-    }
+# for solver_response in first_agent.solve_batch([euler_944], {0:2}, {0:0}): # runs the problems parallelized
+#     # {0:0}, {0:0} maps batch index 0 to problem index 0 and run index 0
+#     # this is necessary for running a benchmark with multiple problems and multiple runs per problem
+#     # -> allows to save and store results correctly. In this example it is a bit meaningless since we only have one problem and one run.
+#     # Problem idx for euler is offset by 942 (so 2 + 942 = 944) for compatibility with the euler benchmark dataset, normally you dont have to do this weird thing.
+#     print(solver_response.idx) # batch index, in this case for sure 0
+#     print(solver_response.conversation[-1]["content"]) # final answer from the agent
+#     print(solver_response.detailed_cost) # detailed cost breakdown
+#     # print(solver_response.history) # history of the agent, contains lots of logs of interaction
+#     full_response = {
+#         "response": solver_response.conversation,
+#         "history": solver_response.history,
+#         "cost" : solver_response.detailed_cost,
+#     }
 
-    json.dump(full_response, open(f"data/example_1.json", "w"), indent=4)
+#     json.dump(full_response, open(f"data/example_1.json", "w"), indent=4)
 
 
-for solver_response in normal_solver.solve_batch([imo_2025_1], {0:0}, {0:0}): # runs the problems parallelized
+for solver_response in second_agent.solve_batch([imo_2025_1], {0:0}, {0:0}): # runs the problems parallelized
     print(solver_response.idx) # batch index, in this case for sure 0
     print(solver_response.conversation[-1]["content"]) # final answer from the agent
     print(solver_response.detailed_cost) # detailed cost breakdown

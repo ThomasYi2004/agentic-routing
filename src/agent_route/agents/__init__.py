@@ -7,4 +7,5 @@ from .math_agent import MathAgent
 from .math_static_agent import StaticMathAgent
 from .deepseek_math import DeepSeekMathAgent
 from .euler_agent import EulerAgent
+from .simple import SimpleAgent
 from .agent_pool import AgentPool

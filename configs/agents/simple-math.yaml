@@ -1,0 +1,8 @@
+scaffold_name: simple_agent
+n_threads: 4
+#pool_size: 4
+#verification_pool_size: 4
+#verifications_per_refinement: 2
+max_token_verification: null
+max_iterations: 1
+#run_idx: 'deepseek_{model_name}_{problem_id}_{parameter_hash}'
