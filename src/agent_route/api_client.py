@@ -592,7 +592,6 @@ class APIClient:
                         "timeout": self.timeout,
                         **kwargs_copy,
                     }
-                    print(conversation, type(conversation), type(conversation[0]))
                     if extra_body:
                         payload["extra_body"] = extra_body
                     ts = time.strftime("%m%d-%H:%M:%S", time.localtime(time.time()))
