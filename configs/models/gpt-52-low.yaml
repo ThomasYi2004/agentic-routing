@@ -1,5 +1,5 @@
 model: gpt-5.2
-api: sri-openai
+api: sri
 max_tokens: 128000
 read_cost: 0.25
 write_cost: 2

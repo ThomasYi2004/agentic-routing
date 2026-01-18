@@ -17,7 +17,7 @@ class RequestLogger:
         self.solver_name = solver_name
 
     def log_request(self, ts, batch_idx, request, **info):
-        #windows doesn't allow :
+        #windows doesn't allow ":"
         ts = ts.replace(":", "-")
         logfile = f"{self.log_dir}/{self.solver_name}/{ts}_idx{batch_idx}.json"
         os.makedirs(os.path.dirname(logfile), exist_ok=True)
@@ -39,6 +39,7 @@ class RequestLogger:
             json.dump(data, f, indent=4)
 
     def log_response(self, ts, batch_idx, response, **info):
+        ts = ts.replace(":", "-")
         logfile = f"{self.log_dir}/{self.solver_name}/{ts}_idx{batch_idx}.json"
         if not os.path.exists(logfile):
             logger.warning(f"Can't log response, log file does not exist: {logfile}")

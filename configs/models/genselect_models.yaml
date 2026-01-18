@@ -1,0 +1,3 @@
+models:
+  - configs/models/gemini-3-flash-low.yaml
+  - configs/models/gemini-3-flash-low.yaml

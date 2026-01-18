@@ -1,0 +1,161 @@
+import copy
+import re
+from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
+from typing import Any, override
+from hashlib import md5
+
+import time
+from loguru import logger
+import yaml
+
+from agent_route.api_client import APIClient
+from agent_route.agents import BaseAgent, SolverResponse
+from agent_route.utils import get_substring
+from agent_route.agents.math_core import *
+
+class Graph(BaseAgent):
+
+    def __init__(self, batch_idx, problem_idx, run_idx, solver_config):
+        super().__init__(batch_idx,problem_idx,run_idx,solver_config)
+        self.indices = set()
+        self.num_nodes = 0
+        self.adj = dict()    #start_idx -> [end_idx]
+        self.inv_adj = dict()
+        self.nodes = dict()       #idx -> Node
+        self.end_node = None
+        self.current_step = 0
+        self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
+
+    def add_node(self, node, is_end_node = False):
+        self.num_nodes += 1
+        self.adj[node.id] = []
+        self.inv_adj[node.id] = []
+        self.nodes[node.id] = node
+        self.indices.add(node.id)
+        if (is_end_node):
+            self.end_node = node.id
+
+    def add_edge(self, u, v):
+        self.adj[u].append(v)
+        self.inv_adj[v].append(u)
+        self.nodes[u].post.append(self.nodes[v])
+        self.nodes[v].pre.append(self.nodes[u])
+        self.nodes[v].num_deps += 1
+
+    def get_necessary_nodes(self, u):
+        all_nodes = {u}
+        for input_node in self.inv_adj[u]:
+            necessary_nodes = self.get_necessary_nodes(input_node)
+            all_nodes.update(necessary_nodes)
+        return all_nodes
+    
+    def _caller(self, node_id):
+        component = self.nodes[node_id]
+        query = component.prepare_query(self.problem_statement, component.pre)
+        client = component.select_model(query, component.pre)
+        response = self._query(client, query)
+        response = component.process_response(response)
+        self._add_history(
+            step=node_id,
+            timestep=self.current_step,
+            conversation=response,
+            adj=self.adj[node_id],
+            role=type(component).__name__,
+        )
+        logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")
+        self._save_checkpoint()
+        self.current_step += 1
+    
+    def execute(self):
+        max_workers = self.max_workers
+        necessary_nodes = self.get_necessary_nodes(self.end_node)
+        can_start_nodes = set()
+        for id in self.indices:
+            if (self.nodes[id].num_deps == 0 and id in necessary_nodes):
+                can_start_nodes.add(id)
+            
+        completed = set()
+        futures = {}
+        in_flight_nodes = set()
+        active_workers = 0
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+
+            while True:
+                if self.nodes[self.end_node].is_ready() and not futures:
+                    break
+
+                nodes_to_process = can_start_nodes-completed-in_flight_nodes
+                
+                while nodes_to_process and active_workers < max_workers:
+
+                    n = nodes_to_process.pop()
+
+                    future = executor.submit(self._caller, n)
+                    active_workers += 1
+                    futures[future] = n
+                    in_flight_nodes.add(n)
+
+                if not futures:
+                    if self.nodes[self.end_node].is_ready():
+                        break
+                    raise RuntimeError(
+                        "No runnable tasks and root node not ready. Possible dependency deadlock."
+                    )
+                
+                # Wait for at least one task to complete
+                done, _ = wait(futures.keys(), return_when=FIRST_COMPLETED)
+
+                for future in done:
+                    n = futures.pop(future)
+                    in_flight_nodes.remove(n)
+                    active_workers -= 1
+
+                    try:
+                        future.result()
+                        completed.add(n)
+                        for v in self.nodes[n].post:
+                            v.num_deps -= 1
+                            if v.num_deps == 0:
+                                can_start_nodes.add(v.id)
+                    except Exception as e:
+                        logger.error(f"Error processing node {n}: {e}")
+                        # Optional: cancel remaining futures to stop background work
+                        for f in futures:
+                            f.cancel()
+                        raise
+        
+        return self.nodes[self.end_node]
+
+            
+
+
+class Node:
+
+    def __init__(self, index, component_class, model_selector):
+        self.component_class = component_class
+        self.id = index
+        self.pre = []   #:[Node]
+        self.post = []
+        self.output = None
+        self.num_deps = 0
+        self.model_selector = model_selector
+        self.prompt = None
+        self.client = None
+
+    def is_ready(self):
+        return self.output is not None
+    
+    def can_start(self):
+        if len(self.pre) == 0:
+            return True
+        for n in self.pre:
+            if not n.is_ready():
+                return False    
+        return True
+    
+    def select_model(self, prompt, input_list):
+        self.client = self.model_selector.choose_model(prompt, input_list)
+        return self.client
+
+    
+

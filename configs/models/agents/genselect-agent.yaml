@@ -1,4 +1,4 @@
 type: agent
-model_config: models/gemini-3-flash-low
+model_config: models/genselect_models
 scaffold_config: agents/genselect_math
 human_readable_id: Genselect Agent

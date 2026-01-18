@@ -1,26 +1,40 @@
 scaffold_name: genselect_agent
 n_threads: 4
-num_solves: 9
-comparison_size: 3
-generation_prompt: 
-  Solve this problem
+num_solves: 4
+comparison_size: 2
+max_concurrent_calls: 4
+generator:
+  prompt:
+    Solve this problem
 
-  {problem}
+    {problem}
+  selector:
+    name:
+      genselect
+    threshold:
+      100
+filter:
+  prompt:
+    Given the following problem and the following proofs, determine the proof that 
+    solves the problem the best.
 
-verification_prompt:
-  Given the following problem and the following proofs, determine the proof that 
-  solves the problem the best.
+    This is the problem
 
-  This is the problem
+    {problem}
 
-  {problem}
+    These are the solutions numbered starting from 0
 
-  These are the solutions numbered starting from 0
+    {solutions}
 
-  {solutions}
+    Please output a single index i (without any addiontal text!) which means that solution i was the best Solution
+    among the solutions.
+  selector:
+    name:
+      genselect
+    threshold:
+      100
 
-  Please output a single index i (without any addiontal text!) which means that solution i was the best Solution
-  among the solutions.
+
 
 score_prompt:
   Given the following problem and the following proof, rate the proof quality with a score from 0 to 1.

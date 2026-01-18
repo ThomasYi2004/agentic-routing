@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Checkpoint DAG Viewer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DAG Viewer</div>
+    <div class="controls">
+      <select id="checkpointSelect"></select>
+      <button id="refreshBtn">Refresh</button>
+    </div>
+    <div id="legendContainer" style="margin-left:16px"></div>
+  </header>
+
+  <div class="container">
+    <div id="canvas" class="canvas">
+      <svg id="svgRoot" class="svgRoot"></svg>
+    </div>
+    <aside class="panel">
+      <div class="panel-inner">
+        <h3>Node details</h3>
+        <div id="details">Select a node</div>
+        <h4>Legend</h4>
+        <div id="legend" class="legend"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

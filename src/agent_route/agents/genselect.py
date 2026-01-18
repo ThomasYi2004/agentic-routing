@@ -5,30 +5,79 @@ from typing import Any, override
 from hashlib import md5
 
 import regex
+import yaml
 from loguru import logger
 
 from agent_route.api_client import APIClient
-from agent_route.agents import BaseAgent, SolverResponse
+from agent_route.agents import BaseAgent, SolverResponse, Graph, Generator, Filter
 import numpy as np
+from agent_route.agents.genselect_components import *
+from agent_route.agents.select_models import *
 
-class GenselectAgent(BaseAgent):
+class GenselectAgent(Graph):
 
+    SELECTOR_CLASSES = {"genselect": GenselectSelector}
 
     def __init__(self, batch_idx, problem_idx, run_idx, solver_config):
         super().__init__(batch_idx,problem_idx,run_idx,solver_config)
-        self.model_config = solver_config["model_config"]
+        self.model_config = solver_config["model_config"]["models"]
         self.scaffold_config = solver_config["scaffold_config"]
         self.num_solves = self.scaffold_config["num_solves"]
         self.comparison_size = self.scaffold_config["comparison_size"]
-        self.generation_prompt = self.scaffold_config["generation_prompt"]
-        self.verification_prompt = self.scaffold_config["verification_prompt"]
-        self.score_prompt = self.scaffold_config["score_prompt"]
-        args = copy.deepcopy(self.model_config)
-        self.simple_client = APIClient(**args)
+        self.max_workers = self.scaffold_config["max_concurrent_calls"]
+        print((self.model_config))
+        model_list = [yaml.safe_load(open(self.model_config[i], 'r')) for i in range(len(self.model_config))]
+        
+        self.clients = [APIClient(**(copy.deepcopy(config))) for config in model_list]
+        gens_config = self.scaffold_config["generator"]["selector"]
+        fils_config = self.scaffold_config["filter"]["selector"]
+        self.generator_selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.clients, gens_config["threshold"])
+        self.filter_selector = GenselectAgent.SELECTOR_CLASSES[fils_config["name"]](self.clients, fils_config["threshold"])
+
         self.RUN_ID = "test_id"
 
+        set_prompts(self.scaffold_config)
+
     @override
-    def solve(self, stmt: str) -> SolverResponse:
+    def solve(self, stmt: str) -> SolverResponse:     
+        self.problem_statement = stmt
+        def num_filter_nodes():
+            sum = 1
+            cur = 1
+            while (cur * self.comparison_size < self.num_solves):
+                cur *= self.comparison_size
+                sum += cur
+            return sum
+
+        self._start_run(stmt)
+
+        # print(num_filter_nodes())
+        for i in range(self.num_solves):
+            self.add_node(Generator(i,self.generator_selector))
+
+        for i in range(num_filter_nodes()):
+            self.add_node(Filter(i+self.num_solves,self.filter_selector))
+        
+        self.end_node = self.num_solves+num_filter_nodes()-1
+
+        cur = self.num_solves
+        cur_ind = 0
+        while (cur > 1):
+            for i in range(cur):
+                self.add_edge(cur_ind+i, cur_ind+cur+i//self.comparison_size)
+
+            cur_ind += cur
+            cur //= self.comparison_size
+
+            
+        end_node = self.execute()
+        result = end_node.output if end_node.output is not None else "No solution found"
+        return self._end_run(result)
+        
+
+
+
+
         def generate_solution():
             prompt = self.generation_prompt.format(
                 problem = stmt
@@ -84,9 +133,7 @@ class GenselectAgent(BaseAgent):
                 print("scoring error")
                 return 0
             
-             
 
-        self._start_run(stmt)
         solves = []
         with ThreadPoolExecutor(max_workers=self.num_solves) as executor:
                 futures = [executor.submit(generate_solution) for _ in range(self.num_solves)]
