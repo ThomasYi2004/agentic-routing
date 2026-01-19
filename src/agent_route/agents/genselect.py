@@ -25,7 +25,6 @@ class GenselectAgent(Graph):
         self.num_solves = self.scaffold_config["num_solves"]
         self.comparison_size = self.scaffold_config["comparison_size"]
         self.max_workers = self.scaffold_config["max_concurrent_calls"]
-        print((self.model_config))
         model_list = [yaml.safe_load(open(self.model_config[i], 'r')) for i in range(len(self.model_config))]
         
         self.clients = [APIClient(**(copy.deepcopy(config))) for config in model_list]
@@ -51,7 +50,6 @@ class GenselectAgent(Graph):
 
         self._start_run(stmt)
 
-        # print(num_filter_nodes())
         for i in range(self.num_solves):
             self.add_node(Generator(i,self.generator_selector))
 
@@ -78,89 +76,89 @@ class GenselectAgent(Graph):
 
 
 
-        def generate_solution():
-            prompt = self.generation_prompt.format(
-                problem = stmt
-            )
-            convo = [{"role": "user", "content": prompt}]
-            convo = self._query(self.simple_client, convo)
-            return convo[-1]["content"]
+        # def generate_solution():
+        #     prompt = self.generation_prompt.format(
+        #         problem = stmt
+        #     )
+        #     convo = [{"role": "user", "content": prompt}]
+        #     convo = self._query(self.simple_client, convo)
+        #     return convo[-1]["content"]
         
-        def filter_solution(proofs):
-            sols = ""
-            for i in range(len(proofs)):
-                sols += "Proof " + str(i) + "\n"
-                sols += proofs[i] + "\n"
-                sols += "\n"
+        # def filter_solution(proofs):
+        #     sols = ""
+        #     for i in range(len(proofs)):
+        #         sols += "Proof " + str(i) + "\n"
+        #         sols += proofs[i] + "\n"
+        #         sols += "\n"
             
-            prompt = self.verification_prompt.format(
-                problem = stmt,
-                solutions = sols
-            )
+        #     prompt = self.verification_prompt.format(
+        #         problem = stmt,
+        #         solutions = sols
+        #     )
 
-            convo = [{"role": "user", "content": prompt}]
-            convo = self._query(self.simple_client, convo)
-            ind = convo[-1]["content"]
+        #     convo = [{"role": "user", "content": prompt}]
+        #     convo = self._query(self.simple_client, convo)
+        #     ind = convo[-1]["content"]
 
-            if (ind.isdigit()):
-                return int(ind)
-            else:
-                print("index error", ind)
-                return 0
+        #     if (ind.isdigit()):
+        #         return int(ind)
+        #     else:
+        #         print("index error", ind)
+        #         return 0
         
-        def score_solution(proof):
-            prompt = self.score_prompt.format(
-                problem = stmt,
-                solution = proof
-            )
+        # def score_solution(proof):
+        #     prompt = self.score_prompt.format(
+        #         problem = stmt,
+        #         solution = proof
+        #     )
 
-            convo = [{"role": "user", "content": prompt}]
-            convo = self._query(self.simple_client, convo)
-            output = convo[-1]["content"]
+        #     convo = [{"role": "user", "content": prompt}]
+        #     convo = self._query(self.simple_client, convo)
+        #     output = convo[-1]["content"]
 
-            def is_finite_float(s):
-                import math
-                try:
-                    x = float(s)
-                    return math.isfinite(x)
-                except ValueError:
-                    return False
+        #     def is_finite_float(s):
+        #         import math
+        #         try:
+        #             x = float(s)
+        #             return math.isfinite(x)
+        #         except ValueError:
+        #             return False
                 
 
-            if (is_finite_float(output)):
-                return float(output)
-            else:
-                print("scoring error")
-                return 0
+        #     if (is_finite_float(output)):
+        #         return float(output)
+        #     else:
+        #         print("scoring error")
+        #         return 0
             
 
-        solves = []
-        with ThreadPoolExecutor(max_workers=self.num_solves) as executor:
-                futures = [executor.submit(generate_solution) for _ in range(self.num_solves)]
-                for future in as_completed(futures):
-                    solves.append(future.result())
+        # solves = []
+        # with ThreadPoolExecutor(max_workers=self.num_solves) as executor:
+        #         futures = [executor.submit(generate_solution) for _ in range(self.num_solves)]
+        #         for future in as_completed(futures):
+        #             solves.append(future.result())
 
-        best_solves = solves
-        while (len(best_solves) > 1):
-            tmp = []
-            num_best_solves = len(best_solves) // self.comparison_size
-            with ThreadPoolExecutor(max_workers=num_best_solves) as executor:
-                futures = [executor.submit(filter_solution, best_solves[i*self.comparison_size : (i+1)*self.comparison_size]) for i in range(num_best_solves)]
-                for future in as_completed(futures):
-                    tmp.append(future.result())
+        # best_solves = solves
+        # while (len(best_solves) > 1):
+        #     tmp = []
+        #     num_best_solves = len(best_solves) // self.comparison_size
+        #     with ThreadPoolExecutor(max_workers=num_best_solves) as executor:
+        #         futures = [executor.submit(filter_solution, best_solves[i*self.comparison_size : (i+1)*self.comparison_size]) for i in range(num_best_solves)]
+        #         for future in as_completed(futures):
+        #             tmp.append(future.result())
             
-            filtered_solves = []
-            for i in range(len(tmp)):
-                if (0 <= tmp[i] and tmp[i] < self.comparison_size):
-                    ind = tmp[i]
-                else:
-                    ind = 0
-                print(ind)
-                filtered_solves.append(best_solves[i*self.comparison_size : (i+1)*self.comparison_size][ind])
+        #     filtered_solves = []
+        #     for i in range(len(tmp)):
+        #         if (0 <= tmp[i] and tmp[i] < self.comparison_size):
+        #             ind = tmp[i]
+        #         else:
+        #             ind = 0
+        #         print(ind)
+        #         filtered_solves.append(best_solves[i*self.comparison_size : (i+1)*self.comparison_size][ind])
             
-            best_solves = filtered_solves.copy()
+        #     best_solves = filtered_solves.copy()
 
-        score_best = score_solution(best_solves[0])
-        score_baseline = score_solution(generate_solution())
-        print("Best Score: ", score_best, "Baseline Score:", score_baseline)
-        return self._end_run(best_solves[0])
+        # score_best = score_solution(best_solves[0])
+        # score_baseline = score_solution(generate_solution())
+        # print("Best Score: ", score_best, "Baseline Score:", score_baseline)
+        # return self._end_run(best_solves[0])

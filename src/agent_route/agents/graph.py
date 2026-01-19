@@ -54,7 +54,7 @@ class Graph(BaseAgent):
         query = component.prepare_query(self.problem_statement, component.pre)
         client = component.select_model(query, component.pre)
         response = self._query(client, query)
-        response = component.process_response(response)
+        response = component.process_response(response, component.pre)
         self._add_history(
             step=node_id,
             timestep=self.current_step,

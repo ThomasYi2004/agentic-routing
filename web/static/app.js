@@ -93,9 +93,10 @@
     layers.forEach((layer, li)=>{
       const count = layer.length
       const availW = width - paddingX*2
-      const gap = count>1 ? availW/(count-1) : 0
+      // compute gap so that spacing between nodes equals spacing to left/right borders
+      const gap = count > 0 ? availW / (count + 1) : 0
       layer.forEach((n,i)=>{
-        const x = paddingX + (count>1? i*gap : availW/2)
+        const x = paddingX + gap * (i + 1)
         const y = paddingY + depths[li]*layerGap
         positioned.set(n.id, Object.assign({}, n, {x,y}))
       })
@@ -163,28 +164,35 @@
     nodeG.append('text').attr('x',26).attr('y',4).text(d=>d.role||'').attr('font-size',12).attr('fill','#0f172a')
     nodeG.append('text').attr('x',26).attr('y',18).text(d=>String(d.id)).attr('font-size',11).attr('fill','#333')
 
+    // helper to show details and highlight
+    function showDetailsFor(d, element){
+      nodeG.selectAll('circle').attr('stroke-width',1).attr('opacity',0.95)
+      d3.select(element).select('circle').attr('stroke-width',3).attr('opacity',1)
+      details.innerHTML = `<b>id:</b> ${escapeHtml(String(d.id))}<br/><b>role:</b> ${escapeHtml(String(d.role||''))}<pre class='messages'>${escapeHtml(String(d.messages||''))}</pre>`
+    }
+
     // drag behavior to allow repositioning nodes; updates links live
     nodeG.call(d3.drag()
       .on('start', function(event,d){
+        // mark as not dragged yet
+        d._dragged = false
         d3.select(this).raise()
       })
       .on('drag', function(event,d){
+        d._dragged = true
         d.x = event.x; d.y = event.y
         d3.select(this).attr('transform', `translate(${d.x},${d.y})`)
         updateLinks()
       })
       .on('end', function(event,d){
-        // nothing for now; keep node where dropped
+        // if node was not dragged (click), treat as selection
+        if(!d._dragged){
+          showDetailsFor(d, this)
+        }
+        // reset flag
+        d._dragged = false
       })
     )
-
-    nodeG.on('click', (event,d)=>{
-      // highlight circle
-      nodeG.selectAll('circle').attr('stroke-width',1).attr('opacity',0.95)
-      d3.select(event.currentTarget).select('circle').attr('stroke-width',3).attr('opacity',1)
-      // show details (no timestep)
-      details.innerHTML = `<b>id:</b> ${escapeHtml(String(d.id))}<br/><b>role:</b> ${escapeHtml(String(d.role||''))}<pre class='messages'>${escapeHtml(String(d.messages||''))}</pre>`
-    })
 
     // initial soft animation
     nodeG.attr('opacity',0).transition().duration(600).attr('opacity',1)

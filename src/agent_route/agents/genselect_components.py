@@ -13,7 +13,7 @@ class Generator(Node):
         ]
         return query
     
-    def process_response(self, response_data):
+    def process_response(self, response_data, input_list):
         self.output = response_data[-1]["content"]
         return self.output
 
@@ -35,11 +35,15 @@ class Filter(Node):
         ]
         return query
     
-    def process_response(self, response_data):
-        self.output = response_data[-1]["content"]
-        return self.output
+    def process_response(self, response_data, input_list):
+        ind = response_data[-1]["content"]
+        if (ind.isdigit() and int(ind) >= 0 and int(ind) < len(self.pre)):
+            self.output = input_list[int(ind)].output
+            return input_list[int(ind)].output
+        else:
+            self.output = input_list[0].output
+            return input_list[0].output
     
 def set_prompts(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
-    print(Generator.prompt)
     Filter.prompt = prompt_dict["filter"]["prompt"]
