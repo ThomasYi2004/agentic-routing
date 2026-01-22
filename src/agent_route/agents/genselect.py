@@ -33,7 +33,7 @@ class GenselectAgent(Graph):
         self.generator_selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.clients, gens_config["threshold"])
         self.filter_selector = GenselectAgent.SELECTOR_CLASSES[fils_config["name"]](self.clients, fils_config["threshold"])
 
-        self.RUN_ID = "test_id"
+        # self.RUN_ID = "test_id"
 
         set_prompts(self.scaffold_config)
 

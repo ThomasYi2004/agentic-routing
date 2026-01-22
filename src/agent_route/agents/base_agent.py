@@ -32,6 +32,7 @@ class BaseAgent:
         self._lock = threading.Lock()
         self.has_finished = False
         self.RUN_ID_FULL = None
+        self.RUN_ID = None
         
         self.checkpoint_base_dir = "agent_checkpoints"
 
@@ -52,6 +53,7 @@ class BaseAgent:
         A wrapper that runs a single query (conversation) via the given APIClient and updates the cost state.
         Queries should add user/developer messages in clean format or reuse message blocks from same client.
         """
+
         start_time = time.time()
         ret = list(
             client.run_queries(
