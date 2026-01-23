@@ -1,5 +1,6 @@
 """This module defines the base Agent class for solving math problems."""
 
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, override
@@ -28,6 +29,8 @@ class AgentPool(BaseSolver):
         self.scaffold_config = self.solver_config["scaffold_config"]
         self.n_threads = self.scaffold_config.get("n_threads", 1)
         self.AGENT_CLASS = AgentPool.AGENT_CLASSES[self.scaffold_config["scaffold_name"]]
+        self.kb = []
+        self.kblock = threading.Lock()
 
     def _run_agent(self, batch_idx: int, problem_idx: int, run_idx: int, stmt: str):
         agent = self.AGENT_CLASS(
@@ -35,6 +38,8 @@ class AgentPool(BaseSolver):
             problem_idx=problem_idx,
             run_idx=run_idx,
             solver_config=self.solver_config,
+            kb=self.kb,
+            kblock=self.kblock,
         )
         return agent.solve(stmt)
 

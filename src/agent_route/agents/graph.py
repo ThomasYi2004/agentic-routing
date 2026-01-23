@@ -51,19 +51,28 @@ class Graph(BaseAgent):
     
     def _caller(self, node_id):
         component = self.nodes[node_id]
-        query = component.prepare_query(self.problem_statement, component.pre)
-        client = component.select_model(query, component.pre)
-        response = self._query(client, query)
-        response = component.process_response(response, component.pre)
+        one_active = False
+        for p in component.pre:
+            one_active = one_active or p.active
+        if (component.active and (one_active or len(component.pre) == 0)):
+            query = component.prepare_query(self.problem_statement, component.pre)
+            client_name = component.select_model(query, component.pre, component.component_class)
+            response, cost, duration = self._query(self.name_client[client_name], query)
+            response = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
+        else:
+            component.active = False
+            response = ""
         self._add_history(
             step=node_id,
             timestep=self.current_step,
             conversation=response,
             adj=self.adj[node_id],
             role=type(component).__name__,
+            active = component.active,
+            model=client_name
         )
-        logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")
         self._save_checkpoint()
+        logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")
         self.current_step += 1
     
     def execute(self):
@@ -141,6 +150,7 @@ class Node:
         self.model_selector = model_selector
         self.prompt = None
         self.client = None
+        self.active = True
 
     def is_ready(self):
         return self.output is not None
@@ -153,8 +163,8 @@ class Node:
                 return False    
         return True
     
-    def select_model(self, prompt, input_list):
-        self.client = self.model_selector.choose_model(prompt, input_list)
+    def select_model(self, prompt, input_list, role):
+        self.client = self.model_selector.choose_model(prompt, input_list, role)
         return self.client
 
     

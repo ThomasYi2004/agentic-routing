@@ -10,18 +10,21 @@ from loguru import logger
 from agent_route.api_client import APIClient
 from agent_route.agents import Node
 import numpy as np
+from scipy.stats import invgamma, norm
+# from sentence_transformers import SentenceTransformer
 
 class Selector:
     
     def __init__(self, model_pool):
         self.model_pool = model_pool
+        self.seed = np.random.default_rng(23)
 
-    def choose_model(self, prompt, input_list):
-        pass
+    def choose_model(self, prompt, input_list, role):
+        assert(False)
 
 class GenselectSelector(Selector):
     
-    def __init__(self, model_pool, threshold):
+    def __init__(self, model_pool, threshold, **kwargs):
         super().__init__(model_pool)
         self.threshold = threshold
 
@@ -36,3 +39,116 @@ class GenselectSelector(Selector):
             return self.model_pool[0]
         else:
             return self.model_pool[1]
+        
+    def process_response(self,response_data, input_list, cost, duration):
+        pass
+        
+class EvoSelector(Selector):
+
+    def __init__(self, model_pool, threshold, kb=[], kblock=None, w_p = 1, w_c = 1, w_d = 1):
+        super().__init__(model_pool)
+        self.kb = kb
+        self.kblock = kblock
+        self.threshold = threshold
+        self.w_p = w_p
+        self.w_c = w_c
+        self.w_d = w_d
+
+    def choose_model(self, query, input_list, role):
+
+        def lt(l1,l2):
+            return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]
+                    and (stats[l1][0] < stats[l2][0] or stats[l1][1] < stats[l2][1] or stats[l1][2] < stats[l2][2]))
+
+        with self.kblock:
+            K_agent = set(filter(lambda x: x.i == role, self.kb))
+            K_sem = set(filter(lambda x: self.sim(self.embed(query), x.e) >= self.threshold, self.kb))
+
+        K_tool = set([])
+        K_cand = K_agent | K_sem | K_tool
+        L_cand = set([r.l for r in K_cand])
+
+        K = dict([])
+        for l in L_cand:
+            K[l] = list(filter(lambda x: x.l == l, K_cand))
+        K_cand = K
+
+        stats = dict([])
+        for l in L_cand:
+            length = len(K_cand[l])
+            p = sum([r.P*r.sigma for r in K_cand[l]])/length
+            c = sum([r.c for r in K_cand[l]])/length
+            d = sum([r.d for r in K_cand[l]])/length
+            stats[l] = (p,c,d)
+
+        L_diff = set([])
+        for l1 in L_cand:
+            for l2 in L_cand:
+                if (lt(l1,l2)):
+                    L_diff.add(l1)
+        L_pareto = L_cand - L_diff
+
+        l_max = self.model_pool[0]
+        U_max = -2e9
+        for l in L_pareto:
+            n = len(K_cand[l])
+            print(l, n)
+            if (n > 1):
+                sp = max(sum([(r.P*r.sigma-stats[l][0])**2 for r in K_cand[l]])/(n-1),1e-5)
+                sc = max(sum([(r.c-stats[l][1])**2 for r in K_cand[l]])/(n-1),1e-5)
+                sd = max(sum([(r.d-stats[l][2])**2 for r in K_cand[l]])/(n-1),1e-5)
+            else:
+                sp = 1e-5
+                sc = 1e-5
+                sd = 1e-5
+            v = [sp,sc,sd]
+            print(v)
+            mu = list(stats[l])
+            alpha = [n/2 for i in range(3)]
+            beta = [(n-1)*v[i]/2 for i in range(3)]
+            # print(alpha,beta)
+            var_sample = invgamma.rvs(a=alpha, scale=beta, random_state=self.seed)
+            mu_sample = norm.rvs(loc=mu, scale=np.sqrt(var_sample / v), random_state=self.seed)
+            x = norm.rvs(loc=mu_sample, scale=np.sqrt(var_sample), random_state=self.seed)
+
+            U_l = self.w_p*x[0]-self.w_c*x[1]-self.w_d*x[2]
+            if (U_l > U_max):
+                U_max = U_l
+                l_max = l
+
+        print(U_max)
+
+        return l_max
+
+
+    def embed(self, query):
+        # model = SentenceTransformer("all-MiniLM-L6-v2")
+        # embedding = model.encode(query, normalize_embeddings=True)
+        embedding = [1,1]
+        return embedding
+
+    def sim(self, e1,e2):
+        A = np.array(e1)
+        B = np.array(e2)
+        return np.dot(A,B)/ (np.linalg.norm(A)*np.linalg.norm(B))
+    
+    def add_entry(self, entry):
+        self.kb.append(entry)
+
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
+        with self.kblock:
+            self.add_entry(KBEntry(role, client, query[-1]["content"], self.embed(query), None,cost, duration, 1, P))
+
+
+class KBEntry:
+
+    def __init__(self, i = None,l = None,q = None,e = None,T = None,c = None,d = None,sigma = None,P = None):
+        self.i = i
+        self.l = l
+        self.q = q
+        self.e = e
+        self.T = T
+        self.c = c
+        self.d = d
+        self.sigma = sigma
+        self.P = P

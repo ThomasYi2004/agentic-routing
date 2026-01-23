@@ -10,9 +10,15 @@ generator:
     {problem}
   selector:
     name:
-      genselect
+      evoselect
     threshold:
-      100
+      0.5
+    w_p:
+      1
+    w_c:
+      1
+    w_d:
+      1
 filter:
   prompt:
     Given the following problem and the following proofs, determine the proof that 
@@ -30,7 +36,34 @@ filter:
     among the solutions.
   selector:
     name:
-      genselect
+      evoselect
+    threshold:
+      0.5
+    w_p:
+      1
+    w_c:
+      1
+    w_d:
+      1
+
+brancher:
+  prompt:
+    Given the following problem and the following proofs, determine the proof that 
+    solves the problem the best.
+
+    This is the problem
+
+    {problem}
+
+    These are the solutions numbered starting from 0
+
+    {solutions}
+
+    Please output a single index i (without any addiontal text!) which means that solution i was the best Solution
+    among the solutions.
+  selector:
+    name:
+      evoselect
     threshold:
       100
 

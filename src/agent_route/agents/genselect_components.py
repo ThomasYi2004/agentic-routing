@@ -13,8 +13,9 @@ class Generator(Node):
         ]
         return query
     
-    def process_response(self, response_data, input_list):
+    def process_response(self, response_data, input_list, **kwargs):
         self.output = response_data[-1]["content"]
+        self.model_selector.process_response(response_data, input_list, **kwargs)
         return self.output
 
 class Filter(Node):
@@ -24,7 +25,11 @@ class Filter(Node):
         super().__init__(index, Filter, model_selector)
 
     def prepare_query(self, problem_statement, input_list):
-        input_list = [n.output for n in input_list]
+        tmp = []
+        for i in input_list:
+            if (i.output != None):
+                 tmp.append(i.output) 
+        input_list = tmp
         sols = ""
         for i in range(len(input_list)):
                 sols += "Proof " + str(i) + "\n"
@@ -35,15 +40,44 @@ class Filter(Node):
         ]
         return query
     
-    def process_response(self, response_data, input_list):
+    def process_response(self, response_data, input_list, **kwargs):
         ind = response_data[-1]["content"]
+        self.model_selector.process_response(response_data, input_list, **kwargs)
         if (ind.isdigit() and int(ind) >= 0 and int(ind) < len(self.pre)):
             self.output = input_list[int(ind)].output
             return input_list[int(ind)].output
         else:
             self.output = input_list[0].output
             return input_list[0].output
+        
+class Brancher(Node):
+    prompt: str
+
+    def __init__(self, index, model_selector):
+        super().__init__(index, Brancher, model_selector)
+        self.query = None
+
+    def prepare_query(self, problem_statement, input_list):
+        tmp = []
+        for i in input_list:
+            if (i.output != None):
+                 tmp.append(i.output) 
+        input_list = tmp
+        sols = ""
+        for i in range(len(input_list)):
+                sols += "Proof " + str(i) + "\n"
+                sols += input_list[i] + "\n"
+                sols += "\n"
+        self.query = [
+            {"role": "user", "content": Brancher.prompt.format(problem=problem_statement, solutions = sols)}
+        ]
+        return self.query
+
+    def process_response(self, response_data, input_list, cost, duration):
+         self.output = self.query[-1]["content"]
+         return self.output
     
 def set_prompts(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
     Filter.prompt = prompt_dict["filter"]["prompt"]
+    Brancher.prompt = prompt_dict["brancher"]["prompt"]

@@ -17,42 +17,44 @@ class RequestLogger:
         self.solver_name = solver_name
 
     def log_request(self, ts, batch_idx, request, **info):
-        #windows doesn't allow ":"
-        ts = ts.replace(":", "-")
-        logfile = f"{self.log_dir}/{self.solver_name}/{ts}_idx{batch_idx}.json"
-        os.makedirs(os.path.dirname(logfile), exist_ok=True)
-        if os.path.exists(logfile):
-            logger.warning(f"Can't log request, log file already exists: {logfile}")
-            return
+        # #windows doesn't allow ":"
+        # ts = ts.replace(":", "-")
+        # logfile = f"{self.log_dir}/{self.solver_name}/{ts}_idx{batch_idx}.json"
+        # os.makedirs(os.path.dirname(logfile), exist_ok=True)
+        # if os.path.exists(logfile):
+        #     logger.warning(f"Can't log request, log file already exists: {logfile}")
+        #     return
 
-        data = OrderedDict(
-            {
-                "solver_name": self.solver_name,
-                "timestamp": ts,
-                "batch_idx": batch_idx,
-                "request_info": info,
-                "request": request,
-            }
-        )
+        # data = OrderedDict(
+        #     {
+        #         "solver_name": self.solver_name,
+        #         "timestamp": ts,
+        #         "batch_idx": batch_idx,
+        #         "request_info": info,
+        #         "request": request,
+        #     }
+        # )
 
-        with open(logfile, "w") as f:
-            json.dump(data, f, indent=4)
+        # with open(logfile, "w") as f:
+        #     json.dump(data, f, indent=4)
+        pass
 
     def log_response(self, ts, batch_idx, response, **info):
-        ts = ts.replace(":", "-")
-        logfile = f"{self.log_dir}/{self.solver_name}/{ts}_idx{batch_idx}.json"
-        if not os.path.exists(logfile):
-            logger.warning(f"Can't log response, log file does not exist: {logfile}")
-            return
+        # ts = ts.replace(":", "-")
+        # logfile = f"{self.log_dir}/{self.solver_name}/{ts}_idx{batch_idx}.json"
+        # if not os.path.exists(logfile):
+        #     logger.warning(f"Can't log response, log file does not exist: {logfile}")
+        #     return
 
-        with open(logfile, "r") as f:
-            data = json.load(f, object_pairs_hook=OrderedDict)
+        # with open(logfile, "r") as f:
+        #     data = json.load(f, object_pairs_hook=OrderedDict)
 
-        # Update the data with the response information
-        data["response_info"] = info
-        data["response"] = response
-        with open(logfile, "w") as f:
-            json.dump(data, f, indent=4)
+        # # Update the data with the response information
+        # data["response_info"] = info
+        # data["response"] = response
+        # with open(logfile, "w") as f:
+        #     json.dump(data, f, indent=4)
+        pass
 
 
 request_logger = RequestLogger()

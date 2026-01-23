@@ -65,8 +65,9 @@ class BaseAgent:
             self.detailed_cost["cost"] += detailed_cost["cost"]
             self.detailed_cost["input_tokens"] += detailed_cost["input_tokens"]
             self.detailed_cost["output_tokens"] += detailed_cost["output_tokens"]
-            self.detailed_cost["time"] += time.time() - start_time
-        return conversation
+            time_diff = time.time() - start_time
+            self.detailed_cost["time"] += time_diff
+        return conversation, detailed_cost["cost"], time_diff
 
     def _add_history(self, step: str, timestep: int, conversation: Any, **kwargs):
         """
