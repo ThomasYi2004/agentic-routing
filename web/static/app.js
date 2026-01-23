@@ -3,8 +3,10 @@
   const select = document.getElementById('checkpointSelect')
   const refreshBtn = document.getElementById('refreshBtn')
   const details = document.getElementById('details')
+  const panel = document.getElementById('panel')
   const legendEl = document.getElementById('legend')
   const legendTop = document.getElementById('legendContainer')
+  const panelWidthInput = document.getElementById('panelWidth')
 
   async function listCheckpoints(){
     const res = await fetch('/api/checkpoints')
@@ -21,6 +23,17 @@
   select.addEventListener('change', ()=>{ if(select.value) loadGraph(select.value) })
   refreshBtn.addEventListener('click', listCheckpoints)
 
+  // wire details panel width slider
+  if(panelWidthInput && panel){
+    const applyWidth = (v)=>{
+      panel.style.width = `${v}px`
+      const svgRoot = document.getElementById('svgRoot')
+      if(svgRoot) svgRoot.style.marginRight = `${v}px`
+    }
+    applyWidth(panelWidthInput.value)
+    panelWidthInput.addEventListener('input', (e)=> applyWidth(e.target.value))
+  }
+
   function roleColor(role){
     if(!role) return '#4C9AFF'
     const r = String(role).toLowerCase()
@@ -29,6 +42,31 @@
     if(r.includes('solver')) return '#FF7043'
     if(r.includes('core')) return '#9FA8DA'
     return '#6EE7B7'
+  }
+
+  // Deterministically map arbitrary model names to one of a small set of shapes.
+  // Keeps a small explicit map for overrides, falls back to keyword heuristics,
+  // then uses a stable hash of the model name to pick a shape for arbitrary names.
+  function modelToShape(model){
+    if(!model) return 'circle'
+    const m = String(model).toLowerCase().trim()
+    const explicit = {
+      // examples: add any exact-name overrides you want here
+      'model1': 'triangle', 'model 1': 'triangle', 'model_1': 'triangle',
+      'model2': 'rect', 'model 2': 'rect', 'model_2': 'rect'
+    }
+    if(explicit[m]) return explicit[m]
+    // keyword heuristics
+    if(m.includes('gen') || m.includes('generator') || m.includes('genselect')) return 'triangle'
+    if(m.includes('filter')) return 'rect'
+    if(m.includes('solver') || m.includes('euler')) return 'diamond'
+
+    // deterministic hash fallback for arbitrary names
+    const shapes = ['triangle','rect','diamond','circle','hexagon']
+    let h = 0
+    for(let i=0;i<m.length;i++){ h = (h + m.charCodeAt(i)) | 0 }
+    const idx = Math.abs(h) % shapes.length
+    return shapes[idx]
   }
 
   function buildLegend(uniqueRoles){
@@ -161,6 +199,26 @@
 
     nodeG.append('circle').attr('r', 20).attr('fill', d=>roleColor(d.role)).attr('stroke','#0f172a').attr('stroke-width',1)
 
+    // inner shape representing model type (uses explicit mapping + heuristics)
+    nodeG.each(function(d){
+      const g = d3.select(this)
+      const model = d.model || ''
+      const shape = modelToShape(model)
+      const innerSize = 10
+      if(shape === 'triangle'){
+        g.append('path').attr('d', `M 0 ${-innerSize} L ${innerSize} ${innerSize} L ${-innerSize} ${innerSize} Z`)
+          .attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
+      } else if(shape === 'rect'){
+        g.append('rect').attr('x', -innerSize).attr('y', -innerSize).attr('width', innerSize*2).attr('height', innerSize*2).attr('rx',3)
+          .attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
+      } else if(shape === 'diamond'){
+        g.append('path').attr('d', `M 0 ${-innerSize} L ${innerSize} 0 L 0 ${innerSize} L ${-innerSize} 0 Z`)
+          .attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
+      } else {
+        g.append('circle').attr('r', innerSize*0.6).attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
+      }
+    })
+
     nodeG.append('text').attr('x',26).attr('y',4).text(d=>d.role||'').attr('font-size',12).attr('fill','#0f172a')
     nodeG.append('text').attr('x',26).attr('y',18).text(d=>String(d.id)).attr('font-size',11).attr('fill','#333')
 
@@ -168,7 +226,18 @@
     function showDetailsFor(d, element){
       nodeG.selectAll('circle').attr('stroke-width',1).attr('opacity',0.95)
       d3.select(element).select('circle').attr('stroke-width',3).attr('opacity',1)
-      details.innerHTML = `<b>id:</b> ${escapeHtml(String(d.id))}<br/><b>role:</b> ${escapeHtml(String(d.role||''))}<pre class='messages'>${escapeHtml(String(d.messages||''))}</pre>`
+      const model = d.model ? escapeHtml(String(d.model)) : ''
+      const cost = (d.cost === null || d.cost === undefined) ? '' : escapeHtml(String(d.cost))
+      const timev = (d.time === null || d.time === undefined) ? '' : escapeHtml(String(d.time))
+      details.innerHTML = `
+        <b>id:</b> ${escapeHtml(String(d.id))}<br/>
+        <b>role:</b> ${escapeHtml(String(d.role||''))}<br/>
+        <b>model:</b> ${model}<br/>
+        <b>cost:</b> ${cost}<br/>
+        <b>duration:</b> ${timev}
+        <hr/>
+        <pre class='messages'>${escapeHtml(String(d.messages||''))}</pre>
+      `
     }
 
     // drag behavior to allow repositioning nodes; updates links live

@@ -61,11 +61,25 @@ def build_graph_from_checkpoint(data):
                 parts = re.split(r"[\.\s]+", s)
                 role = parts[-2] if len(parts) >= 2 else parts[-1]
 
+        # attempt to pull model/cost/time from common keys if present
+        model_val = item.get('model') or item.get('client') or item.get('model_name')
+        cost_val = item.get('cost')
+        time_val = item.get('time') or item.get('duration')
+        # some entries may contain a nested detailed_cost
+        det = item.get('detailed_cost') or {}
+        if cost_val is None and isinstance(det, dict):
+            cost_val = det.get('cost')
+        if time_val is None and isinstance(det, dict):
+            time_val = det.get('time')
+
         nodes[node_id] = {
             'id': node_id,
             'messages': item.get('messages'),
             'timestep': item.get('timestep'),
-            'role': role
+            'role': role,
+            'model': model_val,
+            'cost': cost_val,
+            'time': time_val
         }
 
     links = []
@@ -117,7 +131,10 @@ def build_graph_from_checkpoint(data):
             'timestep': node.get('timestep'),
             'order': order_idx,
             'depth': depth.get(nid, 0),
-            'role': node.get('role')
+            'role': node.get('role'),
+            'model': node.get('model'),
+            'cost': node.get('cost'),
+            'time': node.get('time')
         })
 
     return {'nodes': nodes_out, 'links': links}

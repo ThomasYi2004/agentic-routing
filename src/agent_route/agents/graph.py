@@ -69,7 +69,9 @@ class Graph(BaseAgent):
             adj=self.adj[node_id],
             role=type(component).__name__,
             active = component.active,
-            model=client_name
+            model=client_name,
+            cost=cost,
+            duration=duration
         )
         self._save_checkpoint()
         logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")

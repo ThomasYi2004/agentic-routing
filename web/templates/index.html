@@ -12,6 +12,8 @@
     <div class="controls">
       <select id="checkpointSelect"></select>
       <button id="refreshBtn">Refresh</button>
+            <label for="panelWidth" style="margin-left:12px;">Details width:</label>
+            <input id="panelWidth" type="range" min="220" max="900" value="340" style="vertical-align:middle;margin-left:6px;">
     </div>
     <div id="legendContainer" style="margin-left:16px"></div>
   </header>
@@ -20,7 +22,7 @@
     <div id="canvas" class="canvas">
       <svg id="svgRoot" class="svgRoot"></svg>
     </div>
-    <aside class="panel">
+    <aside id="panel" class="panel">
       <div class="panel-inner">
         <h3>Node details</h3>
         <div id="details">Select a node</div>
