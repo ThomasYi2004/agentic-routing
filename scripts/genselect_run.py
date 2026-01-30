@@ -25,16 +25,18 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 # \end{itemize}"""
 kb_path = "knowledge_base/save.json"
 kb = []
-for solver_response in solver.solve_batch(rows, np.linspace(0, 1, 2, dtype=int), np.linspace(0, 1, 2, dtype=int)):
+count = 0
+for solver_response in solver.solve_batch(rows, np.linspace(0, 4, 5, dtype=int), np.linspace(0, 0, 5, dtype=int)):
 
     print(solver_response.conversation)
     print(solver_response.correct_solve)
     print(answers[solver_response.idx])
-    print(solver_response.tmp_kb)
+    # print(solver_response.tmp_kb)
     kb.extend(solver_response.tmp_kb)
+    if solver_response.correct_solve:
+        count += 1
 
 objects = [o.__dict__ for o in kb]
-print(kb)
-print(objects)
+print("num correct:", count)
 with open(kb_path, "w") as f:
     json.dump(objects, f)
