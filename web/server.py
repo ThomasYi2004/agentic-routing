@@ -72,6 +72,8 @@ def build_graph_from_checkpoint(data):
         if time_val is None and isinstance(det, dict):
             time_val = det.get('time')
 
+        ok_val = item.get('ok')
+
         nodes[node_id] = {
             'id': node_id,
             'messages': item.get('messages'),
@@ -79,7 +81,8 @@ def build_graph_from_checkpoint(data):
             'role': role,
             'model': model_val,
             'cost': cost_val,
-            'time': time_val
+            'time': time_val,
+            'ok': ok_val
         }
 
     links = []
@@ -134,7 +137,8 @@ def build_graph_from_checkpoint(data):
             'role': node.get('role'),
             'model': node.get('model'),
             'cost': node.get('cost'),
-            'time': node.get('time')
+            'time': node.get('time'),
+            'ok': node.get('ok')
         })
 
     return {'nodes': nodes_out, 'links': links}

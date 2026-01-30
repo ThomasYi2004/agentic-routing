@@ -1,4 +1,5 @@
 import copy
+import random
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, override
@@ -11,7 +12,7 @@ from agent_route.api_client import APIClient
 from agent_route.agents import Node
 import numpy as np
 from scipy.stats import invgamma, norm
-# from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer
 
 class Selector:
     
@@ -53,15 +54,19 @@ class EvoSelector(Selector):
         self.w_p = w_p
         self.w_c = w_c
         self.w_d = w_d
+        #temporary entries before adding to kb after full problem solve
+        self.tmp_entry = []
 
     def choose_model(self, query, input_list, role):
+
+        return random.choice(self.model_pool)
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]
                     and (stats[l1][0] < stats[l2][0] or stats[l1][1] < stats[l2][1] or stats[l1][2] < stats[l2][2]))
 
         with self.kblock:
-            K_agent = set(filter(lambda x: x.i == role, self.kb))
+            K_agent = set(filter(lambda x: x.i == str(role), self.kb))
             K_sem = set(filter(lambda x: self.sim(self.embed(query), x.e) >= self.threshold, self.kb))
 
         K_tool = set([])
@@ -122,27 +127,30 @@ class EvoSelector(Selector):
 
 
     def embed(self, query):
-        # model = SentenceTransformer("all-MiniLM-L6-v2")
-        # embedding = model.encode(query, normalize_embeddings=True)
-        embedding = [1,1]
-        return embedding
+        model = SentenceTransformer("all-MiniLM-L6-v2")
+        embedding = model.encode(query, normalize_embeddings=True)
+        # embedding = [1,1]
+        return embedding.reshape(-1)
 
     def sim(self, e1,e2):
         A = np.array(e1)
         B = np.array(e2)
         return np.dot(A,B)/ (np.linalg.norm(A)*np.linalg.norm(B))
     
-    def add_entry(self, entry):
-        self.kb.append(entry)
+    def add_entries(self, entries):
+        with self.kblock:
+            self.kb.extend(entries)
+
+    def add_tmp_entry(self, entry):
+        self.tmp_entry.append(entry)
 
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
         with self.kblock:
-            self.add_entry(KBEntry(role, client, query[-1]["content"], self.embed(query), None,cost, duration, 1, P))
-
+            self.add_tmp_entry(KBEntry(str(role), client, query[-1]["content"], self.embed(query).tolist(), None,cost, duration, 1, P))
 
 class KBEntry:
 
-    def __init__(self, i = None,l = None,q = None,e = None,T = None,c = None,d = None,sigma = None,P = None):
+    def __init__(self, i= None,l = None,q = None,e = None,T = None,c = None,d = None,sigma = None,P = None):
         self.i = i
         self.l = l
         self.q = q
@@ -152,3 +160,9 @@ class KBEntry:
         self.d = d
         self.sigma = sigma
         self.P = P
+
+    def __str__(self):
+        return f"KBEntry(i={self.i}, l={self.l}, c={self.c}, d={self.d}, P={self.P})"
+    
+    def __repr__(self):
+        return self.__str__()

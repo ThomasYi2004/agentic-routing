@@ -44,30 +44,7 @@
     return '#6EE7B7'
   }
 
-  // Deterministically map arbitrary model names to one of a small set of shapes.
-  // Keeps a small explicit map for overrides, falls back to keyword heuristics,
-  // then uses a stable hash of the model name to pick a shape for arbitrary names.
-  function modelToShape(model){
-    if(!model) return 'circle'
-    const m = String(model).toLowerCase().trim()
-    const explicit = {
-      // examples: add any exact-name overrides you want here
-      'model1': 'triangle', 'model 1': 'triangle', 'model_1': 'triangle',
-      'model2': 'rect', 'model 2': 'rect', 'model_2': 'rect'
-    }
-    if(explicit[m]) return explicit[m]
-    // keyword heuristics
-    if(m.includes('gen') || m.includes('generator') || m.includes('genselect')) return 'triangle'
-    if(m.includes('filter')) return 'rect'
-    if(m.includes('solver') || m.includes('euler')) return 'diamond'
-
-    // deterministic hash fallback for arbitrary names
-    const shapes = ['triangle','rect','diamond','circle','hexagon']
-    let h = 0
-    for(let i=0;i<m.length;i++){ h = (h + m.charCodeAt(i)) | 0 }
-    const idx = Math.abs(h) % shapes.length
-    return shapes[idx]
-  }
+  // (previous model->shape logic removed) use `ok` field to render check/cross
 
   function buildLegend(uniqueRoles){
     // build topbar legend (horizontal)
@@ -199,23 +176,26 @@
 
     nodeG.append('circle').attr('r', 20).attr('fill', d=>roleColor(d.role)).attr('stroke','#0f172a').attr('stroke-width',1)
 
-    // inner shape representing model type (uses explicit mapping + heuristics)
+    // inner mark: checkmark if ok !== false, else cross
     nodeG.each(function(d){
       const g = d3.select(this)
-      const model = d.model || ''
-      const shape = modelToShape(model)
-      const innerSize = 10
-      if(shape === 'triangle'){
-        g.append('path').attr('d', `M 0 ${-innerSize} L ${innerSize} ${innerSize} L ${-innerSize} ${innerSize} Z`)
-          .attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
-      } else if(shape === 'rect'){
-        g.append('rect').attr('x', -innerSize).attr('y', -innerSize).attr('width', innerSize*2).attr('height', innerSize*2).attr('rx',3)
-          .attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
-      } else if(shape === 'diamond'){
-        g.append('path').attr('d', `M 0 ${-innerSize} L ${innerSize} 0 L 0 ${innerSize} L ${-innerSize} 0 Z`)
-          .attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
+      const isOk = d.ok === false ? false : true
+      const inner = g.append('g').attr('class','inner-mark')
+      if(isOk){
+        // checkmark path
+        inner.append('path')
+          .attr('d', 'M -7 0 L -1 6 L 8 -7')
+          .attr('fill', 'none')
+          .attr('stroke', '#0f172a')
+          .attr('stroke-width', 2)
+          .attr('stroke-linecap', 'round')
+          .attr('stroke-linejoin', 'round')
       } else {
-        g.append('circle').attr('r', innerSize*0.6).attr('fill','#fff').attr('stroke','#0f172a').attr('stroke-width',1)
+        // cross (two lines)
+        inner.append('line').attr('x1', -7).attr('y1', -7).attr('x2', 7).attr('y2', 7)
+          .attr('stroke', '#0f172a').attr('stroke-width', 2).attr('stroke-linecap', 'round')
+        inner.append('line').attr('x1', -7).attr('y1', 7).attr('x2', 7).attr('y2', -7)
+          .attr('stroke', '#0f172a').attr('stroke-width', 2).attr('stroke-linecap', 'round')
       }
     })
 
@@ -229,9 +209,11 @@
       const model = d.model ? escapeHtml(String(d.model)) : ''
       const cost = (d.cost === null || d.cost === undefined) ? '' : escapeHtml(String(d.cost))
       const timev = (d.time === null || d.time === undefined) ? '' : escapeHtml(String(d.time))
+      const okv = (d.ok === false) ? 'False' : 'True'
       details.innerHTML = `
         <b>id:</b> ${escapeHtml(String(d.id))}<br/>
         <b>role:</b> ${escapeHtml(String(d.role||''))}<br/>
+        <b>ok:</b> ${okv}<br/>
         <b>model:</b> ${model}<br/>
         <b>cost:</b> ${cost}<br/>
         <b>duration:</b> ${timev}

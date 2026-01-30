@@ -58,8 +58,10 @@ class Graph(BaseAgent):
             query = component.prepare_query(self.problem_statement, component.pre)
             client_name = component.select_model(query, component.pre, component.component_class)
             response, cost, duration = self._query(self.name_client[client_name], query)
-            response = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
+            ok, _ = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
+            response = component.format_response(response)
         else:
+            ok = True
             component.active = False
             response = ""
         self._add_history(
@@ -71,7 +73,8 @@ class Graph(BaseAgent):
             active = component.active,
             model=client_name,
             cost=cost,
-            duration=duration
+            duration=duration,
+            ok=ok
         )
         self._save_checkpoint()
         logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")

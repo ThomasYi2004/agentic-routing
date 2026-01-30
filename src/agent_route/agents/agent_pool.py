@@ -32,7 +32,7 @@ class AgentPool(BaseSolver):
         self.kb = []
         self.kblock = threading.Lock()
 
-    def _run_agent(self, batch_idx: int, problem_idx: int, run_idx: int, stmt: str):
+    def _run_agent(self, batch_idx: int, problem_idx: int, run_idx: int, stmt: str, answer: str = None):
         agent = self.AGENT_CLASS(
             batch_idx=batch_idx,
             problem_idx=problem_idx,
@@ -40,6 +40,7 @@ class AgentPool(BaseSolver):
             solver_config=self.solver_config,
             kb=self.kb,
             kblock=self.kblock,
+            answer=answer
         )
         return agent.solve(stmt)
 
@@ -62,7 +63,10 @@ class AgentPool(BaseSolver):
             for batch_idx, stmt in enumerate(stmt_batch):
                 problem_idx = batch_idx_to_problem_idx[batch_idx]
                 run_idx = batch_idx_to_run_idx[batch_idx]
-                futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt))
+                if ('Answer' in stmt):
+                    futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt['Problem'], answer=stmt['Answer']))
+                else:
+                    futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt))
             iterator = as_completed(futures)
             iterator = tqdm(iterator, total=len(futures))
             for future in iterator:

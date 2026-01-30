@@ -5,9 +5,16 @@ comparison_size: 2
 max_concurrent_calls: 4
 generator:
   prompt:
-    Solve this problem
+    "This is the problem
 
     {problem}
+
+    Solve the problem.
+    Explain your reasoning briefly.
+    Then output a single final answer including only a single numeric value at the end in the following format.
+
+    FINAL ANSWER: 
+    <your numeric answer here>"
   selector:
     name:
       evoselect
@@ -21,8 +28,9 @@ generator:
       1
 filter:
   prompt:
-    Given the following problem and the following proofs, determine the proof that 
-    solves the problem the best.
+    "Given the following problem and the following proofs, determine the proof that 
+    solves the problem the best. Also evaluate if the format of the proof satisfies the requirements.
+    It should only contain a single 'FINAL ANSWER:' line at the end with a numeric answer.
 
     This is the problem
 
@@ -32,8 +40,14 @@ filter:
 
     {solutions}
 
-    Please output a single index i (without any addiontal text!) which means that solution i was the best Solution
-    among the solutions.
+    Briefly explain your reasoning behind which is the best one.
+
+    Please output at the end a single index i (without any addiontal text!) which means that solution i was the best Solution
+    among the solutions. Do this in the following format
+
+    FINAL ANSWER:
+    <your index here>"
+    
   selector:
     name:
       evoselect

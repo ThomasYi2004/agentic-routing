@@ -41,13 +41,15 @@ class GenselectAgent(Graph):
         self.kb = kwargs.get("kb")
         self.kblock = kwargs.get("kblock")
         print(self.kblock)
-        selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock)
-        self.generator_selector = selector
-        self.filter_selector = selector
+        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock)
+        self.generator_selector = self.selector
+        self.filter_selector = self.selector
+        if ('answer' in kwargs):
+            self.answer = int(kwargs.get("answer"))
 
         # self.RUN_ID = "test_id"
-        self.generator_selector.add_entry(KBEntry(Generator, self.client_names[0],"hi", [1,1], None, 100, 100, 1, 1))
-        self.generator_selector.add_entry(KBEntry(Generator, self.client_names[1],"hello", [1,1], None, 30, 150, 1, 1))
+        # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[0],"hi", [1,1], None, 100, 100, 1, 1))
+        # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[1],"hello", [1,1], None, 30, 150, 1, 1))
 
         set_prompts(self.scaffold_config)
 
@@ -83,7 +85,22 @@ class GenselectAgent(Graph):
 
             
         end_node = self.execute()
-        result = end_node.output if end_node.output is not None else "No solution found"
+        if end_node.output is not None:
+            result = end_node.output
+            final = int(result.split("FINAL ANSWER:")[1].strip())
+            print("Final Answer: ", final)
+            print("Correct Answer: ", self.answer)
+            if (final == self.answer):
+                P = 1
+                self.correct_solve = True
+            else:
+                P = 0
+                self.correct_solve = False
+            for entry in self.selector.tmp_entry:
+                entry.P = P
+            self.selector.add_entries(self.selector.tmp_entry)
+        else:
+            result = "No solution found"
         return self._end_run(result)
         
 

@@ -101,7 +101,7 @@ class BaseAgent:
         self.has_finished = True
         self._save_checkpoint()
         return SolverResponse(
-            idx=self.batch_idx, conversation=self.conversation, detailed_cost=self.detailed_cost, history=self.history
+            idx=self.batch_idx, conversation=self.conversation, detailed_cost=self.detailed_cost, history=self.history, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve
         )
     
     def _find_full_run_id(self):

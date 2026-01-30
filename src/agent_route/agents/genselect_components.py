@@ -16,7 +16,10 @@ class Generator(Node):
     def process_response(self, response_data, input_list, **kwargs):
         self.output = response_data[-1]["content"]
         self.model_selector.process_response(response_data, input_list, **kwargs)
-        return self.output
+        return True, self.output
+    
+    def format_response(self, response_data):
+        return response_data[-1]["content"]
 
 class Filter(Node):
     prompt: str
@@ -41,14 +44,18 @@ class Filter(Node):
         return query
     
     def process_response(self, response_data, input_list, **kwargs):
-        ind = response_data[-1]["content"]
+        text = response_data[-1]["content"]
+        ind = text.split("FINAL ANSWER:")[1].strip()
         self.model_selector.process_response(response_data, input_list, **kwargs)
         if (ind.isdigit() and int(ind) >= 0 and int(ind) < len(self.pre)):
             self.output = input_list[int(ind)].output
-            return input_list[int(ind)].output
+            return True, input_list[int(ind)].output
         else:
             self.output = input_list[0].output
-            return input_list[0].output
+            return False, input_list[0].output
+        
+    def format_response(self, response_data):
+        return response_data[-1]["content"]
         
 class Brancher(Node):
     prompt: str
