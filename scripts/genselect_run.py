@@ -46,12 +46,9 @@ with open(kb_path, "w") as f:
 
 models = [o.l for o in kb]
 
-p=0.5
+p=1
 
 with open(f"benchmark/results_p-{p}.json", "w") as f:
     json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist()}, f)
 
 print(correct)
-
-# kb = [KBEntry(**d) for d in data]
-# print(kb)

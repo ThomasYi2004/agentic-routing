@@ -62,15 +62,15 @@ class EvoSelector(Selector):
     def choose_model(self, query, input_list, role):
 
         # return random.choice(self.model_pool)
-        return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
+        return self.model_pool[0] if random.random() < 1 else self.model_pool[1]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]
                     and (stats[l1][0] < stats[l2][0] or stats[l1][1] < stats[l2][1] or stats[l1][2] < stats[l2][2]))
 
+        embed_query = self.embed(query)
         with self.kblock:
             K_agent = set(filter(lambda x: x.i == str(role), self.kb))
-            embed_query = self.embed(query)
             K_sem = set(filter(lambda x: self.sim(embed_query, x.e) >= self.threshold, self.kb))
 
         K_tool = set([])

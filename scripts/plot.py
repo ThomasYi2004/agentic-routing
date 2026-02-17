@@ -3,26 +3,30 @@ import json
 
 import numpy as np
 
-with open("knowledge_base/save.json", "r") as f:
-    data = json.load(f)
+# with open("knowledge_base/save.json", "r") as f:
+#     data = json.load(f)
 
-x = [i["c"] for i in data]
-y = [i["P"] for i in data]
+# x = [i["c"] for i in data]
+# y = [i["P"] for i in data]
 
-plt.scatter(x, y)
-# plt.plot(x, y)
-plt.show()
+# plt.scatter(x, y)
+# # plt.plot(x, y)
+# plt.show()
 
 
-d = dict()
-d[1] = 2
-d[2] = 3
-d[3] = [1,2]
 # print(len([i for i in data if i["l"] != "Gemini 3 Flash low"]))
 # print(sum([i["c"] for i in data])/len(data))
-p = 0.5
-with open(f"benchmark/results_p-{p}.json", "r") as f:
-    data = json.load(f)
+p_set = set([0,0.25,0.5,0.75,1])
+x = []
+y = []
+for p in p_set:
+    with open(f"benchmark/results_p-{p}.json", "r") as f:
+        data = json.load(f)
+    print(p, data["num_correct"], data["total_cost"], data["fail"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
+    x.append(p)
+    y.append(data["num_correct"]/30)
+plt.scatter(x, y)
+plt.show()
 
 x = np.linspace(0, 29, 30, dtype=int)
 y = data["cost"]

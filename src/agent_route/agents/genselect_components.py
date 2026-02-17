@@ -36,7 +36,7 @@ class Filter(Node):
         sols = ""
         for i in range(len(input_list)):
                 sols += "Proof " + str(i) + "\n"
-                sols += input_list[i] + "\n"
+                sols += str(input_list[i]) + "\n"
                 sols += "\n"
         query = [
             {"role": "user", "content": Filter.prompt.format(problem=problem_statement, solutions = sols)}
