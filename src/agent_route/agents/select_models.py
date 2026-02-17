@@ -45,8 +45,9 @@ class GenselectSelector(Selector):
         pass
         
 class EvoSelector(Selector):
+    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
 
-    def __init__(self, model_pool, threshold, kb=[], kblock=None, w_p = 1, w_c = 1, w_d = 1):
+    def __init__(self, model_pool, threshold, kb=[], kblock=None, w_p = 1, w_c = 1, w_d = 1, count_models = dict()):
         super().__init__(model_pool)
         self.kb = kb
         self.kblock = kblock
@@ -56,10 +57,11 @@ class EvoSelector(Selector):
         self.w_d = w_d
         #temporary entries before adding to kb after full problem solve
         self.tmp_entry = []
+        self.count_models = count_models
 
     def choose_model(self, query, input_list, role):
 
-        return random.choice(self.model_pool)
+        # return random.choice(self.model_pool)
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]
@@ -67,7 +69,8 @@ class EvoSelector(Selector):
 
         with self.kblock:
             K_agent = set(filter(lambda x: x.i == str(role), self.kb))
-            K_sem = set(filter(lambda x: self.sim(self.embed(query), x.e) >= self.threshold, self.kb))
+            embed_query = self.embed(query)
+            K_sem = set(filter(lambda x: self.sim(embed_query, x.e) >= self.threshold, self.kb))
 
         K_tool = set([])
         K_cand = K_agent | K_sem | K_tool
@@ -122,13 +125,15 @@ class EvoSelector(Selector):
                 l_max = l
 
         print(U_max)
-
+        if (l_max not in self.count_models):
+            self.count_models[l_max] = 1
+        else:
+            self.count_models[l_max] += 1
         return l_max
 
 
     def embed(self, query):
-        model = SentenceTransformer("all-MiniLM-L6-v2")
-        embedding = model.encode(query, normalize_embeddings=True)
+        embedding = self.embed_model.encode(query, normalize_embeddings=True)
         # embedding = [1,1]
         return embedding.reshape(-1)
 

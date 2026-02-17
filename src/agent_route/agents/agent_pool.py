@@ -31,6 +31,7 @@ class AgentPool(BaseSolver):
         self.AGENT_CLASS = AgentPool.AGENT_CLASSES[self.scaffold_config["scaffold_name"]]
         self.kb = []
         self.kblock = threading.Lock()
+        self.count_models = dict()
 
     def _run_agent(self, batch_idx: int, problem_idx: int, run_idx: int, stmt: str, answer: str = None):
         agent = self.AGENT_CLASS(
@@ -40,12 +41,13 @@ class AgentPool(BaseSolver):
             solver_config=self.solver_config,
             kb=self.kb,
             kblock=self.kblock,
-            answer=answer
+            answer=answer,
+            count_models = self.count_models
         )
         return agent.solve(stmt)
 
     @override
-    def solve_batch(self, stmt_batch: list[tuple[str, Any]], batch_idx_to_problem_idx: dict[int, int], batch_idx_to_run_idx: dict[int, int]):
+    def solve_batch(self, stmt_batch: list[tuple[str, Any]], batch_idx_to_problem_idx: dict[int, int], batch_idx_to_run_idx: dict[int, int], kb=[]):
         """
         Solves a batch of problems. Handles multithreading, launching one Agent per problem.
 
@@ -57,6 +59,8 @@ class AgentPool(BaseSolver):
         Yields:
             solver_response: A SolverResponse object containing the batch_index, the conversation array, detailed cost, and history for each problem.
         """
+
+        self.kb = kb
         logger.info(f"Starting agents with n_threads={self.n_threads} for batch of size {len(stmt_batch)}.")
         with ThreadPoolExecutor(max_workers=self.n_threads) as executor:
             futures = []
@@ -73,3 +77,5 @@ class AgentPool(BaseSolver):
                 solver_response = future.result()
                 logger.info(f"[{solver_response.idx}] Agent completed solving problem.")
                 yield solver_response
+
+        print("Count of models used:", self.count_models)

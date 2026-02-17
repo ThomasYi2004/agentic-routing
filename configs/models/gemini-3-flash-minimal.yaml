@@ -1,0 +1,12 @@
+model: gemini/gemini-3-flash-preview
+api: sri
+temperature: null
+top_p: null
+concurrent_requests: 32
+max_tokens: 64000
+read_cost: 0.5
+tool_choice: auto
+write_cost: 3
+human_readable_id: Gemini 3 Flash
+date: "2025-12-17"
+reasoning_effort: minimal

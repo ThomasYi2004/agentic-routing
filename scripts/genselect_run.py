@@ -1,4 +1,5 @@
 import json
+from agent_route.agents.select_models import KBEntry
 from agent_route.load_model_config import load_model_config
 
 from datasets import load_dataset
@@ -8,11 +9,13 @@ import numpy as np
 ds = load_dataset("Maxwell-Jia/AIME_2024")
 problems = list(ds['train']['Problem'])
 answers = list(ds['train']['Answer'])
+num_rows = 30
 rows = [
-    {k: v[i] for k, v in ds['train'][0:2].items()}
-    for i in range(2)
+    {k: v[i] for k, v in ds['train'][0:num_rows].items()}
+    for i in range(num_rows)
 ]
-# print(len(rows))
+# print(ds['train'][0:2].items())
+print(rows)
 
 solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 
@@ -26,17 +29,27 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 kb_path = "knowledge_base/save.json"
 kb = []
 count = 0
-for solver_response in solver.solve_batch(rows, np.linspace(0, 4, 5, dtype=int), np.linspace(0, 0, 5, dtype=int)):
+correct = np.linspace(0, 0, 31, dtype=int)
+for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int)):
 
-    print(solver_response.conversation)
+    # print(solver_response.conversation)
     print(solver_response.correct_solve)
-    print(answers[solver_response.idx])
+    # print(answers[solver_response.idx])
     # print(solver_response.tmp_kb)
     kb.extend(solver_response.tmp_kb)
     if solver_response.correct_solve:
+        correct[solver_response.idx] = 1
         count += 1
 
 objects = [o.__dict__ for o in kb]
 print("num correct:", count)
 with open(kb_path, "w") as f:
     json.dump(objects, f)
+
+with open(kb_path, "r") as f:
+    data = json.load(f)
+
+print(correct)
+
+# kb = [KBEntry(**d) for d in data]
+# print(kb)

@@ -40,8 +40,9 @@ class GenselectAgent(Graph):
 
         self.kb = kwargs.get("kb")
         self.kblock = kwargs.get("kblock")
+        self.count_models = kwargs.get("count_models")
         print(self.kblock)
-        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock)
+        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, count_models=self.count_models)
         self.generator_selector = self.selector
         self.filter_selector = self.selector
         if ('answer' in kwargs):
@@ -87,13 +88,19 @@ class GenselectAgent(Graph):
         end_node = self.execute()
         if end_node.output is not None:
             result = end_node.output
-            final = int(result.split("FINAL ANSWER:")[1].strip())
-            print("Final Answer: ", final)
-            print("Correct Answer: ", self.answer)
-            if (final == self.answer):
-                P = 1
-                self.correct_solve = True
-            else:
+            result = result.split("FINAL ANSWER:")[1].strip()
+            try:
+                final = int(result)
+                print("Final Answer: ", final)
+                print("Correct Answer: ", self.answer)
+                if (final == self.answer):
+                    P = 1
+                    self.correct_solve = True
+                else:
+                    P = 0
+                    self.correct_solve = False
+            except ValueError:
+                print("Final answer parsing error, got: ", result)
                 P = 0
                 self.correct_solve = False
             for entry in self.selector.tmp_entry:
