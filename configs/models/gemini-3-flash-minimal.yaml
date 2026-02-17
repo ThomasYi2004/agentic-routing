@@ -4,9 +4,9 @@ temperature: null
 top_p: null
 concurrent_requests: 32
 max_tokens: 64000
-read_cost: 0.5
+read_cost: 0.25
 tool_choice: auto
-write_cost: 3
-human_readable_id: Gemini 3 Flash
+write_cost: 1.5
+human_readable_id: Gemini 3 Flash minimal
 date: "2025-12-17"
 reasoning_effort: minimal

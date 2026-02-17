@@ -42,9 +42,10 @@ class GenselectAgent(Graph):
         self.kblock = kwargs.get("kblock")
         self.count_models = kwargs.get("count_models")
         print(self.kblock)
-        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, count_models=self.count_models)
+        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, w_p=gens_config["w_p"], w_c=gens_config["w_c"], w_d=gens_config["w_d"], count_models=self.count_models)
         self.generator_selector = self.selector
         self.filter_selector = self.selector
+        self.fail = False
         if ('answer' in kwargs):
             self.answer = int(kwargs.get("answer"))
 
@@ -86,8 +87,17 @@ class GenselectAgent(Graph):
 
             
         end_node = self.execute()
-        if end_node.output is not None:
-            result = end_node.output
+        if end_node.output is None:
+            result = "No solution found"
+            return self._end_run(result)
+        result = end_node.output
+        tmp = result.split("FINAL ANSWER:")
+        if (len(tmp) < 2 or self.fail):
+            print("Final answer parsing error, got: ", result)
+            result = "No solution found"
+            P = 0
+            self.correct_solve = False
+        else:
             result = result.split("FINAL ANSWER:")[1].strip()
             try:
                 final = int(result)
@@ -103,11 +113,9 @@ class GenselectAgent(Graph):
                 print("Final answer parsing error, got: ", result)
                 P = 0
                 self.correct_solve = False
-            for entry in self.selector.tmp_entry:
-                entry.P = P
-            self.selector.add_entries(self.selector.tmp_entry)
-        else:
-            result = "No solution found"
+        for entry in self.selector.tmp_entry:
+            entry.P = P
+        self.selector.add_entries(self.selector.tmp_entry)
         return self._end_run(result)
         
 

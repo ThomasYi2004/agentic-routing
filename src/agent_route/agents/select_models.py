@@ -47,7 +47,7 @@ class GenselectSelector(Selector):
 class EvoSelector(Selector):
     embed_model = SentenceTransformer("all-MiniLM-L6-v2")
 
-    def __init__(self, model_pool, threshold, kb=[], kblock=None, w_p = 1, w_c = 1, w_d = 1, count_models = dict()):
+    def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
         super().__init__(model_pool)
         self.kb = kb
         self.kblock = kblock
@@ -62,6 +62,7 @@ class EvoSelector(Selector):
     def choose_model(self, query, input_list, role):
 
         # return random.choice(self.model_pool)
+        return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]

@@ -19,13 +19,13 @@ generator:
     name:
       evoselect
     threshold:
-      0.5
+      0.85
     w_p:
       1
     w_c:
       1
     w_d:
-      1
+      0
 filter:
   prompt:
     "Given the following problem and the following proofs, determine the proof that 
@@ -52,13 +52,13 @@ filter:
     name:
       evoselect
     threshold:
-      0.5
+      0.85
     w_p:
       1
     w_c:
       1
     w_d:
-      1
+      0
 
 brancher:
   prompt:

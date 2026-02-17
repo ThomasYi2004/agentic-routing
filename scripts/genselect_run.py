@@ -30,10 +30,12 @@ kb_path = "knowledge_base/save.json"
 kb = []
 count = 0
 correct = np.linspace(0, 0, 31, dtype=int)
+total_cost = 0
 for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int)):
 
     # print(solver_response.conversation)
     print(solver_response.correct_solve)
+    total_cost += solver_response.detailed_cost["cost"]
     # print(answers[solver_response.idx])
     # print(solver_response.tmp_kb)
     kb.extend(solver_response.tmp_kb)
@@ -46,8 +48,12 @@ print("num correct:", count)
 with open(kb_path, "w") as f:
     json.dump(objects, f)
 
-with open(kb_path, "r") as f:
-    data = json.load(f)
+models = [o.l for o in kb]
+
+p=0.5
+
+with open(f"benchmark/results_p-{p}.json", "w") as f:
+    json.dump({"p": p, "correct": correct.tolist(), "num_correct": count, "total_cost": total_cost, "models": models}, f)
 
 print(correct)
 

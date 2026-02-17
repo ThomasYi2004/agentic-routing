@@ -45,13 +45,20 @@ class Filter(Node):
     
     def process_response(self, response_data, input_list, **kwargs):
         text = response_data[-1]["content"]
-        ind = text.split("FINAL ANSWER:")[1].strip()
+        try:
+            ind = text.split("FINAL ANSWER:")[1].strip()
+        except IndexError:
+            self.fail = True
+            self.output = input_list[0].output
+            self.model_selector.process_response(response_data, input_list, **kwargs)
+            return False, None
         self.model_selector.process_response(response_data, input_list, **kwargs)
         if (ind.isdigit() and int(ind) >= 0 and int(ind) < len(self.pre)):
             self.output = input_list[int(ind)].output
             return True, input_list[int(ind)].output
         else:
             self.output = input_list[0].output
+            self.fail = True
             return False, input_list[0].output
         
     def format_response(self, response_data):
