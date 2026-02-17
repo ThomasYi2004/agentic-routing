@@ -177,7 +177,6 @@ class APIClient:
     def _initialize_api_keys(self):
         """Initializes the API keys and base URLs for the selected API."""
         load_dotenv()
-        print(self.api)
         if self.api == "sri":
             self.api_key = os.getenv("SRI_API_KEY")
             self.base_url = "https://srlx.inf.ethz.ch/openai"

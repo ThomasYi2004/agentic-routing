@@ -28,23 +28,19 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 # \end{itemize}"""
 kb_path = "knowledge_base/save.json"
 kb = []
-count = 0
-correct = np.linspace(0, 0, 31, dtype=int)
-total_cost = 0
+correct = np.linspace(0, 0, 30, dtype=int)
+cost = np.linspace(0, 0, 30, dtype=int)
+fail = np.linspace(0, 0, 30, dtype=int)
 for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int)):
 
-    # print(solver_response.conversation)
-    print(solver_response.correct_solve)
-    total_cost += solver_response.detailed_cost["cost"]
-    # print(answers[solver_response.idx])
-    # print(solver_response.tmp_kb)
+    cost[solver_response.idx] = solver_response.detailed_cost["cost"]
+    fail[solver_response.idx] = solver_response.fail
     kb.extend(solver_response.tmp_kb)
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
-        count += 1
 
 objects = [o.__dict__ for o in kb]
-print("num correct:", count)
+print("num correct:", sum(correct))
 with open(kb_path, "w") as f:
     json.dump(objects, f)
 
@@ -53,7 +49,7 @@ models = [o.l for o in kb]
 p=0.5
 
 with open(f"benchmark/results_p-{p}.json", "w") as f:
-    json.dump({"p": p, "correct": correct.tolist(), "num_correct": count, "total_cost": total_cost, "models": models}, f)
+    json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist()}, f)
 
 print(correct)
 

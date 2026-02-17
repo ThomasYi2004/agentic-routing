@@ -30,7 +30,7 @@ filter:
   prompt:
     "Given the following problem and the following proofs, determine the proof that 
     solves the problem the best. Also evaluate if the format of the proof satisfies the requirements.
-    It should only contain a single 'FINAL ANSWER:' line at the end with a numeric answer.
+    It should only contain a SINGLE 'FINAL ANSWER:' line at the end with a numeric answer.
 
     This is the problem
 

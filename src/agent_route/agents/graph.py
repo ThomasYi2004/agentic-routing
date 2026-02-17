@@ -51,26 +51,17 @@ class Graph(BaseAgent):
     
     def _caller(self, node_id):
         component = self.nodes[node_id]
-        one_active = False
-        for p in component.pre:
-            one_active = one_active or p.active
-        if (component.active and (one_active or len(component.pre) == 0)):
-            query = component.prepare_query(self.problem_statement, component.pre)
-            client_name = component.select_model(query, component.pre, component.component_class)
-            response, cost, duration = self._query(self.name_client[client_name], query)
-            ok, _ = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
-            response = component.format_response(response)
-        else:
-            ok = True
-            component.active = False
-            response = ""
+        query = component.prepare_query(self.problem_statement, component.pre)
+        client_name = component.select_model(query, component.pre, component.component_class)
+        response, cost, duration = self._query(self.name_client[client_name], query)
+        ok, _ = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
+        response = component.format_response(response)
         self._add_history(
             step=node_id,
             timestep=self.current_step,
             conversation=response,
             adj=self.adj[node_id],
             role=type(component).__name__,
-            active = component.active,
             model=client_name,
             cost=cost,
             duration=duration,
@@ -79,6 +70,7 @@ class Graph(BaseAgent):
         self._save_checkpoint()
         logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")
         self.current_step += 1
+        return ok
     
     def execute(self):
         max_workers = self.max_workers
@@ -112,9 +104,11 @@ class Graph(BaseAgent):
                 if not futures:
                     if self.nodes[self.end_node].is_ready():
                         break
-                    raise RuntimeError(
-                        "No runnable tasks and root node not ready. Possible dependency deadlock."
-                    )
+                    print("No runnable tasks and end node not ready. Possible dependency deadlock.")
+                    return self.nodes[self.end_node]
+                    # raise RuntimeError(
+                    #     "No runnable tasks and root node not ready. Possible dependency deadlock."
+                    # )
                 
                 # Wait for at least one task to complete
                 done, _ = wait(futures.keys(), return_when=FIRST_COMPLETED)
@@ -125,12 +119,13 @@ class Graph(BaseAgent):
                     active_workers -= 1
 
                     try:
-                        future.result()
+                        ok = future.result()
                         completed.add(n)
-                        for v in self.nodes[n].post:
-                            v.num_deps -= 1
-                            if v.num_deps == 0:
-                                can_start_nodes.add(v.id)
+                        if (ok):
+                            for v in self.nodes[n].post:
+                                v.num_deps -= 1
+                                if v.num_deps == 0:
+                                    can_start_nodes.add(v.id)
                     except Exception as e:
                         logger.error(f"Error processing node {n}: {e}")
                         # Optional: cancel remaining futures to stop background work
@@ -155,7 +150,6 @@ class Node:
         self.model_selector = model_selector
         self.prompt = None
         self.client = None
-        self.active = True
 
     def is_ready(self):
         return self.output is not None

@@ -45,7 +45,7 @@ class GenselectAgent(Graph):
         self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, w_p=gens_config["w_p"], w_c=gens_config["w_c"], w_d=gens_config["w_d"], count_models=self.count_models)
         self.generator_selector = self.selector
         self.filter_selector = self.selector
-        self.fail = False
+        self.fail = 0
         if ('answer' in kwargs):
             self.answer = int(kwargs.get("answer"))
 
@@ -89,20 +89,27 @@ class GenselectAgent(Graph):
         end_node = self.execute()
         if end_node.output is None:
             result = "No solution found"
+            P = 0
+            self.correct_solve = False
+            for entry in self.selector.tmp_entry:
+                entry.P = P
+            self.selector.add_entries(self.selector.tmp_entry)
+            self.fail = 1
             return self._end_run(result)
-        result = end_node.output
+        result = end_node.output.splitlines()[-1]
         tmp = result.split("FINAL ANSWER:")
-        if (len(tmp) < 2 or self.fail):
+        if (len(tmp) < 2):
             print("Final answer parsing error, got: ", result)
             result = "No solution found"
             P = 0
             self.correct_solve = False
+            self.fail = 1
         else:
             result = result.split("FINAL ANSWER:")[1].strip()
             try:
                 final = int(result)
-                print("Final Answer: ", final)
-                print("Correct Answer: ", self.answer)
+                # print("Final Answer: ", final)
+                # print("Correct Answer: ", self.answer)
                 if (final == self.answer):
                     P = 1
                     self.correct_solve = True
@@ -113,6 +120,7 @@ class GenselectAgent(Graph):
                 print("Final answer parsing error, got: ", result)
                 P = 0
                 self.correct_solve = False
+                self.fail = 1
         for entry in self.selector.tmp_entry:
             entry.P = P
         self.selector.add_entries(self.selector.tmp_entry)
