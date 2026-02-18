@@ -65,8 +65,8 @@ class EvoSelector(Selector):
         # return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
 
         def lt(l1,l2):
-            return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]
-                    and (stats[l1][0] < stats[l2][0] or stats[l1][1] < stats[l2][1] or stats[l1][2] < stats[l2][2]))
+            return (stats[l1][0] <= stats[l2][0] and stats[l1][1] >= stats[l2][1] and stats[l1][2] >= stats[l2][2]
+                    and (stats[l1][0] < stats[l2][0] or stats[l1][1] > stats[l2][1] or stats[l1][2] > stats[l2][2]))
 
         embed_query = self.embed(query)
         with self.kblock:

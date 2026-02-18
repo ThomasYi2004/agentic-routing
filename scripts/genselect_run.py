@@ -43,8 +43,8 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 
 objects = [o.__dict__ for o in kb]
 print("num correct:", sum(correct))
-with open(kb_path, "w") as f:
-    json.dump(objects, f)
+# with open(kb_path, "w") as f:
+#     json.dump(objects, f)
 
 models = [o.l for o in kb]
 

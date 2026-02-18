@@ -3,8 +3,10 @@ import json
 
 import numpy as np
 
-# with open("knowledge_base/save.json", "r") as f:
-#     data = json.load(f)
+with open("knowledge_base/save.json", "r") as f:
+    data = json.load(f)
+    tmp = list(filter(lambda x: x["l"] == "Gemini 3 Flash minimal", data))
+    print(sum([i["c"] for i in tmp])/len(tmp))
 
 # x = [i["c"] for i in data]
 # y = [i["P"] for i in data]
@@ -23,7 +25,7 @@ for p in p_set:
     with open(f"benchmark/results_p-{p}.json", "r") as f:
         data = json.load(f)
     print(p, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
-    x.append(p)
+    x.append(1-p)
     y.append(data["num_correct"]/30)
 
 plt.scatter(x, y)
@@ -49,3 +51,9 @@ print(data["models"].count("Gemini 3 Flash minimal"))
 print(data["fail"])
 print(data["total_cost"])
 print(sum(data["cost"])/210)
+
+w_set = set([0.25, 0.5, 0.75, 1])
+for w_c in w_set:
+    with open(f"benchmark/results_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)
+        print(data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
