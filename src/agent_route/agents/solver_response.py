@@ -1,5 +1,5 @@
 class SolverResponse:
-    def __init__(self, idx: int, conversation: list[dict], detailed_cost: dict, history: list, tmp_kb, correct_solve: bool, fail: int):
+    def __init__(self, idx: int, conversation: list[dict], detailed_cost: dict, history: list, tmp_kb, correct_solve: bool, fail: int, count_models: dict):
         """The response return from a solver for a specific problem.
 
         Args:
@@ -15,3 +15,4 @@ class SolverResponse:
         self.tmp_kb = tmp_kb
         self.correct_solve = correct_solve
         self.fail = fail
+        self.count_models = count_models

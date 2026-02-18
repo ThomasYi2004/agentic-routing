@@ -67,8 +67,8 @@ class AgentPool(BaseSolver):
             for batch_idx, stmt in enumerate(stmt_batch):
                 problem_idx = batch_idx_to_problem_idx[batch_idx]
                 run_idx = batch_idx_to_run_idx[batch_idx]
-                if ('Answer' in stmt):
-                    futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt['Problem'], answer=stmt['Answer']))
+                if ('answer' in stmt):
+                    futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt['problem'], answer=stmt['answer']))
                 else:
                     futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt))
             iterator = as_completed(futures)
@@ -77,5 +77,3 @@ class AgentPool(BaseSolver):
                 solver_response = future.result()
                 logger.info(f"[{solver_response.idx}] Agent completed solving problem.")
                 yield solver_response
-
-        print("Count of models used:", self.count_models)

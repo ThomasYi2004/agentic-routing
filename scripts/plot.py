@@ -22,10 +22,20 @@ y = []
 for p in p_set:
     with open(f"benchmark/results_p-{p}.json", "r") as f:
         data = json.load(f)
-    print(p, data["num_correct"], data["total_cost"], data["fail"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
+    print(p, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
     x.append(p)
     y.append(data["num_correct"]/30)
+
 plt.scatter(x, y)
+plt.show()
+
+y = np.linspace(0, 0, 30, dtype=int)
+for p in p_set: 
+    with open(f"benchmark/results_p-{p}.json", "r") as f:
+        data = json.load(f)
+        y += data["correct"]
+    
+plt.scatter(np.linspace(0, 29, 30, dtype=int), y)
 plt.show()
 
 x = np.linspace(0, 29, 30, dtype=int)
@@ -38,3 +48,4 @@ print(data["models"].count("Gemini 3 Flash low"))
 print(data["models"].count("Gemini 3 Flash minimal"))
 print(data["fail"])
 print(data["total_cost"])
+print(sum(data["cost"])/210)

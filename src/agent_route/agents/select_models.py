@@ -62,7 +62,7 @@ class EvoSelector(Selector):
     def choose_model(self, query, input_list, role):
 
         # return random.choice(self.model_pool)
-        return self.model_pool[0] if random.random() < 1 else self.model_pool[1]
+        # return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] <= stats[l2][1] and stats[l1][2] <= stats[l2][2]

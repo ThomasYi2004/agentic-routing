@@ -6,9 +6,9 @@ from datasets import load_dataset
 import numpy as np
 
 # Login using e.g. `huggingface-cli login` to access this dataset
-ds = load_dataset("Maxwell-Jia/AIME_2024")
-problems = list(ds['train']['Problem'])
-answers = list(ds['train']['Answer'])
+ds = load_dataset("MathArena/aime_2026")
+problems = list(ds['train']['problem'])
+answers = list(ds['train']['answer'])
 num_rows = 30
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
@@ -31,11 +31,13 @@ kb = []
 correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
+count_models = [{} for _ in range(30)]
 for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int)):
 
     cost[solver_response.idx] = solver_response.detailed_cost["cost"]
     fail[solver_response.idx] = solver_response.fail
     kb.extend(solver_response.tmp_kb)
+    count_models[solver_response.idx] = solver_response.count_models
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
@@ -46,9 +48,9 @@ with open(kb_path, "w") as f:
 
 models = [o.l for o in kb]
 
-p=1
+p=0.5
 
 with open(f"benchmark/results_p-{p}.json", "w") as f:
-    json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist()}, f)
+    json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist(), "count_models": count_models}, f)
 
 print(correct)
