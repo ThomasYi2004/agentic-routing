@@ -41,6 +41,8 @@
     if(r.includes('filter')) return '#FFB74D'
     if(r.includes('solver')) return '#FF7043'
     if(r.includes('core')) return '#9FA8DA'
+    if(r.includes('decision')) return '#4DB6AC'
+    if(r.includes('stop')) return '#BA68C8'
     return '#6EE7B7'
   }
 

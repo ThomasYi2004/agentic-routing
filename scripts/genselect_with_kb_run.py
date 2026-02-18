@@ -45,7 +45,7 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-w_c = 0.75
+w_c = 1.25
 models = [o.l for o in new_kb]
 with open(f"benchmark/results_w_c-{w_c}.json", "w") as f:
     json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist(), "count_models": count_models}, f)

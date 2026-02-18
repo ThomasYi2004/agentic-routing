@@ -1,0 +1,4 @@
+type: agent
+model_config: models/dmv_models
+scaffold_config: agents/dmv_math
+human_readable_id: DMV Agent

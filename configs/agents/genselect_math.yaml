@@ -23,7 +23,7 @@ generator:
     w_p:
       1
     w_c:
-      0.75
+      1.25
     w_d:
       0
 filter:
@@ -56,7 +56,7 @@ filter:
     w_p:
       1
     w_c:
-      0.75
+      1.25
     w_d:
       0
 

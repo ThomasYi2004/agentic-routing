@@ -172,3 +172,24 @@ class KBEntry:
     
     def __repr__(self):
         return self.__str__()
+    
+class RandomSelector(Selector):
+
+    def __init__(self, model_pool):
+        super().__init__(model_pool)
+
+    def choose_model(self, query, input_list, role):
+        return random.choice(self.model_pool)
+    
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
+        pass
+    
+class NoneSelector(Selector):
+    def __init__(self, model_pool):
+        super().__init__(model_pool)
+
+    def choose_model(self, query, input_list, role):
+        return None
+    
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
+        pass

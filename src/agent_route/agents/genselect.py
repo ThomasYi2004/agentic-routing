@@ -97,7 +97,7 @@ class GenselectAgent(Graph):
                 entry.P = P
             self.selector.add_entries(self.selector.tmp_entry)
             self.fail = 1
-            return self._end_run(result)
+            return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
         result = end_node.output.splitlines()[-1]
         tmp = result.split("FINAL ANSWER:")
         if (len(tmp) < 2):
@@ -126,7 +126,7 @@ class GenselectAgent(Graph):
         for entry in self.selector.tmp_entry:
             entry.P = P
         self.selector.add_entries(self.selector.tmp_entry)
-        return self._end_run(result)
+        return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
         
 
 

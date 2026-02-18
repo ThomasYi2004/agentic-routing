@@ -1,0 +1,34 @@
+scaffold_name: dmv_agent
+n_threads: 4
+num_generators: 2
+max_concurrent_calls: 4
+generator:
+  prompt:
+    "This is the problem
+
+    {problem}
+
+    Solve the problem.
+    Explain your reasoning briefly.
+    Then output a single final answer including only a single numeric value at the end in the following format.
+
+    FINAL ANSWER: 
+    <your numeric answer here>"
+  selector:
+    name:
+      random
+
+decision:
+  prompt:
+    ""
+    
+  selector:
+    name:
+      none
+
+stop:
+  prompt:
+    ""
+  selector:
+    name:
+      none

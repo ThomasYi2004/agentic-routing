@@ -1,17 +1,8 @@
-import copy
-import re
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
-from typing import Any, override
-from hashlib import md5
 
-import time
 from loguru import logger
-import yaml
 
-from agent_route.api_client import APIClient
-from agent_route.agents import BaseAgent, SolverResponse
-from agent_route.utils import get_substring
-from agent_route.agents.math_core import *
+from agent_route.agents import BaseAgent
 
 class Graph(BaseAgent):
 
@@ -43,6 +34,7 @@ class Graph(BaseAgent):
         self.nodes[v].num_deps += 1
 
     def get_necessary_nodes(self, u):
+        return set(self.nodes.keys())
         all_nodes = {u}
         for input_node in self.inv_adj[u]:
             necessary_nodes = self.get_necessary_nodes(input_node)
@@ -53,8 +45,11 @@ class Graph(BaseAgent):
         component = self.nodes[node_id]
         query = component.prepare_query(self.problem_statement, component.pre)
         client_name = component.select_model(query, component.pre, component.component_class)
-        response, cost, duration = self._query(self.name_client[client_name], query)
-        ok, _ = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
+        if (client_name is not None):
+            response, cost, duration = self._query(self.name_client[client_name], query)
+        else:
+            response, cost, duration = "", 0, 0
+        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
         response = component.format_response(response)
         self._add_history(
             step=node_id,
@@ -70,9 +65,10 @@ class Graph(BaseAgent):
         self._save_checkpoint()
         logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")
         self.current_step += 1
-        return ok
+        return ok, output, component.component_class
     
     def execute(self):
+        from agent_route.agents.dmv_components import Decision,Stop
         max_workers = self.max_workers
         necessary_nodes = self.get_necessary_nodes(self.end_node)
         can_start_nodes = set()
@@ -119,13 +115,17 @@ class Graph(BaseAgent):
                     active_workers -= 1
 
                     try:
-                        ok = future.result()
+                        ok, output, component_class = future.result()
                         completed.add(n)
+                        if (component_class == Stop):
+                            return self.nodes[n]
                         if (ok):
-                            for v in self.nodes[n].post:
-                                v.num_deps -= 1
-                                if v.num_deps == 0:
-                                    can_start_nodes.add(v.id)
+                            for i in range(len(self.nodes[n].post)):
+                                if (component_class != Decision or output == i):
+                                    v = self.nodes[n].post[i]
+                                    v.num_deps -= 1
+                                    if v.num_deps == 0:
+                                        can_start_nodes.add(v.id)
                     except Exception as e:
                         logger.error(f"Error processing node {n}: {e}")
                         # Optional: cancel remaining futures to stop background work

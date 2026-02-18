@@ -82,7 +82,7 @@ class BaseAgent:
         with self._lock:
             self.history.append(entry)
 
-    def _end_run(self, final_response) -> SolverResponse:
+    def _end_run(self, final_response, **kwargs) -> SolverResponse:
         """
         Ends the run:
             - Sets the 2nd of 2 entries in the final conversation.
@@ -101,7 +101,7 @@ class BaseAgent:
         self.has_finished = True
         self._save_checkpoint()
         return SolverResponse(
-            idx=self.batch_idx, conversation=self.conversation, detailed_cost=self.detailed_cost, history=self.history, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models
+            idx=self.batch_idx, conversation=self.conversation, detailed_cost=self.detailed_cost, history=self.history, **kwargs
         )
     
     def _find_full_run_id(self):

@@ -11,4 +11,6 @@ from .euler_agent import EulerAgent
 from .simple import SimpleAgent
 from .genselect_components import *
 from .genselect import GenselectAgent
+from .dmv_components import *
+from .dmv import DMVAgent
 from .agent_pool import AgentPool

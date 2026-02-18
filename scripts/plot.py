@@ -56,4 +56,4 @@ w_set = set([0.25, 0.5, 0.75, 1])
 for w_c in w_set:
     with open(f"benchmark/results_w_c-{w_c}.json", "r") as f:
         data = json.load(f)
-        print(data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
+        print(w_c, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
