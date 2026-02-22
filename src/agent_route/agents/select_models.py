@@ -20,7 +20,7 @@ class Selector:
         self.model_pool = model_pool
         self.seed = np.random.default_rng(23)
 
-    def choose_model(self, prompt, input_list, role):
+    def choose_model(self, prompt, input_list, role, **kwargs):
         assert(False)
 
 class GenselectSelector(Selector):
@@ -59,10 +59,10 @@ class EvoSelector(Selector):
         self.tmp_entry = []
         self.count_models = count_models
 
-    def choose_model(self, query, input_list, role):
+    def choose_model(self, query, input_list, role, node_nr):
 
         # return random.choice(self.model_pool)
-        # return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
+        return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] >= stats[l2][1] and stats[l1][2] >= stats[l2][2]
@@ -193,3 +193,76 @@ class NoneSelector(Selector):
     
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
         pass
+
+
+class GeneticSelector(Selector):
+    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+    def __init__(self, model_pool,threshold, kb, kblock, w_p, w_c, w_q):
+        super().__init__(model_pool)
+        self.threshold = threshold
+        self.kb = kb
+        self.kblock = kblock
+        self.w_p = w_p
+        self.w_c = w_c
+        self.w_q = w_q
+
+    def prepare(self, query, num_nodes):
+        self.num_nodes = num_nodes
+        self.embedded_query = self.embed(query).tolist()
+        self.query_difficulty = self.estimate_difficulty(query)
+        with self.kblock:
+            sim_q = [o for o in self.kb if self.sim(self.embedded_query, o.e) >= 0]
+        fitness = [o.P-self.w_c*o.c-self.w_q*self.sim(self.embedded_query, o.e) for o in sim_q]
+        softmax_fitness = np.exp(fitness)/sum(np.exp(fitness))
+        selected = np.random.choice(sim_q, p=softmax_fitness, size=2,replace=False)
+        rand = random.randint(0, self.num_nodes-1)
+        child_genome = selected[0].g[:rand] + selected[1].g[rand:]
+        # mutation
+        query_dist = self.sim(self.embedded_query, selected[0].e)+self.sim(self.embedded_query, selected[1].e)+abs(self.query_difficulty-selected[0].diff)+abs(self.query_difficulty-selected[1].diff)
+        query_dist = query_dist/4
+        for i in range(len(child_genome)):
+            if random.random() < query_dist:
+                child_genome[i] = random.randint(0,len(self.model_pool)-1)
+
+        self.genome = child_genome
+        # self.genome = [random.randint(0,len(self.model_pool)-1) for i in range(num_nodes)]
+
+    def choose_model(self, query, input_list, role, node_nr):
+        return self.model_pool[self.genome[node_nr]]
+
+
+    def estimate_difficulty(self, query):
+        return 0
+    
+    def add_entries(self, entries):
+        with self.kblock:
+            self.kb.extend(entries)
+
+    def embed(self, query):
+        embedding = self.embed_model.encode(query, normalize_embeddings=True)
+        # embedding = [1,1]
+        return embedding.reshape(-1)
+    
+    def sim(self, e1,e2):
+        A = np.array(e1)
+        B = np.array(e2)
+        return np.dot(A,B)/ (np.linalg.norm(A)*np.linalg.norm(B))
+    
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
+        pass
+    
+class Genom:
+    def __init__(self, g = None,q = None,e = None,diff = None,c = None,P = None):
+        self.g = g
+        self.q = q
+        self.e = e
+        self.diff = diff
+        self.c = c
+        self.P = P
+
+
+    def __str__(self):
+        return f"Genom(g={self.g}, q={self.q}, e={self.e}, diff={self.diff}, c={self.c}, P={self.P})"
+    
+    def __repr__(self):
+        return self.__str__()

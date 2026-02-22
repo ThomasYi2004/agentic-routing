@@ -1,0 +1,4 @@
+type: agent
+model_config: models/genselect_models
+scaffold_config: agents/genetic_math
+human_readable_id: Genetic Agent

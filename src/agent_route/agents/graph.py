@@ -163,7 +163,7 @@ class Node:
         return True
     
     def select_model(self, prompt, input_list, role):
-        self.client = self.model_selector.choose_model(prompt, input_list, role)
+        self.client = self.model_selector.choose_model(prompt, input_list, role, self.id)
         return self.client
 
     

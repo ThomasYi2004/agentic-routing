@@ -67,6 +67,7 @@ class GenselectAgent(Graph):
                 cur *= self.comparison_size
                 sum += cur
             return sum
+        
 
         self._start_run(stmt)
 

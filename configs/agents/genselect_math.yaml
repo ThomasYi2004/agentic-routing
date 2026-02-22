@@ -17,15 +17,17 @@ generator:
     <your numeric answer here>"
   selector:
     name:
-      evoselect
+      evoroute
     threshold:
-      0.85
+      0.7
     w_p:
       1
     w_c:
       1.25
     w_d:
       0
+    w_q:
+      0.5
 filter:
   prompt:
     "Given the following problem and the following proofs, determine the proof that 
@@ -50,15 +52,17 @@ filter:
     
   selector:
     name:
-      evoselect
+      evoroute
     threshold:
-      0.85
+      0.7
     w_p:
       1
     w_c:
       1.25
     w_d:
       0
+    w_q:
+      0.5
 
 brancher:
   prompt:

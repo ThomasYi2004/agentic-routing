@@ -1,0 +1,104 @@
+scaffold_name: genetic_agent
+n_threads: 4
+num_solves: 4
+comparison_size: 2
+max_concurrent_calls: 4
+generator:
+  prompt:
+    "This is the problem
+
+    {problem}
+
+    Solve the problem.
+    Explain your reasoning briefly.
+    Then output a single final answer including only a single numeric value at the end in the following format.
+
+    FINAL ANSWER: 
+    <your numeric answer here>"
+  selector:
+    name:
+      genetic
+    threshold:
+      0.7
+    w_p:
+      1
+    w_c:
+      1.25
+    w_d:
+      0
+    w_q:
+      0.5
+filter:
+  prompt:
+    "Given the following problem and the following proofs, determine the proof that 
+    solves the problem the best. Also evaluate if the format of the proof satisfies the requirements.
+    It should only contain a SINGLE 'FINAL ANSWER:' line at the end with a numeric answer.
+
+    This is the problem
+
+    {problem}
+
+    These are the solutions numbered starting from 0
+
+    {solutions}
+
+    Briefly explain your reasoning behind which is the best one.
+
+    Please output at the end a single index i (without any addiontal text!) which means that solution i was the best Solution
+    among the solutions. Do this in the following format
+
+    FINAL ANSWER:
+    <your index here>"
+    
+  selector:
+    name:
+      genetic
+    threshold:
+      0.7
+    w_p:
+      1
+    w_c:
+      1.25
+    w_d:
+      0
+    w_q:
+      0.5
+
+brancher:
+  prompt:
+    Given the following problem and the following proofs, determine the proof that 
+    solves the problem the best.
+
+    This is the problem
+
+    {problem}
+
+    These are the solutions numbered starting from 0
+
+    {solutions}
+
+    Please output a single index i (without any addiontal text!) which means that solution i was the best Solution
+    among the solutions.
+  selector:
+    name:
+      evoselect
+    threshold:
+      100
+
+
+
+score_prompt:
+  Given the following problem and the following proof, rate the proof quality with a score from 0 to 1.
+  A wrong proof should be given 0 points, a good solution with a few imprecisions or justification gaps should be given
+  a score between 0 and 1 depending on the severity of the gaps. And a fully correct solution should be given
+  1 point.
+
+  This is the problem
+
+  {problem}
+
+  This is the proof to the problem
+
+  {solution}
+
+  Please output a single decimal number (without any addiontal text!) which denotes the score of the proof.

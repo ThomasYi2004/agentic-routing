@@ -48,9 +48,9 @@ print("num correct:", sum(correct))
 
 models = [o.l for o in kb]
 
-p=0.5
+# p=0.5
 
-with open(f"benchmark/results_p-{p}.json", "w") as f:
-    json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist(), "count_models": count_models}, f)
+# with open(f"benchmark/results_p-{p}.json", "w") as f:
+#     json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist(), "count_models": count_models}, f)
 
 print(correct)

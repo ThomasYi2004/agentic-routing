@@ -13,4 +13,5 @@ from .genselect_components import *
 from .genselect import GenselectAgent
 from .dmv_components import *
 from .dmv import DMVAgent
+from .genselect_with_genetic import GeneticAgent
 from .agent_pool import AgentPool
