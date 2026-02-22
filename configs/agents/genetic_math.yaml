@@ -23,16 +23,16 @@ generator:
     w_p:
       1
     w_c:
-      1.25
+      0.025
     w_d:
       0
     w_q:
-      0.5
+      1
 filter:
   prompt:
     "Given the following problem and the following proofs, determine the proof that 
     solves the problem the best. Also evaluate if the format of the proof satisfies the requirements.
-    It should only contain a SINGLE 'FINAL ANSWER:' line at the end with a numeric answer.
+    It should only contain a SINGLE 'FINAL INDEX:' line at the end with a numeric answer.
 
     This is the problem
 
@@ -47,7 +47,7 @@ filter:
     Please output at the end a single index i (without any addiontal text!) which means that solution i was the best Solution
     among the solutions. Do this in the following format
 
-    FINAL ANSWER:
+    FINAL INDEX:
     <your index here>"
     
   selector:
@@ -58,11 +58,11 @@ filter:
     w_p:
       1
     w_c:
-      1.25
+      0.025
     w_d:
       0
     w_q:
-      0.5
+      1
 
 brancher:
   prompt:

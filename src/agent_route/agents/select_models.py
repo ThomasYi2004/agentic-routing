@@ -207,24 +207,43 @@ class GeneticSelector(Selector):
         self.w_q = w_q
 
     def prepare(self, query, num_nodes):
+        def lt(i,j):
+            return (sim_q[i].P <= sim_q[j].P and sim_q[i].c >= sim_q[j].c and similarities[i] <= similarities[j]
+                    and (sim_q[i].P < sim_q[j].P or sim_q[i].c > sim_q[j].c or similarities[i] < sim_q[j].diff))
         self.num_nodes = num_nodes
         self.embedded_query = self.embed(query).tolist()
         self.query_difficulty = self.estimate_difficulty(query)
         with self.kblock:
-            sim_q = [o for o in self.kb if self.sim(self.embedded_query, o.e) >= 0]
-        fitness = [o.P-self.w_c*o.c-self.w_q*self.sim(self.embedded_query, o.e) for o in sim_q]
-        softmax_fitness = np.exp(fitness)/sum(np.exp(fitness))
-        selected = np.random.choice(sim_q, p=softmax_fitness, size=2,replace=False)
-        rand = random.randint(0, self.num_nodes-1)
-        child_genome = selected[0].g[:rand] + selected[1].g[rand:]
-        # mutation
-        query_dist = self.sim(self.embedded_query, selected[0].e)+self.sim(self.embedded_query, selected[1].e)+abs(self.query_difficulty-selected[0].diff)+abs(self.query_difficulty-selected[1].diff)
-        query_dist = query_dist/4
-        for i in range(len(child_genome)):
-            if random.random() < query_dist:
-                child_genome[i] = random.randint(0,len(self.model_pool)-1)
-
-        self.genome = child_genome
+            sim_q = [o for o in self.kb]
+        # similarities = [self.sim(self.embedded_query, o.e) for o in sim_q]
+        # tmp = []
+        # for i in range(len(sim_q)):
+        #     for j in range(len(sim_q)):
+        #         if i == j or (lt(i,j)):
+        #             continue
+        #         tmp.append(sim_q[i])
+        fitness = np.array([o.P-self.w_c*o.c-self.w_q*(np.exp(-self.sim(self.embedded_query, o.e))**10) for o in sim_q])
+        self.genome = sim_q[np.argmax(fitness)].g
+        self.genome = [0,0,0,0,0,0,0]
+        # print([self.sim(self.embedded_query, o.e) for o in sim_q])
+        # print(fitness, [o.g for o in sim_q])
+        # softmax_fitness = np.exp(fitness/0.5)/sum(np.exp(fitness/0.5))
+        # print(softmax_fitness)
+        # selected = np.random.choice(sim_q, p=softmax_fitness, size=2,replace=False)
+        # rand = random.randint(0, self.num_nodes-1)
+        # child_genome = selected[0].g[:rand] + selected[1].g[rand:]
+        # print(child_genome)
+        # # mutation
+        # query_dist = self.sim(self.embedded_query, selected[0].e)+self.sim(self.embedded_query, selected[1].e)+abs(self.query_difficulty-selected[0].diff)+abs(self.query_difficulty-selected[1].diff)
+        # query_dist = query_dist/4
+        # query_dist = 0.05 + (0.35-query_dist)/0.3*0.1
+        # query_dist /= 1.3
+        # print(query_dist)
+        # for i in range(len(child_genome)):
+        #     if random.random() < query_dist:
+        #         child_genome[i] = 1-child_genome[i]
+        # print(child_genome)
+        # self.genome = child_genome
         # self.genome = [random.randint(0,len(self.model_pool)-1) for i in range(num_nodes)]
 
     def choose_model(self, query, input_list, role, node_nr):
@@ -233,6 +252,19 @@ class GeneticSelector(Selector):
 
     def estimate_difficulty(self, query):
         return 0
+        # from scripts.test import model, tokenizer
+        # encoded_texts = tokenizer(
+        #     query,
+        #     return_tensors="pt",
+        #     add_special_tokens=True,
+        #     max_length=512,
+        #     padding="max_length",
+        #     truncation=True,
+        # )
+        # result = model(encoded_texts)
+        # features = [result['creativity_scope'][0], result['reasoning'][0], result['contextual_knowledge'][0], result['number_of_few_shots'][0], result['domain_knowledge'][0], result['constraint_ct'][0]]
+        
+        # return np.dot(features, [ 0.34473186,  0.06209006, -0.05595354, -0.02879512,  0.14553843,  0.08378619])
     
     def add_entries(self, entries):
         with self.kblock:

@@ -89,11 +89,10 @@ class GeneticAgent(Graph):
             result = "No solution found"
             P = 0
             self.correct_solve = False
-            for entry in self.selector.tmp_entry:
-                entry.P = P
-            self.selector.add_entries(self.selector.tmp_entry)
+            entry = Genom(g=self.selector.genome, q=stmt, e=self.selector.embedded_query, diff=self.selector.query_difficulty, c=self.detailed_cost["cost"], P=P)
+            self.selector.add_entries([entry])
             self.fail = 1
-            return self._end_run(result, genome = self.selector.genome, correct_solve=self.correct_solve, fail=self.fail)
+            return self._end_run(result, entry=entry, correct_solve=self.correct_solve, fail=self.fail)
         result = end_node.output.splitlines()[-1]
         tmp = result.split("FINAL ANSWER:")
         if (len(tmp) < 2):

@@ -9,7 +9,7 @@ import numpy as np
 ds = load_dataset("MathArena/aime_2026")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
-num_rows = 2
+num_rows = 30
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
@@ -26,13 +26,13 @@ solver = load_model_config("configs/models/agents/genetic-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/genetics.json"
+# kb_path = "knowledge_base/genetics.json"
 kb = []
 correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
-kb_path = "knowledge_base/genetics.json"
+kb_path = "knowledge_base/genetics-3.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 
@@ -52,8 +52,15 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 # models = [o.l for o in kb]
 
 # p=0.5
+w_c = 1
+w_q = 0
+objects = [o.__dict__ for o in tmp_kb]
+with open(f"benchmark/results_w_c-{w_c}_w_q-{w_q}.json", "w") as f:
+    json.dump(objects, f)
 
-# with open(f"benchmark/results_p-{p}.json", "w") as f:
-#     json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "models": models, "fail": fail.tolist(), "count_models": count_models}, f)
 
+# objects = [o.__dict__ for o in kb]
+# kb_path2 = "knowledge_base/genetics-3.json"
+# with open(kb_path2, "w") as f:
+#     json.dump(objects, f)
 print(correct)

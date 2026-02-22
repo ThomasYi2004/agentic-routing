@@ -200,31 +200,35 @@ Let $n \ge 3$ be a given integer. Determine all nonnegative integers $k$ such th
 \end{itemize}"""
 # prompt = ["What is 1+1"]
 
-from datasets import load_dataset
+# from datasets import load_dataset
 
-# Login using e.g. `huggingface-cli login` to access this dataset
-ds = load_dataset("lime-nlp/MATH_Difficulty", "Difficulty Score")
+# # Login using e.g. `huggingface-cli login` to access this dataset
+# ds = load_dataset("lime-nlp/MATH_Difficulty", "Difficulty Score")
 
-problems = np.array(ds['train']['problem'])
-difficulty_scores = 1-np.array(ds['train']['solved_percentage'])
-A = np.empty((0, 6))
-for problem in problems[0:50]:
-    prompt = problem
-    encoded_texts = tokenizer(
-        prompt,
-        return_tensors="pt",
-        add_special_tokens=True,
-        max_length=512,
-        padding="max_length",
-        truncation=True,
-    )
+# problems = np.array(ds['train']['problem'])
+# difficulty_scores = (100-np.array(ds['train']['solved_percentage']))/100
+# print(difficulty_scores[0:3])
+# A = np.empty((0, 6))
+# ssize = 500
+# for problem in problems[0:ssize]:
+#     prompt = problem
+#     encoded_texts = tokenizer(
+#         prompt,
+#         return_tensors="pt",
+#         add_special_tokens=True,
+#         max_length=512,
+#         padding="max_length",
+#         truncation=True,
+#     )
 
-    result = model(encoded_texts)
-    features = [result['creativity_scope'][0], result['reasoning'][0], result['contextual_knowledge'][0], result['number_of_few_shots'][0], result['domain_knowledge'][0], result['constraint_ct'][0]]
-    A = np.vstack((A, features))
-    # print(result)
-print(np.dot(A.T, A))
-lamb = 0.1
-x = np.linalg.solve(np.dot(A.T, A)+lamb*np.identity(6), np.dot(A.T, difficulty_scores[0:50]))
-print(x)
-# {'task_type_1': ['Code Generation'], 'task_type_2': ['Text Generation'], 'task_type_prob': [0.767], 'creativity_scope': [0.0826], 'reasoning': [0.0632], 'contextual_knowledge': [0.056], 'number_of_few_shots': [0], 'domain_knowledge': [0.9803], 'no_label_reason': [0.0], 'constraint_ct': [0.5578], 'prompt_complexity_score': [0.27822]}
+#     result = model(encoded_texts)
+#     features = [result['creativity_scope'][0], result['reasoning'][0], result['contextual_knowledge'][0], result['number_of_few_shots'][0], result['domain_knowledge'][0], result['constraint_ct'][0]]
+#     A = np.vstack((A, features))
+#     # print(result)
+# print(np.linalg.matrix_rank(np.dot(A.T, A)))
+# lamb = 1e-5
+# x = np.linalg.solve(np.dot(A.T, A)+lamb*np.identity(6), np.dot(A.T, difficulty_scores[0:ssize]))
+# print(x)
+# # print(np.dot(A,x))
+# print(sum((np.dot(A,x)-difficulty_scores[0:ssize])**2)/ssize)
+# # {'task_type_1': ['Code Generation'], 'task_type_2': ['Text Generation'], 'task_type_prob': [0.767], 'creativity_scope': [0.0826], 'reasoning': [0.0632], 'contextual_knowledge': [0.056], 'number_of_few_shots': [0], 'domain_knowledge': [0.9803], 'no_label_reason': [0.0], 'constraint_ct': [0.5578], 'prompt_complexity_score': [0.27822]}

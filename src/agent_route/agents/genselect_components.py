@@ -46,7 +46,7 @@ class Filter(Node):
     def process_response(self, response_data, input_list, **kwargs):
         text = response_data[-1]["content"].splitlines()[-1]
         try:
-            ind = text.split("FINAL ANSWER:")[1].strip()
+            ind = text.split("FINAL INDEX:")[1].strip()
         except IndexError:
             self.fail = True
             self.output = input_list[0].output

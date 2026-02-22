@@ -18,17 +18,17 @@ import numpy as np
 
 # # print(len([i for i in data if i["l"] != "Gemini 3 Flash low"]))
 # # print(sum([i["c"] for i in data])/len(data))
-# p_set = set([0,0.25,0.5,0.75,1])
-# x = []
-# y = []
-# for p in p_set:
-#     with open(f"benchmark/results_p-{p}.json", "r") as f:
-#         data = json.load(f)
-#     print(p, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
-#     x.append(1-p)
-#     y.append(data["num_correct"]/30)
+p_set = set([0,0.25,0.5,0.75,1])
+x = []
+y = []
+for p in p_set:
+    with open(f"benchmark/results_p-{p}.json", "r") as f:
+        data = json.load(f)
+    print(p, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
+    x.append(1-p)
+    y.append(data["num_correct"]/30)
 
-# plt.scatter(x, y)
+plt.scatter(x, y)
 # plt.show()
 
 # y = np.linspace(0, 0, 30, dtype=int)
@@ -51,14 +51,19 @@ import numpy as np
 # print(data["fail"])
 # print(data["total_cost"])
 # print(sum(data["cost"])/210)
+x = []
+y = []
+w_set = set([0.25, 0.5, 0.75, 1,1.25])
+for w_c in w_set:
+    with open(f"benchmark/results_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)
+        x.append(data["models"].count("Gemini 3 Flash low")/210)
+        y.append(data["num_correct"]/30)
+        print(w_c, data["models"].count("Gemini 3 Flash low"))
+        # print(w_c, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
 
-# w_set = set([0.25, 0.5, 0.75, 1])
-# for w_c in w_set:
-#     with open(f"benchmark/results_w_c-{w_c}.json", "r") as f:
-#         data = json.load(f)
-#         print(w_c, data["num_correct"], data["total_cost"], data["correct"], data["models"].count("Gemini 3 Flash low"), data["models"].count("Gemini 3 Flash minimal"))
-
-
+plt.scatter(x, y)
+plt.show()
 # with open("knowledge_base/genetics.json", "r") as f:
 #     data = json.load(f)
 #     for i in range(8):
@@ -69,8 +74,82 @@ import numpy as np
 #         else:
 #             print("No entries with g =", i)
 
-from datasets import load_dataset
 
-# Login using e.g. `huggingface-cli login` to access this dataset
-ds = load_dataset("lime-nlp/MATH_Difficulty", "Difficulty Score")
-print(ds['train'])
+# from datasets import load_dataset
+# from sentence_transformers import SentenceTransformer
+
+# # Login using e.g. `huggingface-cli login` to access this dataset
+# ds = load_dataset("lime-nlp/MATH_Difficulty", "Difficulty Score")
+
+# problems = np.array(ds['train']['problem'])
+# difficulty_scores = (100-np.array(ds['train']['solved_percentage']))/100
+# # print(difficulty_scores[0:3])
+# A = np.empty((0, 384))
+# embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+# ssize = len(problems)
+# for problem in problems[0:ssize]:
+#     prompt = problem
+#     embedding = embed_model.encode(prompt, normalize_embeddings=True)
+#     # features = [result['creativity_scope'][0], result['reasoning'][0], result['contextual_knowledge'][0], result['number_of_few_shots'][0], result['domain_knowledge'][0], result['constraint_ct'][0]]
+#     A = np.vstack((A, embedding))
+#     # print(result)
+# print(np.linalg.matrix_rank(np.dot(A.T, A)))
+# lamb = 1e-5
+# x = np.linalg.solve(np.dot(A.T, A)+lamb*np.identity(384), np.dot(A.T, difficulty_scores[0:ssize]))
+# print(x)
+# json.dump(x.tolist(), open("knowledge_base/difficulty_weights.json", "w"))
+# # print(np.dot(A,x))
+# print(sum((np.dot(A,x)-difficulty_scores[0:ssize])**2)/ssize)
+
+with open("knowledge_base/genetics-3.json", "r") as f:
+    data = json.load(f)
+    print(len(data))
+    print("here",sum([sum(o["g"]) for o in data])/len(data))
+    print(sum([o["P"] for o in data])/len(data))
+
+
+
+w_c = 0.025
+w_q = 0
+x = []
+y = []
+w_set = [0.025,0.05]
+for w_c in w_set:
+    with open(f"benchmark/results_w_c-{w_c}_w_q-{w_q}.json", "r") as f:
+        data = json.load(f)
+        print(sum([sum(o["g"]) for o in data])/len(data))
+        print(sum([o["P"] for o in data])/len(data))
+        x.append(sum([sum(o["g"]) for o in data])/len(data))
+        y.append(sum([o["P"] for o in data])/len(data))
+plt.scatter(x, y)
+w_q = 1
+x = []
+y = []
+w_set = [0.01, 0.025, 0.05, 0.1,1]
+for w_c in w_set:
+    with open(f"benchmark/results_w_c-{w_c}_w_q-{w_q}.json", "r") as f:
+        data = json.load(f)
+        print(sum([sum(o["g"]) for o in data])/len(data))
+        print(sum([o["P"] for o in data])/len(data))
+        x.append(sum([sum(o["g"]) for o in data])/len(data))
+        y.append(sum([o["P"] for o in data])/len(data))
+plt.scatter(x, y)
+w_q = 2
+x = []
+y = []
+w_set = [0.01,0.025,0.026]
+for w_c in w_set:
+    with open(f"benchmark/results_w_c-{w_c}_w_q-{w_q}.json", "r") as f:
+        data = json.load(f)
+        print(sum([sum(o["g"]) for o in data])/len(data))
+        print(sum([o["P"] for o in data])/len(data))
+        x.append(sum([sum(o["g"]) for o in data])/len(data))
+        y.append(sum([o["P"] for o in data])/len(data))
+    
+plt.scatter(x, y)
+plt.show()
+
+with open("benchmark/results_w_c-0.025_w_q-1.json", "r") as f:
+    data = json.load(f)
+    print(sum([sum(o["g"]) for o in data])/len(data))
+    print(sum([o["P"] for o in data])/len(data))

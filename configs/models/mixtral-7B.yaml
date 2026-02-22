@@ -1,0 +1,11 @@
+model: openrouter/mistralai/mixtral-8x7b-instruct
+api: sri
+temperature: null
+top_p: null
+concurrent_requests: 32
+max_tokens: 32768
+read_cost: 0.5
+tool_choice: auto
+write_cost: 3
+human_readable_id: mixtral 7B
+date: "2025-12-17"
