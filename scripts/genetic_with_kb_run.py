@@ -52,7 +52,7 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 # models = [o.l for o in kb]
 
 # p=0.5
-w_c = 1
+w_c = 0
 w_q = 0
 objects = [o.__dict__ for o in tmp_kb]
 with open(f"benchmark/results_w_c-{w_c}_w_q-{w_q}.json", "w") as f:
