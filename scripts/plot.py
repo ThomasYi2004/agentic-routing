@@ -153,3 +153,7 @@ with open("benchmark/results_w_c-0.025_w_q-1.json", "r") as f:
     data = json.load(f)
     print(sum([sum(o["g"]) for o in data])/len(data))
     print(sum([o["P"] for o in data])/len(data))
+
+with open("knowledge_base/genetics.json", "r") as f:
+    data = json.load(f)
+    print(len(data))

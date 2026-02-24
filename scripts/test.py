@@ -1,4 +1,7 @@
+import os
+from typing import Any
 import numpy as np
+from agent_route.api_client import APIClient
 import torch
 import torch.nn as nn
 from huggingface_hub import PyTorchModelHubMixin
@@ -191,14 +194,53 @@ model = CustomModel(
 ).from_pretrained("nvidia/prompt-task-and-complexity-classifier")
 model.eval()
 
-p1 = r"""A line in the plane is called \\emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
+from datasets import load_dataset
+from sentence_transformers import SentenceTransformer
+from agent_route.load_model_config import load_model_config
+from openai import OpenAI
 
-Let $n \ge 3$ be a given integer. Determine all nonnegative integers $k$ such that there exist $n$ distinct lines in the plane satisfying both of the following:
-\begin{itemize}
-    \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
-    \item exactly $k$ of the $n$ lines are sunny.
-\end{itemize}"""
-# prompt = ["What is 1+1"]
+api_key = os.getenv("SRL_API_KEY")
+# print(api_key)
+client = OpenAI(base_url="https://srlx.inf.ethz.ch/openai", api_key="sk-bf-c1ad44b1-b7d2-44cd-9370-4fd6f8d04caa")
+# from ../api_client import APIClient
+# Login using e.g. `huggingface-cli login` to access this dataset
+# model = APIClient(api="sri", model="openai/text-embedding-3-small")
+ds = load_dataset("MathArena/aime_2026")
+embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+problems = np.array(ds['train']['problem'])
+answers = np.array(ds['train']['answer'][:15])
+# difficulty_scores = [0,0,0,0,0,0,0.2,0,0.8,1,0,0,0,0,1,0,0.4,0.8,0,0,0,0,0,0,0,0.6,0.2,0,1,1]
+difficulty_scores = [0,0,0,0,0,0,20,0,80,100,0,0,0,0,100,0,40,80,0,0,0,0,0,0,0,60,20,0,100,100]
+# print(difficulty_scores[0:3])
+A = np.empty((0, 1536))
+ssize = 15
+for problem in problems[0:ssize]:
+    prompt = problem
+    # encoded_texts = tokenizer(
+    #     prompt,
+    #     return_tensors="pt",
+    #     add_special_tokens=True,
+    #     max_length=512,
+    #     padding="max_length",
+    #     truncation=True,
+    # )
+
+    # result = model(encoded_texts)
+    # features = [result['creativity_scope'][0], result['reasoning'][0], result['contextual_knowledge'][0], result['number_of_few_shots'][0], result['domain_knowledge'][0], result['constraint_ct'][0]]
+    # features = embedding_model.encode(prompt, normalize_embeddings=True)
+    features = client.embeddings.create(model="openai/text-embedding-3-small", input=prompt).data[0].embedding
+    A = np.vstack((A, features))
+    # print(result)
+print(np.linalg.matrix_rank(np.dot(A.T, A)))
+lamb = 1e-1
+x = np.linalg.solve(np.dot(A.T, A)+lamb*np.identity(1536), np.dot(A.T, difficulty_scores[0:ssize]))
+print(x)
+# print(np.dot(A,x))
+print(sum((np.dot(A,x)-difficulty_scores[0:ssize])**2)/ssize)
+for i in range(15, ssize+15):
+    print((np.dot(client.embeddings.create(model="openai/text-embedding-3-small", input=problems[i]).data[0].embedding,x)- difficulty_scores[i]))
+# {'task_type_1': ['C
+
 
 # from datasets import load_dataset
 

@@ -32,7 +32,7 @@ correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
-kb_path = "knowledge_base/genetics-3.json"
+kb_path = "knowledge_base/genetics.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 
@@ -52,8 +52,8 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 # models = [o.l for o in kb]
 
 # p=0.5
-w_c = 0
-w_q = 0
+w_c = 0.05
+w_q = 1
 objects = [o.__dict__ for o in tmp_kb]
 with open(f"benchmark/results_w_c-{w_c}_w_q-{w_q}.json", "w") as f:
     json.dump(objects, f)

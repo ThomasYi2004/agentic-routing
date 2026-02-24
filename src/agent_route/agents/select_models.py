@@ -206,51 +206,63 @@ class GeneticSelector(Selector):
         self.w_c = w_c
         self.w_q = w_q
 
-    # def prepare(self, query, num_nodes):
-    #     def lt(i,j):
-    #         return (sim_q[i].P <= sim_q[j].P and sim_q[i].c >= sim_q[j].c and similarities[i] <= similarities[j]
-    #                 and (sim_q[i].P < sim_q[j].P or sim_q[i].c > sim_q[j].c or similarities[i] < sim_q[j].diff))
-    #     self.num_nodes = num_nodes
-    #     self.embedded_query = self.embed(query).tolist()
-    #     self.query_difficulty = self.estimate_difficulty(query)
-    #     with self.kblock:
-    #         sim_q = [o for o in self.kb]
-    #     similarities = [self.sim(self.embedded_query, o.e) for o in sim_q]
-    #     tmp = []
-    #     for i in range(len(sim_q)):
-    #         for j in range(len(sim_q)):
-    #             if i == j or (lt(i,j)):
-    #                 continue
-    #             tmp.append(sim_q[i])
-    #     fitness = np.array([o.P-self.w_c*o.c-self.w_q*(np.exp(-self.sim(self.embedded_query, o.e))**10) for o in sim_q])
-    #     # self.genome = sim_q[np.argmax(fitness)].g
-    #     print([self.sim(self.embedded_query, o.e) for o in sim_q])
-    #     print(fitness, [o.g for o in sim_q])
-    #     softmax_fitness = np.exp(fitness/0.5)/sum(np.exp(fitness/0.5))
-    #     print(softmax_fitness)
-    #     selected = np.random.choice(sim_q, p=softmax_fitness, size=2,replace=False)
-    #     rand = random.randint(0, self.num_nodes-1)
-    #     child_genome = selected[0].g[:rand] + selected[1].g[rand:]
-    #     print(child_genome)
-    #     # mutation
-    #     query_dist = self.sim(self.embedded_query, selected[0].e)+self.sim(self.embedded_query, selected[1].e)+abs(self.query_difficulty-selected[0].diff)+abs(self.query_difficulty-selected[1].diff)
-    #     query_dist = query_dist/4
-    #     query_dist = 0.05 + (0.35-query_dist)/0.3*0.1
-    #     query_dist /= 1.3
-    #     print(query_dist)
-    #     for i in range(len(child_genome)):
-    #         if random.random() < query_dist:
-    #             child_genome[i] = 1-child_genome[i]
-    #     print(child_genome)
-    #     self.genome = child_genome
-    #     # self.genome = [random.randint(0,len(self.model_pool)-1) for i in range(num_nodes)]
-
     def prepare(self, query, num_nodes):
+        def lt(i,j):
+            return (sim_q[i].P <= sim_q[j].P and sim_q[i].c >= sim_q[j].c and similarities[i] <= similarities[j]
+                    and (sim_q[i].P < sim_q[j].P or sim_q[i].c > sim_q[j].c or similarities[i] < sim_q[j].diff))
+        self.num_nodes = num_nodes
+        self.embedded_query = self.embed(query).tolist()
+        self.query_difficulty = self.estimate_difficulty(query)
         with self.kblock:
-            embeddings = [o.e/np.linalg.norm(o.e) for o in self.kb]
-        query_embedding = self.embed(query)
-        query_embedding = query_embedding/np.linalg.norm(query_embedding)
-        
+            sim_q = [o for o in self.kb]
+        similarities = [self.sim(self.embedded_query, o.e) for o in sim_q]
+        tmp = []
+        for i in range(len(sim_q)):
+            dominated = False
+            for j in range(len(sim_q)):
+                if i == j:
+                    continue
+                if lt(i,j):
+                    dominated = True
+                    break
+            if not dominated:
+                tmp.append(sim_q[i])
+        sim_q = tmp
+        print("length: ", len(sim_q))
+        fitness = np.array([o.P-self.w_c*o.c-self.w_q*(np.exp(-self.sim(self.embedded_query, o.e))**10) for o in sim_q])
+        # self.genome = sim_q[np.argmax(fitness)].g
+        print([self.sim(self.embedded_query, o.e) for o in sim_q])
+        print(fitness, [o.g for o in sim_q])
+        softmax_fitness = np.exp(fitness/0.5)/sum(np.exp(fitness/0.5))
+        print(softmax_fitness)
+        if (len(sim_q) == 1):
+            child_genome = sim_q[0].g
+            print("only one candidate")
+            query_dist = self.sim(self.embedded_query, sim_q[0].e)+abs(self.query_difficulty-sim_q[0].diff)
+        else:
+            selected = np.random.choice(sim_q, p=softmax_fitness, size=2,replace=False)
+            rand = random.randint(0, self.num_nodes-1)
+            child_genome = selected[0].g[:rand] + selected[1].g[rand:]
+            query_dist = self.sim(self.embedded_query, selected[0].e)+self.sim(self.embedded_query, selected[1].e)+abs(self.query_difficulty-selected[0].diff)+abs(self.query_difficulty-selected[1].diff)
+        print(child_genome)
+        # mutation
+        query_dist = query_dist/4
+        query_dist = 0.05 + (0.35-query_dist)/0.3*0.1
+        query_dist /= 1.3
+        print(query_dist)
+        for i in range(len(child_genome)):
+            if random.random() < query_dist:
+                child_genome[i] = 1-child_genome[i]
+        print(child_genome)
+        self.genome = child_genome
+        # self.genome = [random.randint(0,len(self.model_pool)-1) for i in range(num_nodes)]
+
+    # def prepare(self, query, num_nodes):
+    #     with self.kblock:
+    #         embeddings = [o.e/np.linalg.norm(o.e) for o in self.kb]
+    #     query_embedding = self.embed(query)
+    #     query_embedding = query_embedding/np.linalg.norm(query_embedding)
+
 
 
     def choose_model(self, query, input_list, role, node_nr):
