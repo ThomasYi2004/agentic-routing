@@ -273,6 +273,7 @@ class APIClient:
                     "output_tokens": result.output_tokens,
                     "time": result.time
                 }
+                # print(result.conversation)
                 yield idx, result.conversation, detailed_cost
 
     def _validate_and_prepare_query(self, query):
@@ -654,7 +655,7 @@ class APIClient:
             if "reasoning_content" in message_dict:
                 del message_dict["reasoning_content"]
             conversation.append(message_dict)  # Should have tool calls inside too!
-
+            # print(conversation)
             # Try to execute all tool calls
             if message.tool_calls:
                 for tool_call in message.tool_calls:

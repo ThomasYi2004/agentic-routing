@@ -16,7 +16,7 @@ from agent_route.agents.select_models import *
 
 class GenselectAgent(Graph):
 
-    SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector}
+    SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector, "myselect": MySelector}
 
     def __init__(self, batch_idx, problem_idx, run_idx, solver_config, **kwargs):
         super().__init__(batch_idx,problem_idx,run_idx,solver_config)

@@ -6,6 +6,7 @@ from typing import Any, override
 from hashlib import md5
 
 import regex
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from loguru import logger
 
 from agent_route.api_client import APIClient
@@ -314,6 +315,84 @@ class Genom:
 
     def __str__(self):
         return f"Genom(g={self.g}, q={self.q}, e={self.e}, diff={self.diff}, c={self.c}, P={self.P})"
+    
+    def __repr__(self):
+        return self.__str__()
+
+
+
+
+
+class MySelector(Selector):
+    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+
+    def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
+        super().__init__(model_pool)
+        self.kb = kb
+        self.kblock = kblock
+        self.w_p = w_p
+        self.w_c = w_c
+        #temporary entries before adding to kb after full problem solve
+        self.tmp_entry = []
+
+    def choose_model(self, query, input_list, role, node_nr):
+
+        return random.choice(self.model_pool)
+        features = [o.cost for o in input_list]
+        with self.kblock:
+            kb = [o for o in self.kb]
+
+        neighborhood = kb
+        kb_model = [[o for o in neighborhood if o[node_nr].model == model] for model in self.model_pool]
+        input_ids = [o.id for o in input_list]
+        best_model = None
+        best_val = -np.inf
+        for i in range(len(self.model_pool)):
+            loc_kb = kb_model[i]
+            if (len(loc_kb) == 0):
+                continue
+            X = [[o[i].cost for i in input_ids] for o in loc_kb]
+            if len(X) == 0:
+                #do averaging
+                q_hat = sum([o[node_nr].P for o in loc_kb])/len(loc_kb)
+                c_hat = sum([o[node_nr].c for o in loc_kb])/len(loc_kb)
+                val = q_hat-self.w_c*c_hat
+            else:
+                y_q = [o.P for o in loc_kb]
+                q_hat = LogisticRegression()
+                q_hat.fit(X,y_q)
+
+                y_c = [o.c for o in loc_kb]
+                c_hat = LinearRegression()
+                c_hat.fit(X,y_c)
+                val = q_hat.predict_proba(features)[0][1]-self.w_c*c_hat.predict(features)[0]
+            if (val > best_val):
+                best_val = val
+                best_model = self.model_pool[i]
+        # print(best_model)
+        return best_model
+    
+    def add_entries(self, entries):
+        with self.kblock:
+            self.kb.append([entries])
+
+    def add_tmp_entry(self, entry):
+        self.tmp_entry.append(entry)
+
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
+        with self.kblock:
+            self.add_tmp_entry(FeatureEntry(id, cost, P, client))
+
+class FeatureEntry:
+
+    def __init__(self, id=None, cost=None, P=None, client=None):
+        self.id = id
+        self.cost = cost
+        self.P = P
+        self.client = client
+
+    def __str__(self):
+        return f"KBEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"
     
     def __repr__(self):
         return self.__str__()

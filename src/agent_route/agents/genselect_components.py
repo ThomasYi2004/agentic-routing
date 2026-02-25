@@ -1,3 +1,5 @@
+import re
+
 from agent_route.agents import Node
 
 
@@ -15,7 +17,10 @@ class Generator(Node):
     
     def process_response(self, response_data, input_list, **kwargs):
         self.output = response_data[-1]["content"]
+        match = re.search(r"-?\d+\.?\d*", self.output.splitlines()[-1])
         self.model_selector.process_response(response_data, input_list, **kwargs)
+        if not match:
+            return False, self.output
         return True, self.output
     
     def format_response(self, response_data):
@@ -45,6 +50,7 @@ class Filter(Node):
     
     def process_response(self, response_data, input_list, **kwargs):
         text = response_data[-1]["content"].splitlines()[-1]
+        # match = re.search(r"-?\d+\.?\d*", text)
         try:
             ind = text.split("FINAL INDEX:")[1].strip()
         except IndexError:
@@ -52,10 +58,18 @@ class Filter(Node):
             self.output = input_list[0].output
             self.model_selector.process_response(response_data, input_list, **kwargs)
             return False, None
+        match = re.search(r"\d+", ind)
+        if match:
+            ind = int(match.group())
+        else:
+            self.fail = True
+            self.output = input_list[0].output
+            self.model_selector.process_response(response_data, input_list, **kwargs)
+            return False, None
         self.model_selector.process_response(response_data, input_list, **kwargs)
-        if (ind.isdigit() and int(ind) >= 0 and int(ind) < len(self.pre)):
-            self.output = input_list[int(ind)].output
-            return True, input_list[int(ind)].output
+        if (ind >= 0 and ind < len(self.pre)):
+            self.output = input_list[ind].output
+            return True, input_list[ind].output
         else:
             self.output = input_list[0].output
             self.fail = True

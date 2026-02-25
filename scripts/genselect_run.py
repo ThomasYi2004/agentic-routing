@@ -15,7 +15,7 @@ rows = [
     for i in range(num_rows)
 ]
 # print(ds['train'][0:2].items())
-print(rows)
+# print(rows)
 
 solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 
@@ -26,7 +26,7 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/save.json"
+kb_path = "knowledge_base/save_features.json"
 kb = []
 correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
@@ -36,17 +36,19 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 
     cost[solver_response.idx] = solver_response.detailed_cost["cost"]
     fail[solver_response.idx] = solver_response.fail
-    kb.extend(solver_response.tmp_kb)
+    tmp_kb = [o.__dict__ for o in solver_response.tmp_kb]
+    kb.append(tmp_kb)
     count_models[solver_response.idx] = solver_response.count_models
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-objects = [o.__dict__ for o in kb]
+# objects = [o.__dict__ for o in kb]
+objects = kb
 print("num correct:", sum(correct))
-# with open(kb_path, "w") as f:
-#     json.dump(objects, f)
+with open(kb_path, "w") as f:
+    json.dump(objects, f)
 
-models = [o.l for o in kb]
+# models = [o.l for o in kb]
 
 # p=0.5
 

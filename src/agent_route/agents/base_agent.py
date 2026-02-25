@@ -60,13 +60,16 @@ class BaseAgent:
                 [query], no_tqdm=True, custom_indices=[self.batch_idx], ignore_tool_calls=ignore_tool_calls
             )
         )
+        # print(conversation)
         _, conversation, detailed_cost = ret[0]
+        # print(conversation)
         with self._lock:
             self.detailed_cost["cost"] += detailed_cost["cost"]
             self.detailed_cost["input_tokens"] += detailed_cost["input_tokens"]
             self.detailed_cost["output_tokens"] += detailed_cost["output_tokens"]
             time_diff = time.time() - start_time
             self.detailed_cost["time"] += time_diff
+            # print(detailed_cost["output_tokens"])
         return conversation, detailed_cost["cost"], time_diff
 
     def _add_history(self, step: str, timestep: int, conversation: Any, **kwargs):

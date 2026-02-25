@@ -10,14 +10,14 @@ generator:
     {problem}
 
     Solve the problem.
-    Explain your reasoning briefly.
-    Then output a single final answer including only a single numeric value at the end in the following format.
+    Explain your reasoning for solving the problem.
+    After that please output a single final answer including only a single numeric value at the end in the following format.
 
-    FINAL ANSWER: 
+    FINAL ANSWER:
     <your numeric answer here>"
   selector:
     name:
-      evoroute
+      myselect
     threshold:
       0.7
     w_p:
@@ -30,29 +30,60 @@ generator:
       0.5
 filter:
   prompt:
-    "Given the following problem and the following proofs, determine the proof that 
-    solves the problem the best. Also evaluate if the format of the proof satisfies the requirements.
-    It should only contain a SINGLE 'FINAL ANSWER:' line at the end with a numeric answer.
+    "You are given a mathematical problem and several candidate proofs.
 
-    This is the problem
+    Your task is to:
 
+    1. Determine which proof correctly and most rigorously solves the problem.
+    2. Evaluate whether each proof satisfies the required format constraints.
+    3. Select the single best proof overall.
+
+    Definition of 'best':
+    - Mathematically correct
+    - Logically complete
+    - Clearly reasoned
+    - Correctly formatted
+
+    After your explanation, you MUST output exactly one final line in this format:
+
+    FINAL INDEX: <i>
+
+    Where <i> is a single integer corresponding to the best solution.
+    Do NOT include any additional text after this final line.
+    Ensure that there is exactly one FINAL INDEX line.
+
+    ---
+
+    Problem:
     {problem}
 
-    These are the solutions numbered starting from 0
+    ---
 
-    {solutions}
+    Solutions (indexed starting at 0):
+    {solutions}"
+  
+# "Given the following problem and the following proofs, determine the proof that 
+#     solves the problem the best. Also evaluate if the format of the proof satisfies the requirements.
+#     It should only contain a SINGLE 'FINAL INDEX:' line at the end with a numeric answer.
 
-    Briefly explain your reasoning behind which is the best one.
+#     This is the problem
 
-    Please output at the end a single index i (without any addiontal text!) which means that solution i was the best Solution
-    among the solutions. Do this in the following format
+#     {problem}
 
-    FINAL ANSWER:
-    <your index here>"
-    
+#     These are the solutions numbered starting from 0
+
+#     {solutions}
+
+#     Explain your reasoning behind which is the best one.
+
+#     After that please output on the last line a single index i (without any addiontal text!) which means that solution i was the best Solution
+#     among the solutions. Do this in the following format
+
+#     FINAL INDEX:
+#     <your index here>"
   selector:
     name:
-      evoroute
+      myselect
     threshold:
       0.7
     w_p:

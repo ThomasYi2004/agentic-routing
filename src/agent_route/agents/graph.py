@@ -49,8 +49,9 @@ class Graph(BaseAgent):
             response, cost, duration = self._query(self.name_client[client_name], query)
         else:
             response, cost, duration = "", 0, 0
-        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name)
+        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id)
         response = component.format_response(response)
+        component.cost = cost
         self._add_history(
             step=node_id,
             timestep=self.current_step,
@@ -150,6 +151,7 @@ class Node:
         self.model_selector = model_selector
         self.prompt = None
         self.client = None
+        self.cost = None
 
     def is_ready(self):
         return self.output is not None
