@@ -7,6 +7,7 @@ from hashlib import md5
 
 import regex
 from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.preprocessing import OrdinalEncoder
 from loguru import logger
 
 from agent_route.api_client import APIClient
@@ -325,7 +326,7 @@ class Genom:
 
 class MySelector(Selector):
     embed_model = SentenceTransformer("all-MiniLM-L6-v2")
-
+    encoder: OrdinalEncoder
     def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
         super().__init__(model_pool)
         self.kb = kb
@@ -334,38 +335,89 @@ class MySelector(Selector):
         self.w_c = w_c
         #temporary entries before adding to kb after full problem solve
         self.tmp_entry = []
+        self.model_to_id = dict()
+        for i in range(len(model_pool)):
+            self.model_to_id[model_pool[i]] = i
 
     def choose_model(self, query, input_list, role, node_nr):
 
-        return random.choice(self.model_pool)
-        features = [o.cost for o in input_list]
+        # return random.choice(self.model_pool)
+        features = [[o.cost, self.model_to_id[o.client]] for o in input_list]
         with self.kblock:
             kb = [o for o in self.kb]
+        # print(kb)
 
         neighborhood = kb
-        kb_model = [[o for o in neighborhood if o[node_nr].model == model] for model in self.model_pool]
-        input_ids = [o.id for o in input_list]
+        # kb_model = [[o for o in neighborhood if o[node_nr].client == self.model_to_id[model]] for model in self.model_pool]
+        kb_model = dict()
+        reference = dict()
+        for i in range(len(self.model_pool)):
+            kb_model[i] = []
+        for o in neighborhood:
+            model_nr = None
+            for elem in o:
+                if elem.id == node_nr:
+                    # print(elem.id)
+                    model_nr = elem.client
+                    reference_elem = elem
+                    break
+            # print(model_nr)
+            if model_nr is None:
+                continue
+            for elem in o:
+                kb_model[model_nr].append(elem)
+                reference[elem] = reference_elem
+        # print(kb_model[0])
+        input_ids = set([o.id for o in input_list])
         best_model = None
         best_val = -np.inf
+        val_store = []
         for i in range(len(self.model_pool)):
             loc_kb = kb_model[i]
             if (len(loc_kb) == 0):
                 continue
-            X = [[o[i].cost for i in input_ids] for o in loc_kb]
+            X = [[o.cost, o.client] for o in loc_kb if o.id in input_ids]
             if len(X) == 0:
                 #do averaging
-                q_hat = sum([o[node_nr].P for o in loc_kb])/len(loc_kb)
-                c_hat = sum([o[node_nr].c for o in loc_kb])/len(loc_kb)
+                q_tmp = [o.P for o in loc_kb if o.id == node_nr]
+                c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
+                q_hat = sum(q_tmp)/len(q_tmp)
+                c_hat = sum(c_tmp)/len(c_tmp)
                 val = q_hat-self.w_c*c_hat
+                # print(q_hat,c_hat) #This has value
+                if (len(input_ids) == 0):
+                    val_store.append(val)
+                    if (i == len(self.model_pool)-1):
+                        softmax_val = np.exp(val_store)/sum(np.exp(val_store))
+                        # print(softmax_val)
+                        model = np.random.choice(self.model_pool, p=softmax_val, size=1)
+                        return model[0]
+
             else:
-                y_q = [o.P for o in loc_kb]
+                # q_tmp = [o.P for o in loc_kb if o.id == node_nr]
+                # c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
+                # q_hat = sum(q_tmp)/len(q_tmp)
+                # c_hat = sum(c_tmp)/len(c_tmp)
+                # print(q_hat,c_hat)
+                y_q = [reference[o].P for o in loc_kb if o.id in input_ids]
                 q_hat = LogisticRegression()
                 q_hat.fit(X,y_q)
 
-                y_c = [o.c for o in loc_kb]
+                y_c = [reference[o].cost for o in loc_kb if o.id in input_ids]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
-                val = q_hat.predict_proba(features)[0][1]-self.w_c*c_hat.predict(features)[0]
+                q_pred_array = q_hat.predict_proba(features)
+                c_pred_array = c_hat.predict(features)
+                q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
+                c_pred = sum(c_pred_array)/len(c_pred_array)
+                val = q_pred-self.w_c*c_pred
+                # summe = 0
+                # tmp_X = [o for o in loc_kb if o.id in input_ids]
+                # for x in tmp_X:
+                #     tmp = q_hat.predict_proba([[x.cost, x.client]])
+                #     summe += tmp[0][0] if x.P == 1 else tmp[0][1]
+                # print("zeroone", summe/len(tmp_X))
+                # print(node_nr, q_pred, c_pred, val)
             if (val > best_val):
                 best_val = val
                 best_model = self.model_pool[i]
@@ -374,14 +426,14 @@ class MySelector(Selector):
     
     def add_entries(self, entries):
         with self.kblock:
-            self.kb.append([entries])
+            self.kb.append(entries)
 
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
         with self.kblock:
-            self.add_tmp_entry(FeatureEntry(id, cost, P, client))
+            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client]))
 
 class FeatureEntry:
 
@@ -392,7 +444,7 @@ class FeatureEntry:
         self.client = client
 
     def __str__(self):
-        return f"KBEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"
+        return f"FeatureEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"
     
     def __repr__(self):
         return self.__str__()

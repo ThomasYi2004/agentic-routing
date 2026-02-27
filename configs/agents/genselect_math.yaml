@@ -11,7 +11,7 @@ generator:
 
     Solve the problem.
     Explain your reasoning for solving the problem.
-    After that please output a single final answer including only a single numeric value at the end in the following format.
+    After that please output a final answer including only a single numeric value at the end in the following format.
 
     FINAL ANSWER:
     <your numeric answer here>"
@@ -23,7 +23,7 @@ generator:
     w_p:
       1
     w_c:
-      1.25
+      0.05
     w_d:
       0
     w_q:
@@ -37,6 +37,7 @@ filter:
     1. Determine which proof correctly and most rigorously solves the problem.
     2. Evaluate whether each proof satisfies the required format constraints.
     3. Select the single best proof overall.
+    4. Select exactly one of them
 
     Definition of 'best':
     - Mathematically correct
@@ -44,13 +45,11 @@ filter:
     - Clearly reasoned
     - Correctly formatted
 
-    After your explanation, you MUST output exactly one final line in this format:
+    After your explanation, please output one final line in this format:
 
     FINAL INDEX: <i>
 
     Where <i> is a single integer corresponding to the best solution.
-    Do NOT include any additional text after this final line.
-    Ensure that there is exactly one FINAL INDEX line.
 
     ---
 
@@ -89,7 +88,7 @@ filter:
     w_p:
       1
     w_c:
-      1.25
+      0.05
     w_d:
       0
     w_q:

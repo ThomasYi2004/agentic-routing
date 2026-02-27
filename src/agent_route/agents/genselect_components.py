@@ -17,7 +17,9 @@ class Generator(Node):
     
     def process_response(self, response_data, input_list, **kwargs):
         self.output = response_data[-1]["content"]
-        match = re.search(r"-?\d+\.?\d*", self.output.splitlines()[-1])
+        # print(self.output)
+        text = parse_result(self.output)
+        match = re.search(r"\d+", text)
         self.model_selector.process_response(response_data, input_list, **kwargs)
         if not match:
             return False, self.output
@@ -49,16 +51,17 @@ class Filter(Node):
         return query
     
     def process_response(self, response_data, input_list, **kwargs):
-        text = response_data[-1]["content"].splitlines()[-1]
+        text = response_data[-1]["content"]
+        text = parse_result(text)
         # match = re.search(r"-?\d+\.?\d*", text)
-        try:
-            ind = text.split("FINAL INDEX:")[1].strip()
-        except IndexError:
-            self.fail = True
-            self.output = input_list[0].output
-            self.model_selector.process_response(response_data, input_list, **kwargs)
-            return False, None
-        match = re.search(r"\d+", ind)
+        # try:
+        #     ind = text.split("FINAL INDEX:")[1].strip()
+        # except IndexError:
+        #     self.fail = True
+        #     self.output = input_list[0].output
+        #     self.model_selector.process_response(response_data, input_list, **kwargs)
+        #     return False, None
+        match = re.search(r"\d+", text)
         if match:
             ind = int(match.group())
         else:
@@ -109,3 +112,13 @@ def set_prompts(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
     Filter.prompt = prompt_dict["filter"]["prompt"]
     Brancher.prompt = prompt_dict["brancher"]["prompt"]
+
+def parse_result(result):
+    result = result.splitlines()
+    if (len(result) > 1):
+        return result[-2]+"\n"+result[-1]
+    elif len(result) == 1:
+        return result[-1]
+    else:
+        print("splitlines error")
+        return ""

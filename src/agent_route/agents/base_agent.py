@@ -96,7 +96,7 @@ class BaseAgent:
             self.conversation[1]["content"] = final_response
         else:
             self.conversation = final_response
-
+        # print("Hi", self.conversation)
         if len(self.conversation[-1]["content"]) == 0 or self.conversation[-1]["role"] != "assistant":
             logger.warning(f"[{self.bi}] Final conversation appears broken.")
             self.conversation.append({"role": "assistant", "content": "The model did not return an answer."})

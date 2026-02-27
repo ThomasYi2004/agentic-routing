@@ -99,35 +99,44 @@ class GenselectAgent(Graph):
             self.selector.add_entries(self.selector.tmp_entry)
             self.fail = 1
             return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
-        result = end_node.output.splitlines()[-1]
-        tmp = result.split("FINAL ANSWER:")
-        if (len(tmp) < 2):
-            print("Final answer parsing error, got: ", result)
-            result = "No solution found"
-            P = 0
-            self.correct_solve = False
-            self.fail = 1
-        else:
-            result = result.split("FINAL ANSWER:")[1].strip()
-            try:
-                final = int(result)
-                # print("Final Answer: ", final)
-                # print("Correct Answer: ", self.answer)
+        # result = end_node.output.splitlines()
+        # tmp = result.split("FINAL ANSWER:")
+        # if (len(tmp) < 2):
+        #     print("Final answer parsing error, got: ", result)
+        #     result = "No solution found"
+        #     P = 0
+        #     self.correct_solve = False
+        #     self.fail = 1
+        # else:
+            # result = result.split("FINAL ANSWER:")[1].strip()
+        result = parse_result(end_node.output)
+        # print(result)
+        result = re.search(r"\d+", result)
+        try:
+            if (result):
+                result = int(result.group())
+                final = result
+            # print("Final Answer: ", final)
+            # print("Correct Answer: ", self.answer)
                 if (final == self.answer):
                     P = 1
                     self.correct_solve = True
                 else:
                     P = 0
                     self.correct_solve = False
-            except ValueError:
-                print("Final answer parsing error, got: ", result)
+            else:
                 P = 0
                 self.correct_solve = False
-                self.fail = 1
+        except ValueError:
+            print("Final answer parsing error, got: ", result)
+            P = 0
+            self.correct_solve = False
+            self.fail = 1
+            result = "Parsing error"
         for entry in self.selector.tmp_entry:
             entry.P = P
         self.selector.add_entries(self.selector.tmp_entry)
-        return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
+        return self._end_run(end_node.output, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
         
 
 
