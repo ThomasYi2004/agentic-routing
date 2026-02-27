@@ -160,17 +160,25 @@ from agent_route.agents.select_models import FeatureEntry
 #     data = json.load(f)
 #     print(len(data))
 
-with open("knowledge_base/save_features.json", "r") as f:
+with open("knowledge_base/save_features2.json", "r") as f:
     data = json.load(f)
     # print(data)
     unrolled = [FeatureEntry(**o) for i in data for o in i]
-    print(sum([o.P for o in unrolled])/len(unrolled))
+    print(sum([1 for o in unrolled if o.client == 1]))
+    print(sum([o[0]['P'] for o in data])/len(data))
     print(sum([o.cost for o in unrolled])/len(unrolled))
+    print()
 
-p = 0.05
-with open(f"benchmark/customselector_w_c-{p}.json", "r") as f:
-    data = json.load(f)
-    # print(data)
-    # unrolled = [FeatureEntry(**o) for i in data for o in i]
-    print(data['num_correct']/len(unrolled))
-    print(data['total_cost']/len(unrolled))
+p_set = [0.01,0.025,0.05,0.075,0.1]
+for p in p_set:
+    with open(f"benchmark/customselector2_w_c-{p}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        print(sum([o[0]['P'] for o in data])/len(data))
+        print(sum([o.cost for o in unrolled])/len(unrolled))
+        print()
+        # print(data)
+        # unrolled = [FeatureEntry(**o) for i in data for o in i]
+        # print(data['num_correct'])
+        # print(data['total_cost']/len(unrolled))

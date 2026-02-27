@@ -26,7 +26,7 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/save_features.json"
+kb_path = "knowledge_base/save_features2.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 
@@ -53,9 +53,8 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-w_c = 0.05
+w_c = 0.1
 # models = [o.l for o in new_kb]
-with open(f"benchmark/customselector_w_c-{w_c}.json", "w") as f:
-    json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": kb}, f)
-
 print(correct)
+with open(f"benchmark/customselector2_w_c-{w_c}.json", "w") as f:
+    json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
