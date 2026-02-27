@@ -341,7 +341,7 @@ class MySelector(Selector):
 
     def choose_model(self, query, input_list, role, node_nr):
 
-        # return random.choice(self.model_pool)
+        # return self.model_pool[1] if random.random() < 0.65 else self.model_pool[0]
         features = [[o.cost, self.model_to_id[o.client]] for o in input_list]
         with self.kblock:
             kb = [o for o in self.kb]

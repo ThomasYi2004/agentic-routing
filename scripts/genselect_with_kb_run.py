@@ -53,7 +53,8 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-w_c = 0.1
+w_c = 0.2
+p = 0.65
 # models = [o.l for o in new_kb]
 print(correct)
 with open(f"benchmark/customselector2_w_c-{w_c}.json", "w") as f:
