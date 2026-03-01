@@ -26,17 +26,11 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/save_features2.json"
+kb_path = "knowledge_base/evoroute_features.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 
-# kb = [KBEntry(**d) for d in data]
-kb = []
-for o in data:
-    tmp = []
-    for d in o:
-        tmp.append(FeatureEntry(**d))
-    kb.append(tmp)
+kb = [KBEntry(**d) for d in data]
 correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
@@ -46,16 +40,15 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 
     cost[solver_response.idx] = solver_response.detailed_cost["cost"]
     fail[solver_response.idx] = solver_response.fail
-    tmp_kb = [o.__dict__ for o in solver_response.tmp_kb]
-    new_kb.append(tmp_kb)
-    # new_kb.append(solver_response.tmp_kb)
+    new_kb.extend(solver_response.tmp_kb)
     count_models[solver_response.idx] = solver_response.count_models
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-w_c = 0.2
+w_c = 0.075
 p = 0.65
 # models = [o.l for o in new_kb]
+new_kb = [o.__dict__ for o in new_kb]
 print(correct)
-with open(f"benchmark/customselector2_w_c-{w_c}.json", "w") as f:
+with open(f"benchmark/evoroute_w_c-{w_c}.json", "w") as f:
     json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

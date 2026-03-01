@@ -120,5 +120,5 @@ def parse_result(result):
     elif len(result) == 1:
         return result[-1]
     else:
-        print("splitlines error")
+        print("splitlines error", result)
         return ""

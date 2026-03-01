@@ -17,13 +17,13 @@ generator:
     <your numeric answer here>"
   selector:
     name:
-      evoroute
+      myselect
     threshold:
       0.7
     w_p:
       1
     w_c:
-      0.2
+      0.001
     w_d:
       0
     w_q:
@@ -82,13 +82,13 @@ filter:
 #     <your index here>"
   selector:
     name:
-      evoroute
+      myselect
     threshold:
       0.7
     w_p:
       1
     w_c:
-      0.2
+      0.001
     w_d:
       0
     w_q:

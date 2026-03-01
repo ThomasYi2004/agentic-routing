@@ -187,7 +187,7 @@ for p in p_set:
 plt.scatter(x,y)
 x = []
 y = []
-p_set = [0.01,0.025,0.05,0.075,0.1, 0.2]
+p_set = [0.001, 0.005, 0.01,0.025,0.05,0.075,0.1, 0.2]
 for p in p_set:
     with open(f"benchmark/customselector2_w_c-{p}.json", "r") as f:
         data = json.load(f)
@@ -195,6 +195,26 @@ for p in p_set:
         unrolled = [FeatureEntry(**o) for i in data for o in i]
         P = sum([o[0]['P'] for o in data])/len(data)
         cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(p, cost, P)
+        print()
+
+plt.scatter(x,y)
+# plt.show()
+
+with open(f"benchmark/evoroute_p-0.5.json", "r") as f:
+    data = json.load(f)
+    print(data['total_cost']/len(data['kb']))
+    print(sum([1 for o in data['kb'] if o['l'] != "Gemini 3 Flash low"]))
+x=[]
+y=[]
+w_set = [0.05,0.075,0.1,0.2]
+for w_c in w_set:
+    with open(f"benchmark/evoroute_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)['kb']
+        P = sum([o['P'] for o in data])/len(data)
+        cost = sum([o['c'] for o in data])/len(data)
         x.append(cost)
         y.append(P)
         print(p, cost, P)
