@@ -8,6 +8,7 @@ from hashlib import md5
 import regex
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.preprocessing import OrdinalEncoder
+from agent_route.agents.genselect_components import parse_result
 from loguru import logger
 
 from agent_route.api_client import APIClient
@@ -333,6 +334,7 @@ class MySelector(Selector):
         self.kblock = kblock
         self.w_p = w_p
         self.w_c = w_c
+        self.perc_agree_array = dict()
         #temporary entries before adding to kb after full problem solve
         self.tmp_entry = []
         self.model_to_id = dict()
@@ -341,8 +343,26 @@ class MySelector(Selector):
 
     def choose_model(self, query, input_list, role, node_nr):
 
-        # return self.model_pool[1] if random.random() < 0.65 else self.model_pool[0]
-        features = [[o.cost, self.model_to_id[o.client]] for o in input_list]
+        percentage_agree = 0
+        for o1 in input_list:
+            cnt = 0
+            for o2 in input_list:
+                r1 = parse_result(o1.output)
+                r2 = parse_result(o2.output)
+                r1 = re.search(r"\d+", r1)
+                r2 = re.search(r"\d+", r2)
+                if r1 and r2:
+                    if int(r1.group()) == int(r2.group()):
+                        cnt += 1
+            percentage_agree = max(percentage_agree, cnt)
+        if (len(input_list) == 0):
+            percentage_agree = 0
+        else:
+            percentage_agree /= len(input_list)
+        self.perc_agree_array[node_nr] = percentage_agree
+
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+        features = [np.mean([[o.cost, self.model_to_id[o.client], percentage_agree] for o in input_list], axis=0)]
         with self.kblock:
             kb = [o for o in self.kb]
         # print(kb)
@@ -351,6 +371,8 @@ class MySelector(Selector):
         # kb_model = [[o for o in neighborhood if o[node_nr].client == self.model_to_id[model]] for model in self.model_pool]
         kb_model = dict()
         reference = dict()
+        reference_elems = dict()
+        keyset = []
         for i in range(len(self.model_pool)):
             kb_model[i] = []
         for o in neighborhood:
@@ -360,6 +382,8 @@ class MySelector(Selector):
                     # print(elem.id)
                     model_nr = elem.client
                     reference_elem = elem
+                    reference_elems[reference_elem] = []
+                    keyset.append(reference_elem)
                     break
             # print(model_nr)
             if model_nr is None:
@@ -367,6 +391,7 @@ class MySelector(Selector):
             for elem in o:
                 kb_model[model_nr].append(elem)
                 reference[elem] = reference_elem
+                reference_elems[reference_elem].append(elem)
         # print(kb_model[0])
         input_ids = set([o.id for o in input_list])
         best_model = None
@@ -376,8 +401,22 @@ class MySelector(Selector):
             loc_kb = kb_model[i]
             if (len(loc_kb) == 0):
                 continue
-            X = [[o.cost, o.client] for o in loc_kb if o.id in input_ids]
-            if len(X) == 0:
+            # X = [[o.cost, o.client] for o in loc_kb if o.id in input_ids]
+            X = []
+            for o in keyset:
+                if o.id != node_nr or o.client != i:
+                    continue
+                tmp = np.empty((0,2))
+                for ref in reference_elems[o]:
+                    if ref.id in input_ids:
+                        tmp = np.vstack((tmp, [ref.cost, ref.client]))
+                if (len(tmp) > 0):
+                    tmp = np.mean(tmp, axis=0)
+                    tmp = np.append(tmp,o.percentage_agree)
+                    X.append(tmp)
+
+                        
+            if len(X) <= 1:
                 #do averaging
                 q_tmp = [o.P for o in loc_kb if o.id == node_nr]
                 c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
@@ -389,21 +428,17 @@ class MySelector(Selector):
                     val_store.append(val)
                     if (i == len(self.model_pool)-1):
                         softmax_val = np.exp(val_store)/sum(np.exp(val_store))
-                        # print(softmax_val)
                         model = np.random.choice(self.model_pool, p=softmax_val, size=1)
                         return model[0]
 
             else:
-                # q_tmp = [o.P for o in loc_kb if o.id == node_nr]
-                # c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
-                # q_hat = sum(q_tmp)/len(q_tmp)
-                # c_hat = sum(c_tmp)/len(c_tmp)
-                # print(q_hat,c_hat)
-                y_q = [reference[o].P for o in loc_kb if o.id in input_ids]
+                y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
+                # y_q = [reference[o].P for o in loc_kb if o.id in input_ids]
                 q_hat = LogisticRegression()
                 q_hat.fit(X,y_q)
 
-                y_c = [reference[o].cost for o in loc_kb if o.id in input_ids]
+                y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
+                # y_c = [reference[o].cost for o in loc_kb if o.id in input_ids]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
                 q_pred_array = q_hat.predict_proba(features)
@@ -417,11 +452,10 @@ class MySelector(Selector):
                 #     tmp = q_hat.predict_proba([[x.cost, x.client]])
                 #     summe += tmp[0][0] if x.P == 1 else tmp[0][1]
                 # print("zeroone", summe/len(tmp_X))
-                # print(node_nr, q_pred, c_pred, val)
+                # print(node_nr, q_pred, c_pred, percentage_agree, val, X)
             if (val > best_val):
                 best_val = val
                 best_model = self.model_pool[i]
-        # print(best_model)
         return best_model
     
     def add_entries(self, entries):
@@ -433,15 +467,16 @@ class MySelector(Selector):
 
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
         with self.kblock:
-            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client]))
+            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id]))
 
 class FeatureEntry:
 
-    def __init__(self, id=None, cost=None, P=None, client=None):
+    def __init__(self, id=None, cost=None, P=None, client=None, percentage_agree=None):
         self.id = id
         self.cost = cost
         self.P = P
         self.client = client
+        self.percentage_agree = percentage_agree
 
     def __str__(self):
         return f"FeatureEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"

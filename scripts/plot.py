@@ -159,6 +159,7 @@ from agent_route.agents.select_models import FeatureEntry
 # with open("knowledge_base/genetics.json", "r") as f:
 #     data = json.load(f)
 #     print(len(data))
+
 x = []
 y = []
 with open("knowledge_base/save_features2.json", "r") as f:
@@ -221,4 +222,24 @@ for w_c in w_set:
         print()
 
 plt.scatter(x,y)
+# plt.show()
+
+
+x=[]
+y=[]
+w_set = [0.01,0.025,0.05,0.075]
+for w_c in w_set:
+    with open(f"benchmark/customselector_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(p, cost, P)
+        print()
+
+plt.scatter(x,y)
 plt.show()
+
