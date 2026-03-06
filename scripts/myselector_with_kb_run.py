@@ -9,7 +9,7 @@ import numpy as np
 ds = load_dataset("MathArena/aime_2026")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
-num_rows = 2
+num_rows = 30
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
@@ -53,7 +53,7 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-w_c = 0.025
+w_c = 0.075
 # p = 0.65
 # models = [o.l for o in new_kb]
 print(correct)

@@ -344,8 +344,7 @@ class MySelector(Selector):
 
     def choose_model(self, query, input_list, role, node_nr):
         ancestors = self._compute_ancestors(input_list)
-        # input_list = ancestors
-        print(input_list)
+        input_list = ancestors
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
@@ -433,8 +432,10 @@ class MySelector(Selector):
                     tmp.append(o.cost if model == 1 else 0)
                     tmp.append(1 if model == 1 else 0)
             tmp.append(o.percentage_agree)
-            if (len(tmp) == 7):
+            if (len(tmp) > 1):
                 X.append(tmp)
+
+        # print(X)
         return X
    
     def _compute_ancestors(self,input_list):
