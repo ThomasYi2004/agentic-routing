@@ -51,8 +51,17 @@ class Filter(Node):
         return query
     
     def process_response(self, response_data, input_list, **kwargs):
-        text = response_data[-1]["content"]
-        text = parse_result(text)
+        try:
+            text = response_data[-1]["content"]
+        except KeyError:
+            print(response_data)
+            print(response_data[-1])
+            return False, None
+        try:
+            text = parse_result(text)
+        except AttributeError:
+            print(response_data)
+            return False,None
         # match = re.search(r"-?\d+\.?\d*", text)
         # try:
         #     ind = text.split("FINAL INDEX:")[1].strip()

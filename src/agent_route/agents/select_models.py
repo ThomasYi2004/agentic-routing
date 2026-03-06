@@ -1,4 +1,5 @@
 import copy
+from queue import Queue
 import random
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -342,7 +343,112 @@ class MySelector(Selector):
             self.model_to_id[model_pool[i]] = i
 
     def choose_model(self, query, input_list, role, node_nr):
+        ancestors = self._compute_ancestors(input_list)
+        percentage_agree = self._compute_percentage_agree(input_list)
+        self.perc_agree_array[node_nr] = percentage_agree
 
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+        features = self._compute_features(input_list)
+        with self.kblock:
+            kb = [o for o in self.kb]
+
+        neighborhood = kb
+        kb_model, reference_elems, keyset = self.initialize(neighborhood,node_nr)
+        input_ids = set([o.id for o in input_list])
+        best_model = None
+        best_val = -np.inf
+        val_store = []
+        for i in range(len(self.model_pool)):
+            loc_kb = kb_model[i]
+            if (len(loc_kb) == 0):
+                continue
+            X = self._compute_X(keyset,node_nr,reference_elems,input_ids,i)
+            if len(X) <= 1:
+                #do averaging
+                q_tmp = [o.P for o in loc_kb if o.id == node_nr]
+                c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
+                q_hat = sum(q_tmp)/len(q_tmp)
+                c_hat = sum(c_tmp)/len(c_tmp)
+                val = q_hat-self.w_c*c_hat
+                # print(q_hat,c_hat) #This has value
+                if (len(input_ids) == 0):
+                    val_store.append(val)
+                    if (i == len(self.model_pool)-1):
+                        softmax_val = np.exp(val_store)/sum(np.exp(val_store))
+                        model = np.random.choice(self.model_pool, p=softmax_val, size=1)
+                        return model[0]
+
+            else:
+                y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
+                q_hat = LogisticRegression()
+                q_hat.fit(X,y_q)
+
+                y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
+                c_hat = LinearRegression()
+                c_hat.fit(X,y_c)
+                q_pred_array = q_hat.predict_proba(features)
+                c_pred_array = c_hat.predict(features)
+                q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
+                c_pred = sum(c_pred_array)/len(c_pred_array)
+                val = q_pred-self.w_c*c_pred
+            if (val > best_val):
+                best_val = val
+                best_model = self.model_pool[i]
+        return best_model
+    
+    def add_entries(self, entries):
+        with self.kblock:
+            self.kb.append(entries)
+
+    def add_tmp_entry(self, entry):
+        self.tmp_entry.append(entry)
+
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
+        with self.kblock:
+            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id]))
+
+    def _compute_features(self, input_list: list[Node]) -> list[list[int]]:
+        # return [np.mean([[o.cost, self.model_to_id[o.client]] for o in input_list], axis=0)]
+        res = []
+        for o in input_list:
+            model = self.model_to_id[o.client]
+            res.append(o.cost if model == 0 else 0)
+            res.append(o.cost if model == 1 else 0)
+            res.append(model)
+        return [res]
+    
+    def _compute_X(self, keyset, node_nr, reference_elems, input_ids, i):
+        X = []
+        for o in keyset:
+            if o.id != node_nr or o.client != i:
+                continue
+            tmp = []
+            for ref in reference_elems[o]:
+                if ref.id in input_ids:
+                    model = ref.client
+                    tmp.append(o.cost if model == 0 else 0)
+                    tmp.append(o.cost if model == 1 else 0)
+                    tmp.append(1 if model == 1 else 0)
+            if (len(tmp) > 0):
+                X.append(tmp)
+
+        return X
+   
+    def _compute_ancestors(self,input_list):
+        res = []
+        q = []
+        for o in input_list:
+            q.append(o)
+        while len(q) > 0:
+            u = q.pop(0)
+            res.append(u)
+            for v in u.pre:
+                q.append(v)
+
+        return res
+    
+    
+    def _compute_percentage_agree(self, input_list):
         percentage_agree = 0
         for o1 in input_list:
             cnt = 0
@@ -359,16 +465,8 @@ class MySelector(Selector):
             percentage_agree = 0
         else:
             percentage_agree /= len(input_list)
-        self.perc_agree_array[node_nr] = percentage_agree
-
-        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
-        features = [np.mean([[o.cost, self.model_to_id[o.client], percentage_agree] for o in input_list], axis=0)]
-        with self.kblock:
-            kb = [o for o in self.kb]
-        # print(kb)
-
-        neighborhood = kb
-        # kb_model = [[o for o in neighborhood if o[node_nr].client == self.model_to_id[model]] for model in self.model_pool]
+    
+    def initialize(self, neighborhood, node_nr):
         kb_model = dict()
         reference = dict()
         reference_elems = dict()
@@ -392,82 +490,9 @@ class MySelector(Selector):
                 kb_model[model_nr].append(elem)
                 reference[elem] = reference_elem
                 reference_elems[reference_elem].append(elem)
-        # print(kb_model[0])
-        input_ids = set([o.id for o in input_list])
-        best_model = None
-        best_val = -np.inf
-        val_store = []
-        for i in range(len(self.model_pool)):
-            loc_kb = kb_model[i]
-            if (len(loc_kb) == 0):
-                continue
-            # X = [[o.cost, o.client] for o in loc_kb if o.id in input_ids]
-            X = []
-            for o in keyset:
-                if o.id != node_nr or o.client != i:
-                    continue
-                tmp = np.empty((0,2))
-                for ref in reference_elems[o]:
-                    if ref.id in input_ids:
-                        tmp = np.vstack((tmp, [ref.cost, ref.client]))
-                if (len(tmp) > 0):
-                    tmp = np.mean(tmp, axis=0)
-                    tmp = np.append(tmp,o.percentage_agree)
-                    X.append(tmp)
 
-                        
-            if len(X) <= 1:
-                #do averaging
-                q_tmp = [o.P for o in loc_kb if o.id == node_nr]
-                c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
-                q_hat = sum(q_tmp)/len(q_tmp)
-                c_hat = sum(c_tmp)/len(c_tmp)
-                val = q_hat-self.w_c*c_hat
-                # print(q_hat,c_hat) #This has value
-                if (len(input_ids) == 0):
-                    val_store.append(val)
-                    if (i == len(self.model_pool)-1):
-                        softmax_val = np.exp(val_store)/sum(np.exp(val_store))
-                        model = np.random.choice(self.model_pool, p=softmax_val, size=1)
-                        return model[0]
+        return kb_model, reference_elems, keyset
 
-            else:
-                y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
-                # y_q = [reference[o].P for o in loc_kb if o.id in input_ids]
-                q_hat = LogisticRegression()
-                q_hat.fit(X,y_q)
-
-                y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
-                # y_c = [reference[o].cost for o in loc_kb if o.id in input_ids]
-                c_hat = LinearRegression()
-                c_hat.fit(X,y_c)
-                q_pred_array = q_hat.predict_proba(features)
-                c_pred_array = c_hat.predict(features)
-                q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
-                c_pred = sum(c_pred_array)/len(c_pred_array)
-                val = q_pred-self.w_c*c_pred
-                # summe = 0
-                # tmp_X = [o for o in loc_kb if o.id in input_ids]
-                # for x in tmp_X:
-                #     tmp = q_hat.predict_proba([[x.cost, x.client]])
-                #     summe += tmp[0][0] if x.P == 1 else tmp[0][1]
-                # print("zeroone", summe/len(tmp_X))
-                # print(node_nr, q_pred, c_pred, percentage_agree, val, X)
-            if (val > best_val):
-                best_val = val
-                best_model = self.model_pool[i]
-        return best_model
-    
-    def add_entries(self, entries):
-        with self.kblock:
-            self.kb.append(entries)
-
-    def add_tmp_entry(self, entry):
-        self.tmp_entry.append(entry)
-
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
-        with self.kblock:
-            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id]))
 
 class FeatureEntry:
 
