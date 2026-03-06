@@ -344,11 +344,13 @@ class MySelector(Selector):
 
     def choose_model(self, query, input_list, role, node_nr):
         ancestors = self._compute_ancestors(input_list)
+        # input_list = ancestors
+        print(input_list)
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
         # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
-        features = self._compute_features(input_list)
+        features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
 
@@ -407,7 +409,7 @@ class MySelector(Selector):
         with self.kblock:
             self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id]))
 
-    def _compute_features(self, input_list: list[Node]) -> list[list[int]]:
+    def _compute_features(self, input_list: list[Node], node_nr) -> list[list[int]]:
         # return [np.mean([[o.cost, self.model_to_id[o.client]] for o in input_list], axis=0)]
         res = []
         for o in input_list:
@@ -415,6 +417,7 @@ class MySelector(Selector):
             res.append(o.cost if model == 0 else 0)
             res.append(o.cost if model == 1 else 0)
             res.append(model)
+        res.append(self.perc_agree_array[node_nr])
         return [res]
     
     def _compute_X(self, keyset, node_nr, reference_elems, input_ids, i):
@@ -429,9 +432,9 @@ class MySelector(Selector):
                     tmp.append(o.cost if model == 0 else 0)
                     tmp.append(o.cost if model == 1 else 0)
                     tmp.append(1 if model == 1 else 0)
-            if (len(tmp) > 0):
+            tmp.append(o.percentage_agree)
+            if (len(tmp) == 7):
                 X.append(tmp)
-
         return X
    
     def _compute_ancestors(self,input_list):
@@ -465,6 +468,8 @@ class MySelector(Selector):
             percentage_agree = 0
         else:
             percentage_agree /= len(input_list)
+
+        return percentage_agree
     
     def initialize(self, neighborhood, node_nr):
         kb_model = dict()

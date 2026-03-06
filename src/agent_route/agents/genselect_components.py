@@ -16,9 +16,18 @@ class Generator(Node):
         return query
     
     def process_response(self, response_data, input_list, **kwargs):
-        self.output = response_data[-1]["content"]
+        try:
+            self.output = response_data[-1]["content"]
+        except KeyError:
+            print(response_data)
+            # print(response_data[-1])
+            return False, None
         # print(self.output)
-        text = parse_result(self.output)
+        try:
+            text = parse_result(self.output)
+        except AttributeError:
+            print(response_data)
+            return False,None
         match = re.search(r"\d+", text)
         self.model_selector.process_response(response_data, input_list, **kwargs)
         if not match:
@@ -26,7 +35,10 @@ class Generator(Node):
         return True, self.output
     
     def format_response(self, response_data):
-        return response_data[-1]["content"]
+        try:
+            return response_data[-1]["content"]
+        except:
+            return None
 
 class Filter(Node):
     prompt: str
