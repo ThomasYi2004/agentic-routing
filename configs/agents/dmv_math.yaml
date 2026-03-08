@@ -1,7 +1,7 @@
 scaffold_name: dmv_agent
-n_threads: 4
-num_generators: 5
-max_concurrent_calls: 4
+n_threads: 8
+num_generators: 8
+max_concurrent_calls: 1
 generator:
   prompt:
     "This is the problem
@@ -16,7 +16,7 @@ generator:
     <your numeric answer here>"
   selector:
     name:
-      random
+      DMV
 
 decision:
   prompt:
@@ -24,11 +24,11 @@ decision:
     
   selector:
     name:
-      none
+      DMV
 
 stop:
   prompt:
     ""
   selector:
     name:
-      none
+      DMV

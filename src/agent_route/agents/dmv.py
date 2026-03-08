@@ -13,8 +13,7 @@ from agent_route.agents.dmv_components import *
 
 class DMVAgent(Graph):
 
-    SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector, "random": RandomSelector, "none": NoneSelector}
-
+    SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector, "DMV": DMVSelector}
     def __init__(self, batch_idx, problem_idx, run_idx, solver_config, **kwargs):
         super().__init__(batch_idx,problem_idx,run_idx,solver_config)
         self.model_config = solver_config["model_config"]["models"]
@@ -40,29 +39,29 @@ class DMVAgent(Graph):
         self.count_models = dict()
         for name in self.client_names:
             self.count_models[name] = 0
-        print(self.kblock)
-        self.generator_selector = DMVAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names)
-        self.decision_selector = DMVAgent.SELECTOR_CLASSES[deci_config["name"]](self.client_names)
-        self.stop_selector = DMVAgent.SELECTOR_CLASSES[stop_config["name"]](self.client_names)
+        self.selector = DMVAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, kb=self.kb,kblock=self.kblock)
+        self.generator_selector = self.selector
+        self.decision_selector = self.selector
+        self.stop_selector = self.selector
         self.fail = 0
-        # if ('answer' in kwargs):
-        #     self.answer = int(kwargs.get("answer"))
+        if ('answer' in kwargs):
+            self.answer = int(kwargs.get("answer"))
 
-        self.RUN_ID = "DMV"
+        self.RUN_ID = f"DMV_b{batch_idx}_p{problem_idx}"
 
         set_prompts(self.scaffold_config)
 
     @override
     def solve(self, stmt: str) -> SolverResponse:     
         self.problem_statement = stmt
-
+        hash = random.randint(0,10000000000)
         self._start_run(stmt)
 
         for i in range(self.num_generators):
-            self.add_node(Generator(i*3,self.generator_selector))
+            self.add_node(Generator(i*3,self.generator_selector,hash))
 
         for i in range(self.num_generators):
-            self.add_node(Decision(i*3+1,self.decision_selector))
+            self.add_node(Decision(i*3+1,self.decision_selector, hash))
 
         for i in range(self.num_generators):
             self.add_node(Stop(i*3+2,self.stop_selector))
@@ -77,6 +76,21 @@ class DMVAgent(Graph):
 
         if end_node.output is None:
             result = "No solution found"
+            P = 0
+            print("No solution found")
         else:
             result = end_node.output
-        return self._end_run(str(result))
+            try:
+                answer = int(result)
+                if answer == self.answer:
+                    P = 1
+                else:
+                    P = 0
+            except ValueError:
+                print("ValueError:",result)
+                P = 0
+
+        for entry in self.selector.tmp_entry:
+            entry.P = P
+        self.selector.add_entries(self.selector.tmp_entry)
+        return self._end_run(str(result), tmp_kb=self.selector.tmp_entry, correct_solve=P)

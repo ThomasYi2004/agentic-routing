@@ -100,7 +100,7 @@ class Filter(Node):
             return False, input_list[0].output
         
     def format_response(self, response_data):
-        return response_data[-1]["content"]
+        return response_data[-1]["content"] if response_data is not None else None
         
 class Brancher(Node):
     prompt: str

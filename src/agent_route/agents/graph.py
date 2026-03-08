@@ -18,6 +18,7 @@ class Graph(BaseAgent):
         self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
 
     def add_node(self, node, is_end_node = False):
+        node.graph = self
         self.num_nodes += 1
         self.adj[node.id] = []
         self.inv_adj[node.id] = []
@@ -45,11 +46,12 @@ class Graph(BaseAgent):
         component = self.nodes[node_id]
         query = component.prepare_query(self.problem_statement, component.pre)
         client_name = component.select_model(query, component.pre, component.component_class)
+        component.client = client_name
         if (client_name is not None):
             response, cost, duration = self._query(self.name_client[client_name], query)
         else:
             response, cost, duration = "", 0, 0
-        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id)
+        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id,node=component)
         response = component.format_response(response)
         component.cost = cost
         self._add_history(
@@ -152,6 +154,7 @@ class Node:
         self.prompt = None
         self.client = None
         self.cost = None
+        self.graph = None
 
     def is_ready(self):
         return self.output is not None

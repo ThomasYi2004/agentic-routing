@@ -9,6 +9,7 @@ from hashlib import md5
 import regex
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.preprocessing import OrdinalEncoder
+from agent_route.agents.dmv_components import Decision, Stop
 from agent_route.agents.genselect_components import parse_result
 from loguru import logger
 
@@ -177,25 +178,58 @@ class KBEntry:
     def __repr__(self):
         return self.__str__()
     
-class RandomSelector(Selector):
+#TODO: Implement kb and choose what features to use
+class DMVSelector(Selector):
 
-    def __init__(self, model_pool):
+    def __init__(self, model_pool,kb,kblock):
         super().__init__(model_pool)
+        self.kb = kb
+        self.kblock = kblock
+        self.model_to_id = dict()
+        self.tmp_entry = []
+        for i in range(len(model_pool)):
+            self.model_to_id[model_pool[i]] = i
 
-    def choose_model(self, query, input_list, role):
-        return random.choice(self.model_pool)
+    def choose_model(self, query, input_list, role, node_nr):
+        if (role == Decision or role == Stop):
+            return None
+        return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+
+    def add_entries(self, entries):
+        with self.kblock:
+            self.kb.append(entries)
+
+    def add_tmp_entry(self, entry):
+        self.tmp_entry.append(entry)
+
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id, node):
+        with self.kblock:
+            self.add_tmp_entry(DMVEntry(id, cost, P, self.model_to_id[client] if client is not None else None, node.ratio if role == Decision else None, str(role)))
     
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
-        pass
+class DMVEntry:
+
+    def __init__(self, id=None, cost=None, P=None, client=None, ratio=None, role=None):
+        self.id = id
+        self.cost = cost
+        self.P = P
+        self.client = client
+        self.ratio = ratio
+        self.role = role
+
+    def __str__(self):
+        return f"DMVEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"
     
+    def __repr__(self):
+        return self.__str__()
+
 class NoneSelector(Selector):
     def __init__(self, model_pool):
         super().__init__(model_pool)
 
-    def choose_model(self, query, input_list, role):
+    def choose_model(self, query, input_list, role, node_nr):
         return None
     
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client,id):
         pass
 
 
@@ -404,7 +438,7 @@ class MySelector(Selector):
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
         with self.kblock:
             self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id]))
 
