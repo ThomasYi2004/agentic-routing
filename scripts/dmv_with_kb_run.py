@@ -26,7 +26,7 @@ solver = load_model_config("configs/models/agents/dmv-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/dmv_features_model-0.5_stop-0.3.json"
+kb_path = "knowledge_base/dmv_features.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 

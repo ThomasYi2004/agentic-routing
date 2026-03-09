@@ -202,19 +202,20 @@ class DMVSelector(Selector):
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id, node):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id, node, sigma=None):
         with self.kblock:
-            self.add_tmp_entry(DMVEntry(id, cost, P, self.model_to_id[client] if client is not None else None, node.ratio if role == Decision else None, str(role)))
+            self.add_tmp_entry(DMVEntry(id, cost, P, self.model_to_id[client] if client is not None else None, node.ratio if role == Decision else None, str(role),sigma))
     
 class DMVEntry:
 
-    def __init__(self, id=None, cost=None, P=None, client=None, ratio=None, role=None):
+    def __init__(self, id=None, cost=None, P=None, client=None, ratio=None, role=None, sigma=None):
         self.id = id
         self.cost = cost
         self.P = P
         self.client = client
         self.ratio = ratio
         self.role = role
+        self.sigma = sigma
 
     def __str__(self):
         return f"DMVEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"

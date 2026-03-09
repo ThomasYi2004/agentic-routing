@@ -9,7 +9,7 @@ import numpy as np
 ds = load_dataset("MathArena/aime_2026")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
-num_rows = 30
+num_rows = 2
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
@@ -26,9 +26,7 @@ solver = load_model_config("configs/models/agents/dmv-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-p=0.5
-s=0.3
-kb_path = f"knowledge_base/dmv_features_model-{p}_stop-{s}.json"
+kb_path = f"knowledge_base/dmv_features.json"
 
 # kb = [KBEntry(**d) for d in data]
 kb = []

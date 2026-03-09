@@ -72,6 +72,7 @@ class Decision(Node):
         return ""
     
     def process_response(self, response_data, input_list, **kwargs):
+        print("id:",self.id)
         self.count_votes_local = Decision.count_votes[self.graph_id]
         self.num_votes_local = Decision.num_votes[self.graph_id]
         self.lock_local = Decision.lock[self.graph_id]
@@ -85,25 +86,30 @@ class Decision(Node):
                 
         maxi = 0
         max_key = None
+        no_maj = False
         for key in self.count_votes_local:
             if (self.count_votes_local[key] > maxi):
                 maxi = self.count_votes_local[key]
                 max_key = key
+        for key in self.count_votes_local:
+            if (self.count_votes_local[key] == maxi and key != max_key):
+                no_maj = True
         self.ratio = maxi/(self.num_votes_local)
         self.output = max_key
-        self.model_selector.process_response(response_data, input_list, **kwargs)
+        sigma = False if no_maj else (max_key == self.graph.answer)
+        self.model_selector.process_response(response_data, input_list, sigma=sigma,**kwargs)
         if (self.stop(maxi, self.ratio)):
-            print("hi")
             return True, 0
         else:
-            print(min(len(self.post)-1,1))
+            # print(min(len(self.post)-1,1))
             return True, min(len(self.post)-1,1)
         
     def format_response(self, response_data):
         return self.output
     
     def stop(self,maxi,ratio):
-        # return True if random.random() < 0.3 else False
+        return False
+        # return True if random.random() < 1/(6-(self.id+2)/3) else False
     
         # return maxi/(self.num_votes_local+1) >= 0.75
         with self.graph.kblock:
@@ -113,16 +119,17 @@ class Decision(Node):
         num_generators = ((self.id+2)/3)
         count_models = dict()
         cost = 0
-        for i in range(0,self.id,3):
-            node = self.graph.nodes[i]
-            model = node.client
-            count_models[model]=count_models.get(model,0)+1
-            # features.append(node.cost)
-            cost += node.cost
-        features.append(cost/num_generators)
-        for model in self.graph.client_names:
-            features.append(count_models.get(model, 0)/num_generators)
+        # for i in range(0,self.id,3):
+        #     node = self.graph.nodes[i]
+        #     model = node.client
+        #     count_models[model]=count_models.get(model,0)+1
+        #     # features.append(node.cost)
+        #     cost += node.cost
+        # features.append(cost/num_generators)
+        # for model in self.graph.client_names:
+        #     features.append(count_models.get(model, 0)/num_generators)
         features.append(ratio)
+        features.append(self.graph.nodes[self.id-1].cost)
         features = [features]
 
         count_models.clear()
@@ -135,32 +142,40 @@ class Decision(Node):
                 if len(l)/2 < (self.id+2)/3 or (len(l)/2 == (self.id+2)/3) != stopped:
                     continue
                 cost = 0
-                for oid in range(0,len(l),2):
-                    tmp = []
-                    o = l[oid]
-                    model = o.client
-                    count_models[model]=count_models.get(model,0)+1
-                    cost += o.cost
-                    num_gen = oid/2+1
-                    if ((oid == (len(l)-2)) == stopped):
-                        norm_cost = cost/num_gen
-                        tmp.append(norm_cost)
-                        for model in range(len(self.graph.client_names)):
-                            tmp.append(count_models.get(model, 0)/num_gen)
-                        tmp.append(l[oid+1].ratio)
-                        X.append(tmp)
-                        y_q.append(o.P)
+                oid = (self.id+2)//3*2-2
+                tmp = []
+                tmp.append(l[oid+1].ratio)
+                tmp.append(l[oid].cost)
+                X.append(tmp)
+                y_q.append(l[oid].P)
+                # for oid in range(0,(self.id+2)/3*2,2):
+
+                    # tmp = []
+                    # o = l[oid]
+                    # model = o.client
+                    # count_models[model]=count_models.get(model,0)+1
+                    # cost += o.cost
+                    # num_gen = oid/2+1
+                    # if ((oid == (len(l)-2)) == stopped):
+                    #     norm_cost = cost/num_gen
+                    #     tmp.append(norm_cost)
+                    #     for model in range(len(self.graph.client_names)):
+                    #         tmp.append(count_models.get(model, 0)/num_gen)
+                    #     tmp.append(l[oid+1].ratio)
+                    #     X.append(tmp)
+                    #     y_q.append(o.P)
                         # y_c.append(?)
             print(X)
-            q_hat = LogisticRegression()
-            q_hat.fit(X,y_q)
-            q_pred_array = q_hat.predict_proba(features)
-            q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
-            val = q_pred-self.w_c*(0 if stopped else 1)
-            print(q_pred)
+            if len(X) > 1:
+                q_hat = LogisticRegression()
+                q_hat.fit(X,y_q)
+                q_pred_array = q_hat.predict_proba(features)
+                q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
+                val = q_pred-self.w_c*(0 if stopped else 1)
+                print(q_pred)
             
-            if val > max_val:
-                stopped_val = stopped
+                if val > max_val:
+                    stopped_val = stopped
         return stopped_val
 
         

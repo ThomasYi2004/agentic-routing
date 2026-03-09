@@ -387,3 +387,10 @@ with open(f"benchmark/customselector_7dimfeatures_w_c-0.05.json", "r") as f:
 
 plt.scatter(x,y)
 plt.show()
+
+with open(f"knowledge_base/dmv_features.json", "r") as f:
+    data = json.load(f)
+    for i in range(2,10,2):
+        tmp = [o for o in data if len(o)==i]
+        print(sum([o[0]['P'] for o in tmp])/len(tmp))
+        # print(len(tmp))
