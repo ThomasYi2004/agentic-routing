@@ -328,3 +328,62 @@ for w_c in w_set:
 plt.scatter(x,y)
 plt.show()
 
+
+x=[]
+y=[]
+n_set = [3,4,5]
+for n in n_set:
+    with open(f"benchmark/customselector_7dim_savefeatures{n}_w_c-0.05.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(p, cost, P)
+        print()
+
+with open(f"benchmark/customselector_7dimfeatures_w_c-0.05.json", "r") as f:
+    data = json.load(f)
+    data = data['kb']
+    unrolled = [FeatureEntry(**o) for i in data for o in i]
+    P = sum([o[0]['P'] for o in data])/len(data)
+    cost = sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(cost)
+    y.append(P)
+    print(p, cost, P)
+    print()
+
+plt.scatter(x,y)
+plt.show()
+
+
+x=[]
+y=[]
+n_set = [3,4,5]
+for n in n_set:
+    with open(f"benchmark/customselector_7dim_savefeatures{n}_w_c-0.05.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(n)
+        y.append(P)
+        print(p, cost, P)
+        print()
+
+with open(f"benchmark/customselector_7dimfeatures_w_c-0.05.json", "r") as f:
+    data = json.load(f)
+    data = data['kb']
+    unrolled = [FeatureEntry(**o) for i in data for o in i]
+    P = sum([o[0]['P'] for o in data])/len(data)
+    cost = sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(2)
+    y.append(P)
+    print(p, cost, P)
+    print()
+
+plt.scatter(x,y)
+plt.show()

@@ -132,7 +132,7 @@ class Decision(Node):
             X = []
             y_q = []
             for l in kb:
-                if len(l)%2 == 1:
+                if len(l)/2 < (self.id+2)/3 or (len(l)/2 == (self.id+2)/3) != stopped:
                     continue
                 cost = 0
                 for oid in range(0,len(l),2):
