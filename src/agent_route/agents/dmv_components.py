@@ -5,7 +5,7 @@ import threading
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from agent_route.agents.genselect_components import parse_result
 from agent_route.agents.graph import Node
-
+import statsmodels.api as sm
 
 class Generator(Node):
     prompt: str
@@ -63,16 +63,15 @@ class Decision(Node):
     lock = dict()
     num_votes = dict()
     
-    def __init__(self, index, model_selector, graph_id):
+    def __init__(self, index, model_selector, graph_id,w_c):
         super().__init__(index, Decision, model_selector)
         self.graph_id = graph_id
-        self.w_c = 0.5
+        self.w_c = w_c
 
     def prepare_query(self, problem_statement, input_list):
         return ""
     
     def process_response(self, response_data, input_list, **kwargs):
-        print("id:",self.id)
         self.count_votes_local = Decision.count_votes[self.graph_id]
         self.num_votes_local = Decision.num_votes[self.graph_id]
         self.lock_local = Decision.lock[self.graph_id]
@@ -91,12 +90,15 @@ class Decision(Node):
             if (self.count_votes_local[key] > maxi):
                 maxi = self.count_votes_local[key]
                 max_key = key
+        max_key_set = set([])
         for key in self.count_votes_local:
-            if (self.count_votes_local[key] == maxi and key != max_key):
-                no_maj = True
+            if (self.count_votes_local[key] == maxi):
+                max_key_set.add(key)
+        if self.graph.answer in max_key_set:
+            no_maj = True
         self.ratio = maxi/(self.num_votes_local)
         self.output = max_key
-        sigma = False if no_maj else (max_key == self.graph.answer)
+        sigma = 1/len(max_key_set) if no_maj else (1 if max_key == self.graph.answer else 0)
         self.model_selector.process_response(response_data, input_list, sigma=sigma,**kwargs)
         if (self.stop(maxi, self.ratio)):
             return True, 0
@@ -108,7 +110,7 @@ class Decision(Node):
         return self.output
     
     def stop(self,maxi,ratio):
-        return False
+        # return False
         # return True if random.random() < 1/(6-(self.id+2)/3) else False
     
         # return maxi/(self.num_votes_local+1) >= 0.75
@@ -116,66 +118,51 @@ class Decision(Node):
             kb = [o for o in self.graph.kb]
                         
         features = []
-        num_generators = ((self.id+2)/3)
         count_models = dict()
         cost = 0
-        # for i in range(0,self.id,3):
-        #     node = self.graph.nodes[i]
-        #     model = node.client
-        #     count_models[model]=count_models.get(model,0)+1
-        #     # features.append(node.cost)
-        #     cost += node.cost
-        # features.append(cost/num_generators)
-        # for model in self.graph.client_names:
-        #     features.append(count_models.get(model, 0)/num_generators)
         features.append(ratio)
         features.append(self.graph.nodes[self.id-1].cost)
         features = [features]
+        features = sm.add_constant(features, has_constant="add")
 
         count_models.clear()
         max_val = -2e9
         stopped_val = None
+        kb_ind = (self.id+2)//3*2-1
         for stopped in [False, True]:
-            X = []
-            y_q = []
-            for l in kb:
-                if len(l)/2 < (self.id+2)/3 or (len(l)/2 == (self.id+2)/3) != stopped:
-                    continue
-                cost = 0
-                oid = (self.id+2)//3*2-2
-                tmp = []
-                tmp.append(l[oid+1].ratio)
-                tmp.append(l[oid].cost)
-                X.append(tmp)
-                y_q.append(l[oid].P)
-                # for oid in range(0,(self.id+2)/3*2,2):
+            if not stopped:
+                ind_set = [i for i in range(kb_ind+2,10,2)]
+            else:
+                ind_set = [kb_ind]
+            for ind in ind_set:
+                X = []
+                y_q = []
+                for l in kb:
+                    if (len(l) <= ind):
+                        continue
+                    cost = 0
+                    oid = kb_ind-1
+                    tmp = []
+                    tmp.append(l[oid+1].ratio)
+                    tmp.append(l[oid].cost)
+                    X.append(tmp)
+                    y_q.append(l[ind].sigma)
+                if len(X) > 1:
+                    #TODO use a stronger function than LogisticRegression e.g. Decision Trees or Gradient boosting
+                    X = sm.add_constant(X, has_constant="add")
+                    q_hat = sm.GLM(y_q, X, family=sm.families.Binomial())
+                    q_hat = q_hat.fit_regularized(alpha=0.1, L1_wt=0.0)
+                    q_pred_array = q_hat.predict(features)
+                    print(q_hat.predict([1,1,0]),q_hat.predict([1,1,5]),q_hat.predict([1,0.1,0]),q_hat.predict([1,0.1,5]))
+                    q_pred = q_pred_array[0]
+                    prev_gen = [self.graph.nodes[i].cost for i in range(0,kb_ind,3)]
+                    cost = sum(prev_gen)+sum(prev_gen)/len(prev_gen)*(ind-self.id)/2
 
-                    # tmp = []
-                    # o = l[oid]
-                    # model = o.client
-                    # count_models[model]=count_models.get(model,0)+1
-                    # cost += o.cost
-                    # num_gen = oid/2+1
-                    # if ((oid == (len(l)-2)) == stopped):
-                    #     norm_cost = cost/num_gen
-                    #     tmp.append(norm_cost)
-                    #     for model in range(len(self.graph.client_names)):
-                    #         tmp.append(count_models.get(model, 0)/num_gen)
-                    #     tmp.append(l[oid+1].ratio)
-                    #     X.append(tmp)
-                    #     y_q.append(o.P)
-                        # y_c.append(?)
-            print(X)
-            if len(X) > 1:
-                q_hat = LogisticRegression()
-                q_hat.fit(X,y_q)
-                q_pred_array = q_hat.predict_proba(features)
-                q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
-                val = q_pred-self.w_c*(0 if stopped else 1)
-                print(q_pred)
-            
-                if val > max_val:
-                    stopped_val = stopped
+                    val = q_pred-self.w_c*cost
+                    print(stopped, ind, q_pred,cost, val)
+                    if val > max_val:
+                        stopped_val = stopped
+                        max_val = val
         return stopped_val
 
         

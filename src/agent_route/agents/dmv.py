@@ -33,6 +33,7 @@ class DMVAgent(Graph):
         gens_config = self.scaffold_config["generator"]["selector"]
         deci_config = self.scaffold_config["decision"]["selector"]
         stop_config = self.scaffold_config["stop"]["selector"]
+        self.w_c = self.scaffold_config["w_c"]
 
         self.kb = kwargs.get("kb")
         self.kblock = kwargs.get("kblock")
@@ -61,7 +62,7 @@ class DMVAgent(Graph):
             self.add_node(Generator(i*3,self.generator_selector,hash))
 
         for i in range(self.num_generators):
-            self.add_node(Decision(i*3+1,self.decision_selector, hash))
+            self.add_node(Decision(i*3+1,self.decision_selector, hash,self.w_c))
 
         for i in range(self.num_generators):
             self.add_node(Stop(i*3+2,self.stop_selector))
