@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
+import threading
 
 from loguru import logger
 
@@ -16,6 +17,7 @@ class Graph(BaseAgent):
         self.end_node = None
         self.current_step = 0
         self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
+        self.checkpoint_lock = threading.Lock()
 
     def add_node(self, node, is_end_node = False):
         node.graph = self
@@ -51,21 +53,22 @@ class Graph(BaseAgent):
             response, cost, duration = self._query(self.name_client[client_name], query)
         else:
             response, cost, duration = "", 0, 0
+        component.cost = cost
         ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id,node=component)
         response = component.format_response(response)
-        component.cost = cost
-        self._add_history(
-            step=node_id,
-            timestep=self.current_step,
-            conversation=response,
-            adj=self.adj[node_id],
-            role=type(component).__name__,
-            model=client_name,
-            cost=cost,
-            duration=duration,
-            ok=ok
-        )
-        self._save_checkpoint()
+        with self.checkpoint_lock:
+            self._add_history(
+                step=node_id,
+                timestep=self.current_step,
+                conversation=response,
+                adj=self.adj[node_id],
+                role=type(component).__name__,
+                model=client_name,
+                cost=cost,
+                duration=duration,
+                ok=ok
+            )
+            self._save_checkpoint()
         logger.debug(f"[{self.log_index}] Completed component {component} at step {self.current_step}")
         self.current_step += 1
         return ok, output, component.component_class

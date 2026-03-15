@@ -132,7 +132,9 @@ class Brancher(Node):
 def set_prompts(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
     Filter.prompt = prompt_dict["filter"]["prompt"]
-    Brancher.prompt = prompt_dict["brancher"]["prompt"]
+
+def set_prompts_generator(prompt_dict):
+    Generator.prompt = prompt_dict["generator"]["prompt"]
 
 def parse_result(result):
     result = result.splitlines()

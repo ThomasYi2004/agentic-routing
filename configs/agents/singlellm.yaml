@@ -1,0 +1,25 @@
+scaffold_name: singlellm
+n_threads: 4
+max_concurrent_calls: 8
+generator:
+  prompt:
+    "This is the problem
+
+    {problem}
+
+    Solve the problem.
+    Explain your reasoning for solving the problem.
+    After that please output a final answer including only a single numeric value at the end in the following format.
+
+    FINAL ANSWER:
+    <your numeric answer here>"
+  selector:
+    name:
+      manual
+
+stop:
+  prompt:
+    ""
+  selector:
+    name:
+      none

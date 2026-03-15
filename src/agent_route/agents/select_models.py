@@ -155,7 +155,7 @@ class EvoSelector(Selector):
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
         with self.kblock:
             self.add_tmp_entry(KBEntry(str(role), client, query[-1]["content"], self.embed(query).tolist(), None,cost, duration, 1, P))
 
@@ -230,7 +230,7 @@ class NoneSelector(Selector):
     def choose_model(self, query, input_list, role, node_nr):
         return None
     
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client,id):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client,id,node):
         pass
 
 
@@ -549,3 +549,29 @@ class FeatureEntry:
     
     def __repr__(self):
         return self.__str__()
+    
+
+class ManualSelector(Selector):
+
+    def __init__(self, model_pool):
+        super().__init__(model_pool)
+
+    def choose_model(self, query, input_list, role, node_nr):
+        return self.model_pool[node_nr//4]
+
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
+        pass
+
+
+class BitwiseSelector(Selector):
+
+    def __init__(self, model_pool, iteration):
+        super().__init__(model_pool)
+        self.iteration = iteration
+
+    def choose_model(self, query, input_list, role, node_nr):
+        model = (self.iteration >> (node_nr%7))&1
+        return self.model_pool[model]
+
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
+        pass

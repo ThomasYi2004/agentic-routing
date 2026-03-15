@@ -5,10 +5,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, override
 
+from agent_route.agents.build_dataset import BuildDataset
+from agent_route.agents.run_single_llm import SingleLLM
 from loguru import logger
 from tqdm import tqdm
 
-from agent_route.agents import BaseSolver, SelfcheckAgent, EulerAgent, MathAgent, StaticMathAgent, DeepSeekMathAgent, SimpleAgent, GenselectAgent, DMVAgent,GeneticAgent
+from agent_route.agents import BaseSolver, SelfcheckAgent, EulerAgent, MathAgent, StaticMathAgent, DeepSeekMathAgent, SimpleAgent, GenselectAgent, DMVAgent,GeneticAgent, BuildDataset
 
 
 class AgentPool(BaseSolver):
@@ -20,7 +22,8 @@ class AgentPool(BaseSolver):
                      "math_agent": MathAgent, "static_math_agent": StaticMathAgent, 
                      "deepseek_agent": DeepSeekMathAgent, "euler": EulerAgent,
                      "simple_agent": SimpleAgent, "genselect_agent": GenselectAgent,
-                     "dmv_agent": DMVAgent, "genetic_agent": GeneticAgent
+                     "dmv_agent": DMVAgent, "genetic_agent": GeneticAgent,
+                     "singlellm": SingleLLM, "build_dataset": BuildDataset
                      }  # Add other agent classes as needed
 
     def __init__(self, solver_config):

@@ -11,6 +11,8 @@ from .euler_agent import EulerAgent
 from .simple import SimpleAgent
 from .genselect_components import *
 from .genselect import GenselectAgent
+from .build_dataset_components import *
+from .build_dataset import *
 from .dmv_components import *
 from .dmv import DMVAgent
 from .genselect_with_genetic import GeneticAgent

@@ -478,21 +478,31 @@ for p in p_set:
 #     plt.show()
 
 
-x = []
-y = []
-w_c_set = [0.005,0.01,0.025,0.05,0.075]
-for w_c in w_c_set:
-    with open(f"benchmark/dmv-{w_c}.json", "r") as f:
-        data = json.load(f)
-        data = data['kb']
-        tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
-        tmpq = [o[0]['P'] for o in data]
-        print(sum([len(o) for o in data])/len(data))
-        xval = sum(tmpc)/len(tmpc)
-        yval = sum(tmpq)/len(tmpq)
-        x.append(xval)
-        y.append(yval)
-        print(xval,yval)
+# x = []
+# y = []
+# w_c_set = [0.005,0.01,0.025,0.05,0.075]
+# for w_c in w_c_set:
+#     with open(f"benchmark/dmv-{w_c}.json", "r") as f:
+#         data = json.load(f)
+#         data = data['kb']
+#         tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+#         tmpq = [o[0]['P'] for o in data]
+#         print(sum([len(o) for o in data])/len(data))
+#         xval = sum(tmpc)/len(tmpc)
+#         yval = sum(tmpq)/len(tmpq)
+#         x.append(xval)
+#         y.append(yval)
+#         print(xval,yval)
         
-plt.scatter(x,y)
-plt.show()
+# plt.scatter(x,y)
+# plt.show()
+
+
+with open(f"build_dataset/save_generators.json", "r") as f:
+    data = json.load(f)
+    print(len(data))
+    print(data[0]['answers'])
+    print(data[0]['costs'])
+    # print(data[1]['answers'])
+    # print(data[1]['costs'])
+    print(data[2])

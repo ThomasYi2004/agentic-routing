@@ -1,0 +1,64 @@
+scaffold_name: build_dataset
+n_threads: 30
+num_solves: 4
+comparison_size: 2
+max_concurrent_calls: 4
+generator:
+  prompt:
+    "This is the problem
+
+    {problem}
+
+    Solve the problem.
+    Explain your reasoning for solving the problem.
+    After that please output a final answer including only a single numeric value at the end in the following format.
+
+    FINAL ANSWER:
+    <your numeric answer here>"
+  selector:
+    name:
+      none
+
+filter:
+  prompt:
+    "You are given a mathematical problem and several candidate proofs.
+
+    Your task is to:
+
+    1. Determine which proof correctly and most rigorously solves the problem.
+    2. Evaluate whether each proof satisfies the required format constraints.
+    3. Select the single best proof overall.
+    4. Select exactly one of them
+
+    Definition of 'best':
+    - Mathematically correct
+    - Logically complete
+    - Clearly reasoned
+    - Correctly formatted
+
+    After your explanation, please output one final line in this format:
+
+    FINAL INDEX: <i>
+
+    Where <i> is a single integer corresponding to the best solution.
+
+    ---
+
+    Problem:
+    {problem}
+
+    ---
+
+    Solutions (indexed starting at 0):
+    {solutions}"
+  
+  selector:
+    name:
+      bitwise
+
+stop:
+  prompt:
+    ""
+  selector:
+    name:
+      none
