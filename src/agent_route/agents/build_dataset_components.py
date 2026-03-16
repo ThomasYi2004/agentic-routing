@@ -6,10 +6,10 @@ from agent_route.agents import Node
 class Generator(Node):
     prompt: str
     
-    def __init__(self, index, model_selector, past_answers, iteration):
+    def __init__(self, index, model_selector, past_answers, past_answers_index):
         super().__init__(index,Generator,model_selector)
         self.past_answers = past_answers
-        self.iteration = iteration
+        self.past_answers_index = past_answers_index
 
     def prepare_query(self, problem_statement, input_list):
         query = [
@@ -19,11 +19,8 @@ class Generator(Node):
     
     def process_response(self, response_data, input_list, **kwargs):
         try:
-            model = (self.iteration >> (self.id%7))&1
-            past_answers_index = (self.id%7)+4*model
-            print(past_answers_index)
-            self.output = self.past_answers[self.graph.problem_idx]['answers'][past_answers_index]
-            self.cost = self.past_answers[self.graph.problem_idx]['costs'][past_answers_index]
+            self.output = self.past_answers[self.graph.problem_idx]['answers'][self.past_answers_index]
+            self.cost = self.past_answers[self.graph.problem_idx]['costs'][self.past_answers_index]
         except KeyError:
             print(response_data)
             # print(response_data[-1])
@@ -75,6 +72,7 @@ class Filter(Node):
             print(response_data)
             print(response_data[-1])
             return False, None
+        self.text = text
         try:
             text = parse_result(text)
         except AttributeError:

@@ -553,11 +553,14 @@ class FeatureEntry:
 
 class ManualSelector(Selector):
 
-    def __init__(self, model_pool):
+    def __init__(self, model_pool, model):
         super().__init__(model_pool)
+        self.model = model
 
+
+    #use return self.model_pool[node_nr//4] for creating generator dataset
     def choose_model(self, query, input_list, role, node_nr):
-        return self.model_pool[node_nr//4]
+        return self.model_pool[self.model]
 
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
         pass

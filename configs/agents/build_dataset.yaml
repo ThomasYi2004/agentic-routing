@@ -1,5 +1,5 @@
 scaffold_name: build_dataset
-n_threads: 30
+n_threads: 100
 num_solves: 4
 comparison_size: 2
 max_concurrent_calls: 4
@@ -54,7 +54,7 @@ filter:
   
   selector:
     name:
-      bitwise
+      manual
 
 stop:
   prompt:

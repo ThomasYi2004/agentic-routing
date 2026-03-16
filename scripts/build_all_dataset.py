@@ -9,7 +9,7 @@ import numpy as np
 ds = load_dataset("MathArena/aime_2026")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
-num_rows = 2
+num_rows = 30
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
@@ -34,7 +34,7 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
 
     cost =solver_response.costs
     # cost[solver_response.idx] = cost
-    kb[solver_response.idx] = {"answers":solver_response.answers, "costs":cost}
+    kb[solver_response.idx] = solver_response.answers
 
 with open(kb_path, "w") as f:
     json.dump(kb, f)

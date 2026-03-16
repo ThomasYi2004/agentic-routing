@@ -1,3 +1,5 @@
+import re
+
 import matplotlib.pyplot as plt
 import json
 
@@ -497,12 +499,85 @@ for p in p_set:
 # plt.scatter(x,y)
 # plt.show()
 
+def parse_result(result):
+    result = result.splitlines()
+    if (len(result) > 1):
+        return result[-2]+"\n"+result[-1]
+    elif len(result) == 1:
+        return result[-1]
+    else:
+        print("splitlines error", result)
+        return ""
+    
+from datasets import load_dataset
+import numpy as np
 
+# Login using e.g. `huggingface-cli login` to access this dataset
+ds = load_dataset("MathArena/aime_2026")
+problems = list(ds['train']['problem'])
+answers = list(ds['train']['answer'])
+num_rows = 30
+rows = [
+    {k: v[i] for k, v in ds['train'][0:num_rows].items()}
+    for i in range(num_rows)
+]
+
+with open(f"build_dataset/save_all.json", "r") as f:
+    data = json.load(f)
+    mydict = dict()
+    for i in range(30):
+        mydict[i] = dict()
+        for o in data[i]:
+            mydict[i][o['index']] = o
+
+x=[]
+y=[]
 with open(f"build_dataset/save_generators.json", "r") as f:
     data = json.load(f)
-    print(len(data))
-    print(data[0]['answers'])
-    print(data[0]['costs'])
-    # print(data[1]['answers'])
-    # print(data[1]['costs'])
-    print(data[2])
+    for i in range(30):
+        for gen1 in [0,4]:
+            for gen2 in [1,5]:
+                for gen3 in [2,6]:
+                    for gen4 in [3,7]:
+                        P = 0
+                        for k1 in range(2):
+                            for k2 in range(2):
+                                for k3 in range(2):
+                                    # try:    
+                                    ind1 = k1*64+gen1*8+gen2
+                                    ind2 = k2*64+gen3*8+gen4
+                                    fil1 = mydict[i][ind1]
+                                    fil2 = mydict[i][ind2]
+                                    text1 = parse_result(fil1['output'])
+                                    text2 = parse_result(fil2['output'])
+                                    match1 = re.search(r"\d+", text1)
+                                    if match1:
+                                        ind1 = int(match1.group())
+                                    else:
+                                        print(text1)
+
+                                    match2 = re.search(r"\d+", text2)
+                                    if match2:
+                                        ind2 = int(match2.group())
+                                    print(ind1)
+                                    ind3 = k3*64+[gen1,gen2][ind1]*8+[gen3,gen4][ind2]
+                                    fil3 = mydict[i][ind3]
+                                    text3 = parse_result(fil3.output)
+                                    match3 = re.search(r"\d+", text3)
+                                    if match3:
+                                        ind3 = int(match3.group())
+                                    gen = [gen1,gen2][ind1] if ind3 == 0 else [gen3,gen4][ind2]
+                                    textgen = parse_result(data[i]['answers'][gen])
+                                    match = re.search(r"\d+", textgen)
+                                    if match:
+                                        result = int(match.group())
+                                    if result == int(rows[i]['answer']):
+                                        P += 1
+                                    # except:
+                                    #     print("Exception")
+                        ind = gen1//4 + gen2//4 * 2 + gen3//4 * 4 + gen4//4*8
+                        x.append(ind)
+                        y.append(P)
+
+plt.scatter(x,y)
+plt.plot()

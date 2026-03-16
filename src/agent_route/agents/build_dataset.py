@@ -54,7 +54,7 @@ class BuildDataset(Graph):
         if ('answer' in kwargs):
             self.answer = int(kwargs.get("answer"))
 
-        self.RUN_ID = "dataset"
+        # self.RUN_ID = "dataset"
         # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[0],"hi", [1,1], None, 100, 100, 1, 1))
         # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[1],"hello", [1,1], None, 30, 150, 1, 1))
 
@@ -63,40 +63,45 @@ class BuildDataset(Graph):
     @override
     def solve(self, stmt: str) -> SolverResponse:     
         self.problem_statement = stmt
-        def num_filter_nodes():
-            sum = 1
-            cur = 1
-            while (cur * self.comparison_size < self.num_solves):
-                cur *= self.comparison_size
-                sum += cur
-            return sum
         
 
         self._start_run(stmt)
-        num_nodes = self.num_solves+num_filter_nodes()
-
-        for j in range(128):
-            for i in range(self.num_solves):
-                self.add_node(Generator(i+j*num_nodes,self.generator_selector, self.kb, j))
-
-            for i in range(num_filter_nodes()):
-                self.add_node(Filter(i+self.num_solves+j*num_nodes,self.filter_selector(self.client_names, j)))
-
-            cur = self.num_solves
-            cur_ind = 0
-            while (cur > 1):
-                for i in range(cur):
-                    self.add_edge(cur_ind+i+j*num_nodes, cur_ind+cur+i//self.comparison_size+j*num_nodes)
-
-                cur_ind += cur
-                cur //= self.comparison_size
-
-        self.add_node(Stop(128*7, self.stop_selector))
-        for i in range(6,128*7, 7):
-            self.add_edge(i,128*7)
-        self.end_node = 128*7
+        num_nodes = 3*24*2
+        self.end_node = num_nodes
+        choices = [[0,4],[1,5],[2,6],[3,7]]
+        counter = 0
+        self.add_node(Stop(num_nodes,self.stop_selector))
+        for i1 in range(3):
+            for i2 in range(i1+1, 4):
+                for j1 in range(2):
+                    for j2 in range(2):
+                        for k in range(2):
+                            gen1 = choices[i1][j1]
+                            gen2 = choices[i2][j2]
+                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen1))
+                            counter += 1
+                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen2))
+                            counter += 1
+                            self.add_node(Filter(counter, self.filter_selector(self.client_names, k)))
+                            self.add_edge(counter-2, counter)
+                            self.add_edge(counter-1, counter)
+                            self.add_edge(counter, num_nodes)
+                            counter += 1
 
         end_node = self.execute()
-        results = [[self.nodes[i+j*7].output for i in range(7)] for j in range(128)]
-        costs = [[self.nodes[i+j*7].cost for i in range(7)] for j in range(128)]
-        return self._end_run(end_node.output,answers=results,costs=costs)
+        counter = 2
+        results = []
+        for i1 in range(3):
+            for i2 in range(i1+1, 4):
+                for j1 in range(2):
+                    for j2 in range(2):
+                        for k in range(2):
+                            gen1 = choices[i1][j1]
+                            gen2 = choices[i2][j2]
+                            ind = 64*k+8*gen1+gen2
+                            results.append({"index": ind, "text": self.nodes[counter].text, "output":self.nodes[counter].output, "cost": self.nodes[counter].cost})
+        
+        print(end_node.output)
+        if not end_node.output:
+            end_node.output = "No result"
+        return self._end_run(end_node.output,answers=results)

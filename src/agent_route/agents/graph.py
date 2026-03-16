@@ -125,7 +125,7 @@ class Graph(BaseAgent):
                         completed.add(n)
                         if (component_class == Stop):
                             return self.nodes[n]
-                        if (ok):
+                        if (True):
                             for i in range(len(self.nodes[n].post)):
                                 if (component_class != Decision or output == i):
                                     v = self.nodes[n].post[i]
@@ -158,6 +158,7 @@ class Node:
         self.client = None
         self.cost = None
         self.graph = None
+        self.text = None
 
     def is_ready(self):
         return self.output is not None
