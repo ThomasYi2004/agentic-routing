@@ -408,7 +408,7 @@ for p in p_set:
 # y=[]
 # with open(f"knowledge_base/dmv_features.json", "r") as f:
 #     data = json.load(f)
-#     for suc in [0,0.5,1]:
+#     for suc in [0,1]:
 #         for l in data:
 #             for i in range(0,1,2):
 #                 if (l[i+1]['sigma'] == suc):
@@ -423,7 +423,7 @@ for p in p_set:
 # y=[]
 # with open(f"knowledge_base/dmv_features.json", "r") as f:
 #     data = json.load(f)
-#     for suc in [0,0.5,1]:
+#     for suc in [0,1]:
 #         for l in data:
 #             for i in range(2,3,2):
 #                 if (l[i+1]['sigma'] == suc):
@@ -438,7 +438,7 @@ for p in p_set:
 # y=[]
 # with open(f"knowledge_base/dmv_features.json", "r") as f:
 #     data = json.load(f)
-#     for suc in [0,0.5,1]:
+#     for suc in [0,1]:
 #         for l in data:
 #             for i in range(4,5,2):
 #                 if (l[i+1]['sigma'] == suc):
@@ -453,7 +453,7 @@ for p in p_set:
 # y=[]
 # with open(f"knowledge_base/dmv_features.json", "r") as f:
 #     data = json.load(f)
-#     for suc in [0,0.5,1]:
+#     for suc in [0,1]:
 #         for l in data:
 #             for i in range(6,7,2):
 #                 if (l[i+1]['sigma'] == suc):
@@ -468,7 +468,7 @@ for p in p_set:
 # y=[]
 # with open(f"knowledge_base/dmv_features.json", "r") as f:
 #     data = json.load(f)
-#     for suc in [0,0.5,1]:
+#     for suc in [0,1]:
 #         for l in data:
 #             for i in range(8,9,2):
 #                 if (l[i+1]['sigma'] == suc):
@@ -482,22 +482,28 @@ for p in p_set:
 
 # x = []
 # y = []
-# w_c_set = [0.005,0.01,0.025,0.05,0.075]
+# w_c_set = [0.005,0.0075,0.01,0.02,0.05,0.1]
 # for w_c in w_c_set:
 #     with open(f"benchmark/dmv-{w_c}.json", "r") as f:
 #         data = json.load(f)
 #         data = data['kb']
 #         tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
 #         tmpq = [o[0]['P'] for o in data]
-#         print(sum([len(o) for o in data])/len(data))
-#         xval = sum(tmpc)/len(tmpc)
-#         yval = sum(tmpq)/len(tmpq)
+#         print(sum([len(o) for o in data])/len(data)/2)
+#         xval = sum(tmpc)/len(data)
+#         yval = sum(tmpq)/len(data)
 #         x.append(xval)
 #         y.append(yval)
 #         print(xval,yval)
         
 # plt.scatter(x,y)
 # plt.show()
+
+
+
+
+
+
 
 def parse_result(result):
     result = result.splitlines()
@@ -507,7 +513,7 @@ def parse_result(result):
         return result[-1]
     else:
         print("splitlines error", result)
-        return ""
+        return ""  
     
 from datasets import load_dataset
 import numpy as np
@@ -529,17 +535,26 @@ with open(f"build_dataset/save_all.json", "r") as f:
         mydict[i] = dict()
         for o in data[i]:
             mydict[i][o['index']] = o
+myset = set()
+for i in mydict[28].values():
+    myset.add(i['text'])
 
+print(len(mydict[28]))
+print(len(myset))
+print(myset)
 x=[]
 y=[]
+mymap = dict()
+mycount = dict()
 with open(f"build_dataset/save_generators.json", "r") as f:
     data = json.load(f)
-    for i in range(30):
-        for gen1 in [0,4]:
-            for gen2 in [1,5]:
-                for gen3 in [2,6]:
-                    for gen4 in [3,7]:
-                        P = 0
+    for gen1 in [0,4]:
+        for gen2 in [1,5]:
+            for gen3 in [2,6]:
+                for gen4 in [3,7]:
+                    P = 0
+                    length = 0
+                    for i in range(30):
                         for k1 in range(2):
                             for k2 in range(2):
                                 for k3 in range(2):
@@ -548,36 +563,53 @@ with open(f"build_dataset/save_generators.json", "r") as f:
                                     ind2 = k2*64+gen3*8+gen4
                                     fil1 = mydict[i][ind1]
                                     fil2 = mydict[i][ind2]
-                                    text1 = parse_result(fil1['output'])
-                                    text2 = parse_result(fil2['output'])
+                                    text1 = parse_result(fil1['text'])
+                                    text2 = parse_result(fil2['text'])
                                     match1 = re.search(r"\d+", text1)
                                     if match1:
                                         ind1 = int(match1.group())
                                     else:
-                                        print(text1)
+                                        continue
 
                                     match2 = re.search(r"\d+", text2)
                                     if match2:
                                         ind2 = int(match2.group())
-                                    print(ind1)
+                                    else:
+                                        continue
+                                    # print(ind1)
+                                    if (ind1 < 0 or ind1 >= 2 or ind2 < 0 or ind2 >= 2):
+                                        continue
                                     ind3 = k3*64+[gen1,gen2][ind1]*8+[gen3,gen4][ind2]
                                     fil3 = mydict[i][ind3]
-                                    text3 = parse_result(fil3.output)
+                                    if not fil3['text']:
+                                        continue
+                                    text3 = parse_result(fil3['text'])
                                     match3 = re.search(r"\d+", text3)
                                     if match3:
                                         ind3 = int(match3.group())
+                                    else:
+                                        continue
                                     gen = [gen1,gen2][ind1] if ind3 == 0 else [gen3,gen4][ind2]
                                     textgen = parse_result(data[i]['answers'][gen])
                                     match = re.search(r"\d+", textgen)
-                                    if match:
-                                        result = int(match.group())
+                                    # if match:
+                                    result = int(match.group())
                                     if result == int(rows[i]['answer']):
                                         P += 1
+                                    length += 1
                                     # except:
                                     #     print("Exception")
-                        ind = gen1//4 + gen2//4 * 2 + gen3//4 * 4 + gen4//4*8
-                        x.append(ind)
-                        y.append(P)
+                    ind = gen1//4 + gen2//4 * 2 + gen3//4 * 4 + gen4//4*8
+                    num_good_generators = gen1//4+gen2//4+gen3//4+gen4//4
+                    mymap[num_good_generators] = mymap.get(num_good_generators, 0)+P
+                    mycount[num_good_generators] = mycount.get(num_good_generators, 0)+length
+                    # x.append(num_good_generators)
+                    # y.append(P/length)
 
+for i in range(5):
+    x.append(i)
+    y.append(mymap[i]/mycount[i])
 plt.scatter(x,y)
-plt.plot()
+plt.show()
+
+

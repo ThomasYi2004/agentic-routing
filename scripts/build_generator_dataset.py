@@ -18,7 +18,7 @@ rows = [
 # print(rows)
 
 solver = load_model_config("configs/models/agents/singlellm.yaml")
-kb_path = "build_dataset/save_generators.json"
+kb_path = "build_dataset/save_dmv.json"
 
 # kb = [KBEntry(**d) for d in data]
 kb = [[] for _ in range(30)]

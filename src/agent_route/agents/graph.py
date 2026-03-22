@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
+import json
 import threading
 
 from loguru import logger
@@ -18,6 +19,9 @@ class Graph(BaseAgent):
         self.current_step = 0
         self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
         self.checkpoint_lock = threading.Lock()
+        with open("build_dataset\save_dmv.json", "r") as f:
+            data = json.load(f)
+        self.saved_gens = data
 
     def add_node(self, node, is_end_node = False):
         node.graph = self
@@ -50,7 +54,11 @@ class Graph(BaseAgent):
         client_name = component.select_model(query, component.pre, component.component_class)
         component.client = client_name
         if (client_name is not None):
-            response, cost, duration = self._query(self.name_client[client_name], query)
+            if (self.saved_gens):
+                response = self.saved_gens[self.problem_idx]["answers"][node_id//3]
+                cost = self.saved_gens[self.problem_idx]["cost"][node_id//3]
+            else:
+                response, cost, duration = self._query(self.name_client[client_name], query)
         else:
             response, cost, duration = "", 0, 0
         component.cost = cost

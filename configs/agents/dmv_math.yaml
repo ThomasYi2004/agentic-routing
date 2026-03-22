@@ -2,7 +2,7 @@ scaffold_name: dmv_agent
 n_threads: 4
 num_generators: 5
 max_concurrent_calls: 1
-w_c: 0.005
+w_c: 0.0075
 generator:
   prompt:
     "This is the problem

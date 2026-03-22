@@ -1,4 +1,4 @@
 type: agent
-model_config: models/genselect_models
+model_config: models/singlellm_models
 scaffold_config: agents/singlellm
 human_readable_id: SingleLLM Agent

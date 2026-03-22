@@ -39,7 +39,7 @@ class SingleLLM(Graph):
         self.count_models = dict()
         for name in self.client_names:
             self.count_models[name] = 0
-        self.selector = SingleLLM.SELECTOR_CLASSES[gens_config["name"]](self.client_names)
+        self.selector = SingleLLM.SELECTOR_CLASSES[gens_config["name"]]
         self.stop_selector = SingleLLM.SELECTOR_CLASSES[stop_config["name"]](self.client_names)
         self.generator_selector = self.selector
         self.fail = 0
@@ -57,18 +57,18 @@ class SingleLLM(Graph):
         self.problem_statement = stmt
 
         self._start_run(stmt)
-        for i in range(8):
-            self.add_node(Generator(i,self.generator_selector))
+        for i in range(9):
+            self.add_node(Generator(i,self.generator_selector(self.client_names,0)))
         
-        self.add_node(Stop(8, self.stop_selector))
+        self.add_node(Stop(9, self.stop_selector))
 
-        for i in range(8):
-            self.add_edge(i,8)
+        for i in range(9):
+            self.add_edge(i,9)
         
-        self.end_node = 8
+        self.end_node = 9
 
             
         end_node = self.execute()
-        results = [self.nodes[i].output for i in range(8)]
-        costs = [self.nodes[i].cost for i in range(8)]
+        results = [self.nodes[i].output for i in range(9)]
+        costs = [self.nodes[i].cost for i in range(9)]
         return self._end_run(end_node.output,answers=results,costs=costs)

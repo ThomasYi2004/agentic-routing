@@ -112,8 +112,9 @@ class Decision(Node):
     def stop(self,maxi,ratio):
         # return False
         # return True if random.random() < 1/(6-(self.id+2)/3) else False
-    
-        # return maxi/(self.num_votes_local+1) >= 0.75
+        threshold=0.65
+        print(threshold, maxi,self.num_votes_local)
+        return maxi/(self.num_votes_local+1) >= threshold
         with self.graph.kblock:
             kb = [o for o in self.graph.kb]
                         
@@ -159,7 +160,7 @@ class Decision(Node):
                     cost = sum(prev_gen)+sum(prev_gen)/len(prev_gen)*(ind-self.id)/2
 
                     val = q_pred-self.w_c*cost
-                    print(stopped, ind, q_pred,cost, val)
+                    print(stopped, ind,self.w_c, q_pred,cost, val)
                     if val > max_val:
                         stopped_val = stopped
                         max_val = val

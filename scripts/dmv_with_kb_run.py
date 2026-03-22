@@ -9,7 +9,7 @@ import numpy as np
 ds = load_dataset("MathArena/aime_2026")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
-num_rows = 30
+num_rows = 2
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
@@ -53,11 +53,11 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-w_c = 0.005
+w_c = 0.65
 # p = 0.65
 # models = [o.l for o in new_kb]
 # with open("knowledge_base/dmv_features2.json", "w") as f:
 #     json.dump(data.extend(new_kb), f)
 print(correct)
-with open(f"benchmark/dmv-{w_c}.json", "w") as f:
+with open(f"benchmark/dmv_threshold-{w_c}.json", "w") as f:
     json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

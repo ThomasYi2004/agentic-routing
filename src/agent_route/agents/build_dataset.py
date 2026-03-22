@@ -100,7 +100,8 @@ class BuildDataset(Graph):
                             gen2 = choices[i2][j2]
                             ind = 64*k+8*gen1+gen2
                             results.append({"index": ind, "text": self.nodes[counter].text, "output":self.nodes[counter].output, "cost": self.nodes[counter].cost})
-        
+                            counter += 3
+
         print(end_node.output)
         if not end_node.output:
             end_node.output = "No result"

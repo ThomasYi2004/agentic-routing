@@ -30,14 +30,15 @@ correct = np.linspace(0, 0, 30, dtype=int)
 # cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
-for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=data):
+try:
+    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=data):
 
-    cost =solver_response.costs
-    # cost[solver_response.idx] = cost
-    kb[solver_response.idx] = solver_response.answers
-
-with open(kb_path, "w") as f:
-    json.dump(kb, f)
+        cost =solver_response.costs
+        # cost[solver_response.idx] = cost
+        kb[solver_response.idx] = solver_response.answers
+finally:
+    with open(kb_path, "w") as f:
+        json.dump(kb, f)
 
 
 # with open(f"benchmark/customselector2_w_c-{w_c}.json", "w") as f:

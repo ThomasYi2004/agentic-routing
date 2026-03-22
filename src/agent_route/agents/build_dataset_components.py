@@ -96,7 +96,10 @@ class Filter(Node):
             return False, input_list[0].output
         
     def format_response(self, response_data):
-        return response_data[-1]["content"] if response_data is not None else None
+        try:
+            return response_data[-1]["content"] if response_data is not None else None
+        except:
+            return None
     
 def set_prompts(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]

@@ -113,21 +113,21 @@ class BaseAgent:
         if self.RUN_ID_FULL is not None:
             return
         
-        # indices_to_go = self.run_idx + 1
-        # current_index = 0
-        # while indices_to_go > 0:
-        #     run_id = self.RUN_ID + f"_r{current_index}"
-        #     checkpoint_path = f"{self.checkpoint_base_dir}/{run_id}.json"
-        #     if not os.path.exists(checkpoint_path):
-        #         indices_to_go -= 1
-        #     else:
-        #         with open(checkpoint_path, "r") as f:
-        #             checkpoint = json.load(f)
-        #             if not checkpoint.get("has_finished", True):
-        #                 indices_to_go -= 1
-        #     current_index += 1
-        # self.RUN_ID_FULL = self.RUN_ID + f"_r{current_index - 1}"
-        self.RUN_ID_FULL = self.RUN_ID + f"_r0"
+        indices_to_go = self.run_idx + 1
+        current_index = 0
+        while indices_to_go > 0:
+            run_id = self.RUN_ID + f"_r{current_index}"
+            checkpoint_path = f"{self.checkpoint_base_dir}/{run_id}.json"
+            if not os.path.exists(checkpoint_path):
+                indices_to_go -= 1
+            else:
+                with open(checkpoint_path, "r") as f:
+                    checkpoint = json.load(f)
+                    if not checkpoint.get("has_finished", True):
+                        indices_to_go -= 1
+            current_index += 1
+        self.RUN_ID_FULL = self.RUN_ID + f"_r{current_index - 1}"
+        # self.RUN_ID_FULL = self.RUN_ID + f"_r0"
 
     def _load_checkpoint_if_exists(self) -> None:
         """
