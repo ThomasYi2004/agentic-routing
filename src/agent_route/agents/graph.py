@@ -19,7 +19,7 @@ class Graph(BaseAgent):
         self.current_step = 0
         self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
         self.checkpoint_lock = threading.Lock()
-        with open("build_dataset\save_dmv.json", "r") as f:
+        with open("build_dataset/save_dmv.json", "r") as f:
             data = json.load(f)
         self.saved_gens = data
 
@@ -55,8 +55,9 @@ class Graph(BaseAgent):
         component.client = client_name
         if (client_name is not None):
             if (self.saved_gens):
-                response = self.saved_gens[self.problem_idx]["answers"][node_id//3]
-                cost = self.saved_gens[self.problem_idx]["cost"][node_id//3]
+                response = [{"content": self.saved_gens[self.problem_idx]["answers"][node_id//3]}]
+                cost = self.saved_gens[self.problem_idx]["costs"][node_id//3]
+                duration = 0
             else:
                 response, cost, duration = self._query(self.name_client[client_name], query)
         else:

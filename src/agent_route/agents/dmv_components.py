@@ -3,9 +3,11 @@ import re
 import threading
 
 from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.ensemble import GradientBoostingRegressor
 from agent_route.agents.genselect_components import parse_result
 from agent_route.agents.graph import Node
 import statsmodels.api as sm
+import xgboost as xgb
 
 class Generator(Node):
     prompt: str
@@ -29,15 +31,15 @@ class Generator(Node):
     def process_response(self, response_data, input_list, **kwargs):
         try:
             self.output = response_data[-1]["content"]
-        except IndexError:
-            print(response_data)
+        except Exception as e:
+            print(response_data, e)
             # print(response_data[-1])
             return False, None
         # print(self.output)
         try:
             text = parse_result(self.output)
-        except AttributeError:
-            print(response_data)
+        except Exception as e:
+            print(response_data, e)
             return False,None
         match = re.search(r"\d+", text)
 
@@ -111,10 +113,12 @@ class Decision(Node):
     
     def stop(self,maxi,ratio):
         # return False
+        # print(self.id, self.w_c)
+        # return True if self.id == self.w_c else False
         # return True if random.random() < 1/(6-(self.id+2)/3) else False
-        threshold=0.65
-        print(threshold, maxi,self.num_votes_local)
-        return maxi/(self.num_votes_local+1) >= threshold
+        threshold=self.w_c
+        # print(threshold, maxi,self.num_votes_local)
+        # return maxi/(self.num_votes_local+1) >= threshold
         with self.graph.kblock:
             kb = [o for o in self.graph.kb]
                         
@@ -124,7 +128,7 @@ class Decision(Node):
         features.append(ratio)
         features.append(self.graph.nodes[self.id-1].cost)
         features = [features]
-        features = sm.add_constant(features, has_constant="add")
+        features_with_const = sm.add_constant(features, has_constant="add")
 
         count_models.clear()
         max_val = -2e9
@@ -150,11 +154,45 @@ class Decision(Node):
                     y_q.append(l[ind].sigma)
                 if len(X) > 1:
                     #TODO use a stronger function than LogisticRegression e.g. Decision Trees or Gradient boosting
-                    X = sm.add_constant(X, has_constant="add")
-                    q_hat = sm.GLM(y_q, X, family=sm.families.Binomial())
-                    q_hat = q_hat.fit_regularized(alpha=0.1, L1_wt=0.0)
-                    q_pred_array = q_hat.predict(features)
-                    print(q_hat.predict([1,1,0]),q_hat.predict([1,1,5]),q_hat.predict([1,0.1,0]),q_hat.predict([1,0.1,5]))
+                    # LogisticReg:
+                    # X = sm.add_constant(X, has_constant="add")
+                    # q_hat = sm.GLM(y_q, X, family=sm.families.Binomial())
+                    # q_hat = q_hat.fit_regularized(alpha=0.1, L1_wt=0.0)
+                    # q_pred_array = q_hat.predict(features_with_const)
+                    # print(q_hat.predict([1,1,0]),q_hat.predict([1,1,5]),q_hat.predict([1,0.1,0]),q_hat.predict([1,0.1,5]))
+                    
+                    # Gradient boosting:
+                    # q_hat = GradientBoostingRegressor(
+                    #     n_estimators=200,
+                    #     learning_rate=0.05,
+                    #     max_depth=3,
+                    #     min_samples_leaf=3,
+                    #     subsample=0.8,
+                    #     random_state=42,
+                    # )
+                    # q_hat.fit(X, y_q)
+                    # q_pred_array = q_hat.predict(features).clip(0,1)
+                    # print(
+                    #     q_hat.predict([[1, 0]]),
+                    #     q_hat.predict([[1, 5]]),
+                    #     q_hat.predict([[0.1, 0]]),
+                    #     q_hat.predict([[0.1, 5]]),
+                    # )
+
+                    #Sigmoid:
+                    q_hat = xgb.XGBRegressor(
+                        objective="reg:logistic",   # sigmoid output, no transform needed
+                        n_estimators=200,
+                        learning_rate=0.05,
+                        max_depth=3,
+                        subsample=0.8,
+                        random_state=42,
+                    )
+                    q_hat.fit(X, y_q)   # pass raw y_q directly — no logit transform
+
+                    q_pred_array = q_hat.predict(features)   # already in (0,1)
+
+                    
                     q_pred = q_pred_array[0]
                     prev_gen = [self.graph.nodes[i].cost for i in range(0,kb_ind,3)]
                     cost = sum(prev_gen)+sum(prev_gen)/len(prev_gen)*(ind-self.id)/2

@@ -1,6 +1,6 @@
 scaffold_name: singlellm
 n_threads: 4
-max_concurrent_calls: 8
+max_concurrent_calls: 9
 generator:
   prompt:
     "This is the problem

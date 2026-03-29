@@ -33,7 +33,10 @@ class DMVAgent(Graph):
         gens_config = self.scaffold_config["generator"]["selector"]
         deci_config = self.scaffold_config["decision"]["selector"]
         stop_config = self.scaffold_config["stop"]["selector"]
-        self.w_c = self.scaffold_config["w_c"]
+        w_c = kwargs.get("w_c")
+        if w_c is None:
+            self.w_c = self.scaffold_config["w_c"]
+        else: self.w_c = w_c
 
         self.kb = kwargs.get("kb")
         self.kblock = kwargs.get("kblock")

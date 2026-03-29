@@ -1,5 +1,5 @@
 scaffold_name: dmv_agent
-n_threads: 4
+n_threads: 30
 num_generators: 5
 max_concurrent_calls: 1
 w_c: 0.0075
