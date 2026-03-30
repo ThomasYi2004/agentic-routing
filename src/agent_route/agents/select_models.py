@@ -1,4 +1,5 @@
 import copy
+from pyexpat import model
 from queue import Queue
 import random
 import re
@@ -7,6 +8,7 @@ from typing import Any, override
 from hashlib import md5
 
 import regex
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.preprocessing import OrdinalEncoder
 from agent_route.agents.dmv_components import Decision, Stop
@@ -17,7 +19,7 @@ from agent_route.api_client import APIClient
 from agent_route.agents import Node
 import numpy as np
 from scipy.stats import invgamma, norm
-from sentence_transformers import SentenceTransformer
+# from sentence_transformers import SentenceTransformer
 
 class Selector:
     
@@ -50,7 +52,7 @@ class GenselectSelector(Selector):
         pass
         
 class EvoSelector(Selector):
-    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+    # embed_model = SentenceTransformer("all-MiniLM-L6-v2")
 
     def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
         super().__init__(model_pool)
@@ -235,7 +237,7 @@ class NoneSelector(Selector):
 
 
 class GeneticSelector(Selector):
-    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+    # embed_model = SentenceTransformer("all-MiniLM-L6-v2")
     def __init__(self, model_pool,threshold, kb, kblock, w_p, w_c, w_q):
         super().__init__(model_pool)
         self.threshold = threshold
@@ -362,7 +364,7 @@ class Genom:
 
 
 class MySelector(Selector):
-    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+    # embed_model = SentenceTransformer("all-MiniLM-L6-v2")
     encoder: OrdinalEncoder
     def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
         super().__init__(model_pool)
@@ -376,6 +378,21 @@ class MySelector(Selector):
         self.model_to_id = dict()
         for i in range(len(model_pool)):
             self.model_to_id[model_pool[i]] = i
+        self.generator_cost = [1.013471459227468,1.910996716101695,2.840445308123249,3.781838445378155,4.714046610169484]
+        self.generator_quality = [0.6695278969957081,0.7203389830508474,0.7598039215686274,0.7783613445378151,0.788135593220339]
+        best_val = -2e9
+        best_num = 0
+        for i in range(5):
+            q_hat = self.generator_quality[i]
+            c_hat = self.generator_cost[i]
+            val = q_hat-self.w_c*c_hat
+            if (val > best_val):
+                best_val = val
+                best_num = i
+        result = random.sample(sorted({0,1,2,3}),best_num)
+        self.good_generators = result
+                
+
 
     def choose_model(self, query, input_list, role, node_nr):
         ancestors = self._compute_ancestors(input_list)
@@ -383,7 +400,7 @@ class MySelector(Selector):
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -401,30 +418,50 @@ class MySelector(Selector):
             X = self._compute_X(keyset,node_nr,reference_elems,input_ids,i)
             if len(X) <= 1:
                 #do averaging
-                q_tmp = [o.P for o in loc_kb if o.id == node_nr]
-                c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
-                q_hat = sum(q_tmp)/len(q_tmp)
-                c_hat = sum(c_tmp)/len(c_tmp)
-                val = q_hat-self.w_c*c_hat
-                # print(q_hat,c_hat) #This has value
-                if (len(input_ids) == 0):
-                    val_store.append(val)
-                    if (i == len(self.model_pool)-1):
-                        softmax_val = np.exp(val_store)/sum(np.exp(val_store))
-                        model = np.random.choice(self.model_pool, p=softmax_val, size=1)
-                        return model[0]
+                # q_tmp = [o.P for o in loc_kb if o.id == node_nr]
+                # c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
+                # q_hat = sum(q_tmp)/len(q_tmp)
+                # c_hat = sum(c_tmp)/len(c_tmp)
+                # val = q_hat-self.w_c*c_hat
+                # # print(q_hat,c_hat) #This has value
+                # if (len(input_ids) == 0):
+                #     val_store.append(val)
+                #     if (i == len(self.model_pool)-1):
+                #         softmax_val = np.exp(val_store)/sum(np.exp(val_store))
+                #         model = np.random.choice(self.model_pool, p=softmax_val, size=1)
+                #         return model[0]
+
+                #do optimal selection
+                if (node_nr in self.good_generators):
+                    return self.model_pool[1]
+                else:
+                    return self.model_pool[0]
 
             else:
                 y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
-                q_hat = LogisticRegression()
-                q_hat.fit(X,y_q)
+                #Logistic
+                # q_hat = LogisticRegression()
+                # q_hat.fit(X,y_q)
+                # q_pred_array = q_hat.predict_proba(features)
+                # q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
+
+                #Gradient Boosting
+                q_hat = GradientBoostingRegressor(
+                    n_estimators=200,
+                    learning_rate=0.05,
+                    max_depth=3,
+                    min_samples_leaf=3,
+                    subsample=0.8,
+                    random_state=42,
+                )
+                q_hat.fit(X, y_q)
+                q_pred_array = q_hat.predict(features).clip(0,1)
+                q_pred = sum(q_pred_array)/len(q_pred_array)
 
                 y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
-                q_pred_array = q_hat.predict_proba(features)
                 c_pred_array = c_hat.predict(features)
-                q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
                 c_pred = sum(c_pred_array)/len(c_pred_array)
                 val = q_pred-self.w_c*c_pred
             if (val > best_val):

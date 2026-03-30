@@ -171,7 +171,7 @@ class Decision(Node):
                         random_state=42,
                     )
                     q_hat.fit(X, y_q)
-                    q_pred_array = q_hat.predict(features).clip(0,1)
+                    q_pred_array = q_hat.predict(features)
                     print(
                         q_hat.predict([[1, 0]]),
                         q_hat.predict([[1, 5]]),

@@ -62,5 +62,5 @@ for w_c in w_c_set:
     # with open("knowledge_base/dmv_features2.json", "w") as f:
     #     json.dump(data.extend(new_kb), f)
     print(correct)
-    with open(f"benchmark/dmv_25_gb-{w_c}.json", "w") as f:
+    with open(f"benchmark/dmv_25_gbnoclip-{w_c}.json", "w") as f:
         json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

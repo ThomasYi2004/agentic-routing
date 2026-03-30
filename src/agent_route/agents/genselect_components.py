@@ -15,7 +15,8 @@ class Generator(Node):
         ]
         return query
     
-    def process_response(self, response_data, input_list, **kwargs):
+    def process_response(self, response_data, input_list, index,**kwargs):
+        self.index = index
         try:
             self.output = response_data[-1]["content"]
         except KeyError:
@@ -62,7 +63,7 @@ class Filter(Node):
         ]
         return query
     
-    def process_response(self, response_data, input_list, **kwargs):
+    def process_response(self, response_data, input_list, index,**kwargs):
         try:
             text = response_data[-1]["content"]
         except KeyError:
@@ -93,6 +94,7 @@ class Filter(Node):
         self.model_selector.process_response(response_data, input_list, **kwargs)
         if (ind >= 0 and ind < len(self.pre)):
             self.output = input_list[ind].output
+            self.index = input_list[ind].index
             return True, input_list[ind].output
         else:
             self.output = input_list[0].output

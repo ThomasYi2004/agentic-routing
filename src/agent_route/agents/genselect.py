@@ -37,14 +37,14 @@ class GenselectAgent(Graph):
             self.name_client[config["human_readable_id"]] = tmp
         gens_config = self.scaffold_config["generator"]["selector"]
         fils_config = self.scaffold_config["filter"]["selector"]
-
+        w_c = kwargs.get("w_c")
         self.kb = kwargs.get("kb")
         self.kblock = kwargs.get("kblock")
         self.count_models = dict()
         for name in self.client_names:
             self.count_models[name] = 0
         print(self.kblock)
-        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, w_p=gens_config["w_p"], w_c=gens_config["w_c"], w_d=gens_config["w_d"], count_models=self.count_models)
+        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, w_p=gens_config["w_p"], w_c=w_c, w_d=gens_config["w_d"], count_models=self.count_models)
         self.generator_selector = self.selector
         self.filter_selector = self.selector
         self.fail = 0

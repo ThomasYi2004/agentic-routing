@@ -493,6 +493,77 @@ with open(f"knowledge_base/dmv_features_25.json", "r") as f:
 #             P.append(l[i+1]['sigma'])
 #         print("Here:", sum(P)/len(P))
 
+x=[]
+y=[]
+w_c_set = [0.1,0.25,0.5,0.75,0.9,1]
+for w_c in w_c_set:
+    with open(f"benchmark/myselector_random-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(cost, P)
+        print()
+
+plt.scatter(x,y,label="random")
+
+x=[]
+y=[]
+w_c_set = [0.001,0.005,0.01,0.015,0.02,0.025,0.05,0.075,0.1,0.2]
+for w_c in w_c_set:
+    with open(f"benchmark/myselector_goodgenerators_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print("logistic good gens:", cost, P)
+        print()
+
+plt.scatter(x,y,label="logistic_good_gens")
+
+x=[]
+y=[]
+w_c_set = [0.01,0.025,0.05,0.075,0.1,0.2]
+for w_c in w_c_set:
+    with open(f"benchmark/myselector_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(cost, P)
+        print()
+
+plt.scatter(x,y,label="logistic")
+
+w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
+x=[]
+y=[]
+for w_c in w_c_set:
+    with open(f"benchmark/myselector_goodgenerators_gb-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(cost, P)
+        print()
+
+plt.scatter(x,y,label="gb good gens")
+plt.legend()
+plt.show()
+
+
 x = []
 y = []
 w_c_set = [1,4,7,10,13]
@@ -550,7 +621,6 @@ for w_c in w_c_set:
         
 plt.scatter(x,y,label="gb")
 
-
 x = []
 y = []
 w_c_set = [0.4,0.45,0.5,0.55,0.6,0.7,0.76,0.8]
@@ -587,6 +657,7 @@ for w_c in w_c_set:
         print(xval,yval)
         
 plt.scatter(x,y,label='xgb')
+plt.legend()
 plt.show()
 
 
@@ -627,6 +698,24 @@ for w_c in w_c_set:
         print("GB",xval,yval)
         
 plt.scatter(x,y,label="gb")
+
+w_c_set = [0,0.00001,0.0001,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
+x = []
+y = []
+for w_c in w_c_set:
+    with open(f"benchmark/dmv_25_gbnoclip-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+        tmpq = [o[0]['P'] for o in data]
+        print(sum([len(o) for o in data])/len(data)/2)
+        xval = sum(tmpc)/len(data)
+        yval = sum(tmpq)/len(data)
+        x.append(xval)
+        y.append(yval)
+        print(xval,yval)
+        
+plt.scatter(x,y,label="gbnoclip")
 
 w_c_set = [0,0.001,0.0025,0.005,0.0075,0.01,0.015,0.02,0.025,0.05,0.075,0.1,0.2]
 x = []
@@ -730,6 +819,7 @@ x=[]
 y=[]
 mymap = dict()
 mycount = dict()
+mycost = dict()
 with open(f"build_dataset/save_generators.json", "r") as f:
     data = json.load(f)
     for gen1 in [0,4]:
@@ -738,6 +828,7 @@ with open(f"build_dataset/save_generators.json", "r") as f:
                 for gen4 in [3,7]:
                     P = 0
                     length = 0
+                    cost = 0
                     for i in range(30):
                         for k1 in range(2):
                             for k2 in range(2):
@@ -781,17 +872,22 @@ with open(f"build_dataset/save_generators.json", "r") as f:
                                     if result == int(rows[i]['answer']):
                                         P += 1
                                     length += 1
+                                    tmpcost = data[i]['costs'][gen1]+data[i]['costs'][gen2]+data[i]['costs'][gen3]+data[i]['costs'][gen4]
+                                    tmpcost /= 4
+                                    cost += tmpcost
                                     # except:
                                     #     print("Exception")
                     ind = gen1//4 + gen2//4 * 2 + gen3//4 * 4 + gen4//4*8
                     num_good_generators = gen1//4+gen2//4+gen3//4+gen4//4
                     mymap[num_good_generators] = mymap.get(num_good_generators, 0)+P
                     mycount[num_good_generators] = mycount.get(num_good_generators, 0)+length
+                    mycost[num_good_generators] = mycost.get(num_good_generators, 0)+cost
                     # x.append(num_good_generators)
                     # y.append(P/length)
 
 for i in range(5):
-    x.append(i)
+    print(i, mycost[i]/mycount[i], mymap[i]/mycount[i])
+    x.append(mycost[i]/mycount[i])
     y.append(mymap[i]/mycount[i])
 plt.scatter(x,y)
 plt.show()

@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COMPLETED
 import json
 import threading
-
 from loguru import logger
 
 from agent_route.agents import BaseAgent
@@ -19,9 +18,13 @@ class Graph(BaseAgent):
         self.current_step = 0
         self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
         self.checkpoint_lock = threading.Lock()
-        with open("build_dataset/save_dmv.json", "r") as f:
+        # with open("build_dataset/save_dmv.json", "r") as f:
+        #     data = json.load(f)
+        self.saved_gens = None
+        with open("build_dataset/save_all.json", "r") as f:
             data = json.load(f)
-        self.saved_gens = data
+        self.saved_all = data
+        # self.saved_all = None
 
     def add_node(self, node, is_end_node = False):
         node.graph = self
@@ -48,22 +51,48 @@ class Graph(BaseAgent):
             all_nodes.update(necessary_nodes)
         return all_nodes
     
+    def compute_ind(self, ind, component):
+        return 64*ind+8*component.pre[0].index+component.pre[1].index
+    
+    def pregen_response(self, client_name,component):
+        data = self.saved_all
+        mydict = dict()
+        for i in range(30):
+            mydict[i] = dict()
+            for o in data[i]:
+                mydict[i][o['index']] = o
+        if (client_name == self.client_names[0]):
+            ind = 0
+        else:
+            ind = 1
+        if (component.id <4):
+            index = component.id+4*ind
+            with open("build_dataset/save_generators.json", "r") as f:
+                save_gen = json.load(f)
+            return [{"content":save_gen[self.problem_idx]["answers"][component.id+4*ind]}], save_gen[self.problem_idx]["costs"][component.id+4*ind], 0,index
+        index = self.compute_ind(ind, component)
+        return [{"content": mydict[self.problem_idx][index]['text']}], mydict[self.problem_idx][index]['cost'], 0,index
+        
+    
     def _caller(self, node_id):
         component = self.nodes[node_id]
         query = component.prepare_query(self.problem_statement, component.pre)
         client_name = component.select_model(query, component.pre, component.component_class)
         component.client = client_name
+        index = None
         if (client_name is not None):
             if (self.saved_gens):
                 response = [{"content": self.saved_gens[self.problem_idx]["answers"][node_id//3]}]
                 cost = self.saved_gens[self.problem_idx]["costs"][node_id//3]
                 duration = 0
+            elif (self.saved_all):
+                response, cost, duration, index = self.pregen_response(client_name, component)
             else:
                 response, cost, duration = self._query(self.name_client[client_name], query)
         else:
             response, cost, duration = "", 0, 0
         component.cost = cost
-        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id,node=component)
+        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id,node=component, index = index)
         response = component.format_response(response)
         with self.checkpoint_lock:
             self._add_history(
@@ -134,7 +163,7 @@ class Graph(BaseAgent):
                         completed.add(n)
                         if (component_class == Stop):
                             return self.nodes[n]
-                        if (True):
+                        if (ok):
                             for i in range(len(self.nodes[n].post)):
                                 if (component_class != Decision or output == i):
                                     v = self.nodes[n].post[i]
