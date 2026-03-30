@@ -162,35 +162,35 @@ class Decision(Node):
                     # print(q_hat.predict([1,1,0]),q_hat.predict([1,1,5]),q_hat.predict([1,0.1,0]),q_hat.predict([1,0.1,5]))
                     
                     # Gradient boosting:
-                    # q_hat = GradientBoostingRegressor(
-                    #     n_estimators=200,
-                    #     learning_rate=0.05,
-                    #     max_depth=3,
-                    #     min_samples_leaf=3,
-                    #     subsample=0.8,
-                    #     random_state=42,
-                    # )
-                    # q_hat.fit(X, y_q)
-                    # q_pred_array = q_hat.predict(features).clip(0,1)
-                    # print(
-                    #     q_hat.predict([[1, 0]]),
-                    #     q_hat.predict([[1, 5]]),
-                    #     q_hat.predict([[0.1, 0]]),
-                    #     q_hat.predict([[0.1, 5]]),
-                    # )
-
-                    #Sigmoid:
-                    q_hat = xgb.XGBRegressor(
-                        objective="reg:logistic",   # sigmoid output, no transform needed
+                    q_hat = GradientBoostingRegressor(
                         n_estimators=200,
                         learning_rate=0.05,
                         max_depth=3,
+                        min_samples_leaf=3,
                         subsample=0.8,
                         random_state=42,
                     )
-                    q_hat.fit(X, y_q)   # pass raw y_q directly — no logit transform
+                    q_hat.fit(X, y_q)
+                    q_pred_array = q_hat.predict(features).clip(0,1)
+                    print(
+                        q_hat.predict([[1, 0]]),
+                        q_hat.predict([[1, 5]]),
+                        q_hat.predict([[0.1, 0]]),
+                        q_hat.predict([[0.1, 5]]),
+                    )
 
-                    q_pred_array = q_hat.predict(features)   # already in (0,1)
+                    #Sigmoid:
+                    # q_hat = xgb.XGBRegressor(
+                    #     objective="reg:logistic",   # sigmoid output, no transform needed
+                    #     n_estimators=200,
+                    #     learning_rate=0.05,
+                    #     max_depth=3,
+                    #     subsample=0.8,
+                    #     random_state=42,
+                    # )
+                    # q_hat.fit(X, y_q)   # pass raw y_q directly — no logit transform
+
+                    # q_pred_array = q_hat.predict(features)   # already in (0,1)
 
                     
                     q_pred = q_pred_array[0]

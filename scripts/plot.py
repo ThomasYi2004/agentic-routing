@@ -404,94 +404,94 @@ with open(f"knowledge_base/dmv_features_25.json", "r") as f:
 # y_pred = classifier.predict(X)
 # print(y_pred)
 
-x=[]
-y=[]
-with open(f"knowledge_base/dmv_features_25.json", "r") as f:
-    data = json.load(f)
-    for suc in [0,1]:
-        for l in data:
-            for i in range(0,1,2):
-                if (l[i+1]['sigma'] == suc):
-                    x.append(l[i]['cost'])
-                    y.append(l[i+1]['ratio'])
-        plt.scatter(x,y)
-        x=[]
-        y=[]
-    plt.show()
+# x=[]
+# y=[]
+# with open(f"knowledge_base/dmv_features_25.json", "r") as f:
+#     data = json.load(f)
+#     for suc in [0,1]:
+#         for l in data:
+#             for i in range(0,1,2):
+#                 if (l[i+1]['sigma'] == suc):
+#                     x.append(l[i]['cost'])
+#                     y.append(l[i+1]['ratio'])
+#         plt.scatter(x,y)
+#         x=[]
+#         y=[]
+#     plt.show()
 
-x=[]
-y=[]
-with open(f"knowledge_base/dmv_features_25.json", "r") as f:
-    data = json.load(f)
-    for suc in [0,1]:
-        for l in data:
-            for i in range(2,3,2):
-                if (l[i+1]['sigma'] == suc):
-                    x.append(l[i]['cost'])
-                    y.append(l[i+1]['ratio'])
-        if (suc == 1):
-            print(sum(y)/len(y))
-        plt.scatter(x,y)
-        x=[]
-        y=[]
-    plt.show()
+# x=[]
+# y=[]
+# with open(f"knowledge_base/dmv_features_25.json", "r") as f:
+#     data = json.load(f)
+#     for suc in [0,1]:
+#         for l in data:
+#             for i in range(2,3,2):
+#                 if (l[i+1]['sigma'] == suc):
+#                     x.append(l[i]['cost'])
+#                     y.append(l[i+1]['ratio'])
+#         if (suc == 1):
+#             print(sum(y)/len(y))
+#         plt.scatter(x,y)
+#         x=[]
+#         y=[]
+#     plt.show()
 
-x=[]
-y=[]
-with open(f"knowledge_base/dmv_features_25.json", "r") as f:
-    data = json.load(f)
-    for suc in [0,1]:
-        for l in data:
-            for i in range(4,5,2):
-                if (l[i+1]['sigma'] == suc):
-                    x.append(l[i]['cost'])
-                    y.append(l[i+1]['ratio'])
-        if (suc == 1):
-            print(sum(y)/len(y))
-        plt.scatter(x,y)
-        x=[]
-        y=[]
-    plt.show()
+# x=[]
+# y=[]
+# with open(f"knowledge_base/dmv_features_25.json", "r") as f:
+#     data = json.load(f)
+#     for suc in [0,1]:
+#         for l in data:
+#             for i in range(4,5,2):
+#                 if (l[i+1]['sigma'] == suc):
+#                     x.append(l[i]['cost'])
+#                     y.append(l[i+1]['ratio'])
+#         if (suc == 1):
+#             print(sum(y)/len(y))
+#         plt.scatter(x,y)
+#         x=[]
+#         y=[]
+#     plt.show()
 
-x=[]
-y=[]
-with open(f"knowledge_base/dmv_features_25.json", "r") as f:
-    data = json.load(f)
-    for suc in [0,1]:
-        for l in data:
-            for i in range(6,7,2):
-                if (l[i+1]['sigma'] == suc):
-                    x.append(l[i]['cost'])
-                    y.append(l[i+1]['ratio'])
-        if (suc == 1):
-            print(sum(y)/len(y))
-        plt.scatter(x,y)
-        x=[]
-        y=[]
-    plt.show()
+# x=[]
+# y=[]
+# with open(f"knowledge_base/dmv_features_25.json", "r") as f:
+#     data = json.load(f)
+#     for suc in [0,1]:
+#         for l in data:
+#             for i in range(6,7,2):
+#                 if (l[i+1]['sigma'] == suc):
+#                     x.append(l[i]['cost'])
+#                     y.append(l[i+1]['ratio'])
+#         if (suc == 1):
+#             print(sum(y)/len(y))
+#         plt.scatter(x,y)
+#         x=[]
+#         y=[]
+#     plt.show()
 
-x=[]
-y=[]
-with open(f"knowledge_base/dmv_features_25.json", "r") as f:
-    data = json.load(f)
-    for suc in [0,1]:
-        for l in data:
-            for i in range(8,9,2):
-                if (l[i+1]['sigma'] == suc):
-                    x.append(l[i]['cost'])
-                    y.append(l[i+1]['ratio'])
-        plt.scatter(x,y)
-        x=[]
-        y=[]
-    plt.show()
+# x=[]
+# y=[]
+# with open(f"knowledge_base/dmv_features_25.json", "r") as f:
+#     data = json.load(f)
+#     for suc in [0,1]:
+#         for l in data:
+#             for i in range(8,9,2):
+#                 if (l[i+1]['sigma'] == suc):
+#                     x.append(l[i]['cost'])
+#                     y.append(l[i+1]['ratio'])
+#         plt.scatter(x,y)
+#         x=[]
+#         y=[]
+#     plt.show()
 
-P = []
-with open(f"knowledge_base/dmv_features_25.json", "r") as f:
-    data = json.load(f)
-    for i in range(0,9,2):
-        for l in data:
-            P.append(l[i+1]['sigma'])
-        print("Here:", sum(P)/len(P))
+# P = []
+# with open(f"knowledge_base/dmv_features_25.json", "r") as f:
+#     data = json.load(f)
+#     for i in range(0,9,2):
+#         for l in data:
+#             P.append(l[i+1]['sigma'])
+#         print("Here:", sum(P)/len(P))
 
 x = []
 y = []
@@ -509,7 +509,7 @@ for w_c in w_c_set:
         y.append(yval)
         print(xval,yval)
         
-plt.scatter(x,y)
+plt.scatter(x,y,label="fixed")
 # plt.show()
 
 w_c_set = [0.001,0.002,0.005,0.006,0.007,0.008,0.009,0.01,0.011,0.012,0.013,0.014,0.015]
@@ -529,7 +529,7 @@ for w_c in w_c_set:
         y.append(yval)
         print(xval,yval)
         
-plt.scatter(x,y)
+plt.scatter(x,y,label="logistic")
 # plt.show()
 
 w_c_set = [0,0.00001,0.0001,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
@@ -548,7 +548,7 @@ for w_c in w_c_set:
         y.append(yval)
         print(xval,yval)
         
-plt.scatter(x,y)
+plt.scatter(x,y,label="gb")
 
 
 x = []
@@ -567,7 +567,7 @@ for w_c in w_c_set:
         y.append(yval)
         print("n+1",xval,yval)
         
-plt.scatter(x,y)
+plt.scatter(x,y,label="n+1")
 # plt.show()
 
 w_c_set = [0.0,0.0001,0.0005,0.001,0.01,0.03,0.05,0.08]
@@ -595,7 +595,7 @@ x = []
 y = []
 w_c_set = [1,4,7,10,13]
 for w_c in w_c_set:
-    with open(f"benchmark/dmv_25_n+1-{w_c}.json", "r") as f:
+    with open(f"benchmark/dmv_25_fixed-{w_c}.json", "r") as f:
         data = json.load(f)
         data = data['kb']
         tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
@@ -608,25 +608,6 @@ for w_c in w_c_set:
         print(xval,yval)
         
 plt.scatter(x,y,label="fixed")
-# plt.show()
-
-w_c_set = [0,0.001,0.01,0.1,0.2]
-x = []
-y = []
-for w_c in w_c_set:
-    with open(f"benchmark/dmv_25_w_c-{w_c}.json", "r") as f:
-        data = json.load(f)
-        data = data['kb']
-        tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
-        tmpq = [o[0]['P'] for o in data]
-        print(sum([len(o) for o in data])/len(data)/2)
-        xval = sum(tmpc)/len(data)
-        yval = sum(tmpq)/len(data)
-        x.append(xval)
-        y.append(yval)
-        print("Logistic:",xval,yval)
-        
-plt.scatter(x,y,label="logistic")
 # plt.show()
 
 w_c_set = [0,0.00001,0.0001,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
@@ -646,6 +627,25 @@ for w_c in w_c_set:
         print("GB",xval,yval)
         
 plt.scatter(x,y,label="gb")
+
+w_c_set = [0,0.001,0.0025,0.005,0.0075,0.01,0.015,0.02,0.025,0.05,0.075,0.1,0.2]
+x = []
+y = []
+for w_c in w_c_set:
+    with open(f"benchmark/dmv_25_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+        tmpq = [o[0]['P'] for o in data]
+        print(sum([len(o) for o in data])/len(data)/2)
+        xval = sum(tmpc)/len(data)
+        yval = sum(tmpq)/len(data)
+        x.append(xval)
+        y.append(yval)
+        print("Logistic:",xval,yval)
+        
+plt.scatter(x,y,label="logistic")
+# plt.show()
 
 
 x = []
