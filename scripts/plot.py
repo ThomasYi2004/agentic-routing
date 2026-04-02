@@ -164,30 +164,30 @@ from agent_route.agents.select_models import FeatureEntry
 #     data = json.load(f)
 #     print(len(data))
 
-x = []
-y = []
-with open("knowledge_base/save_features2.json", "r") as f:
-    data = json.load(f)
-    unrolled = [FeatureEntry(**o) for i in data for o in i]
-    print(sum([1 for o in unrolled if o.client == 1]))
-    P = sum([o[0]['P'] for o in data])/len(data)
-    cost = sum([o.cost for o in unrolled])/len(unrolled)
-    x.append(cost)
-    y.append(P)
-    print(cost,P)
-    print()
+# x = []
+# y = []
+# with open("knowledge_base/save_features2.json", "r") as f:
+#     data = json.load(f)
+#     unrolled = [FeatureEntry(**o) for i in data for o in i]
+#     print(sum([1 for o in unrolled if o.client == 1]))
+#     P = sum([o[0]['P'] for o in data])/len(data)
+#     cost = sum([o.cost for o in unrolled])/len(unrolled)
+#     x.append(cost)
+#     y.append(P)
+#     print(cost,P)
+#     print()
 
-p_set = [0.0,0.25,0.65,0.75, 1]
-for p in p_set:
-    with open(f"benchmark/random_p-{p}.json", "r") as f:
-        data = json.load(f)['kb']
-        unrolled = [FeatureEntry(**o) for i in data for o in i]
-        P = sum([o[0]['P'] for o in data])/len(data)
-        cost = sum([o.cost for o in unrolled])/len(unrolled)
-        x.append(cost)
-        y.append(P)
-        print(cost,P)
-        print()
+# p_set = [0.0,0.25,0.65,0.75, 1]
+# for p in p_set:
+#     with open(f"benchmark/random_p-{p}.json", "r") as f:
+#         data = json.load(f)['kb']
+#         unrolled = [FeatureEntry(**o) for i in data for o in i]
+#         P = sum([o[0]['P'] for o in data])/len(data)
+#         cost = sum([o.cost for o in unrolled])/len(unrolled)
+#         x.append(cost)
+#         y.append(P)
+#         print(cost,P)
+#         print()
 
 # plt.scatter(x,y)
 # x = []
@@ -493,6 +493,28 @@ with open(f"knowledge_base/dmv_features_25.json", "r") as f:
 #             P.append(l[i+1]['sigma'])
 #         print("Here:", sum(P)/len(P))
 
+# for k in range(7):
+#     x=[]
+#     y=[]
+#     with open(f"knowledge_base/save_features.json", "r") as f:
+#         data = json.load(f)
+#         for P in [0,1]:
+#             for o in data:
+#                 if (sum([1 for i in o if i['client'] == 1]) != k):
+#                     continue
+#                 tmp = 0
+#                 for i in o:
+#                     tmp += i['cost']
+#                     if (i['id'] == 6 and i['P'] == P):
+#                         y.append(i['percentage_agree'])
+#                 if (len(y) == len(x)+1 and o[0]['P'] == P):
+#                     x.append(tmp/len(o))
+#             plt.scatter(x,y,label=P)
+#             x=[]
+#             y=[]
+#     plt.legend()
+#     plt.show()
+
 x=[]
 y=[]
 w_c_set = [0.1,0.25,0.5,0.75,0.9,1]
@@ -512,7 +534,7 @@ plt.scatter(x,y,label="random")
 
 x=[]
 y=[]
-w_c_set = [0.001,0.005,0.01,0.015,0.02,0.025,0.05,0.075,0.1,0.2]
+w_c_set = [0,0.001,0.005,0.01,0.015,0.02,0.025,0.05,0.075,0.1,0.2]
 for w_c in w_c_set:
     with open(f"benchmark/myselector_goodgenerators_w_c-{w_c}.json", "r") as f:
         data = json.load(f)
@@ -526,6 +548,24 @@ for w_c in w_c_set:
         print()
 
 plt.scatter(x,y,label="logistic_good_gens")
+
+w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
+x=[]
+y=[]
+for w_c in w_c_set:
+    with open(f"benchmark/myselector_goodgenerators_gb-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print("gb",w_c,cost, P)
+        print()
+
+plt.scatter(x,y,label="gb good gens")
+
 
 x=[]
 y=[]
@@ -548,7 +588,7 @@ w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
 x=[]
 y=[]
 for w_c in w_c_set:
-    with open(f"benchmark/myselector_goodgenerators_gb-{w_c}.json", "r") as f:
+    with open(f"benchmark/myselector_goodgenerators_xgb-{w_c}.json", "r") as f:
         data = json.load(f)
         data = data['kb']
         unrolled = [FeatureEntry(**o) for i in data for o in i]
@@ -559,7 +599,24 @@ for w_c in w_c_set:
         print(cost, P)
         print()
 
-plt.scatter(x,y,label="gb good gens")
+plt.scatter(x,y,label="xgb good gens")
+
+w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
+x=[]
+y=[]
+for w_c in w_c_set:
+    with open(f"benchmark/myselector_goodgenerators_sf3_gb-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print("gb",w_c,cost, P)
+        print()
+
+plt.scatter(x,y,label="gb good gens sf3")
 plt.legend()
 plt.show()
 

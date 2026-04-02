@@ -6,6 +6,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, override
 from hashlib import md5
+import xgboost as xgb
 
 import regex
 from sklearn.ensemble import GradientBoostingRegressor
@@ -400,7 +401,7 @@ class MySelector(Selector):
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+        return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -457,6 +458,19 @@ class MySelector(Selector):
                 q_hat.fit(X, y_q)
                 q_pred_array = q_hat.predict(features).clip(0,1)
                 q_pred = sum(q_pred_array)/len(q_pred_array)
+
+                #Sigmoid:
+                # q_hat = xgb.XGBRegressor(
+                #     objective="reg:logistic",   # sigmoid output, no transform needed
+                #     n_estimators=200,
+                #     learning_rate=0.05,
+                #     max_depth=3,
+                #     subsample=0.8,
+                #     random_state=42,
+                # )
+                # q_hat.fit(X, y_q)   # pass raw y_q directly — no logit transform
+                # q_pred_array = q_hat.predict(features)   # already in (0,1)
+                # q_pred = sum(q_pred_array)/len(q_pred_array)
 
                 y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 c_hat = LinearRegression()
