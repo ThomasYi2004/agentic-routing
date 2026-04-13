@@ -24,7 +24,7 @@ class Graph(BaseAgent):
         with open("build_dataset/save_all.json", "r") as f:
             data = json.load(f)
         self.saved_all = data
-        self.saved_all = None
+        # self.saved_all = None
 
     def add_node(self, node, is_end_node = False):
         node.graph = self

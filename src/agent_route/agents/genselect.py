@@ -96,7 +96,7 @@ class GenselectAgent(Graph):
             self.correct_solve = False
             for entry in self.selector.tmp_entry:
                 entry.P = P
-            self.selector.add_entries(self.selector.tmp_entry)
+            # self.selector.add_entries(self.selector.tmp_entry)
             self.fail = 1
             return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
         # result = end_node.output.splitlines()
@@ -135,7 +135,7 @@ class GenselectAgent(Graph):
             result = "Parsing error"
         for entry in self.selector.tmp_entry:
             entry.P = P
-        self.selector.add_entries(self.selector.tmp_entry)
+        # self.selector.add_entries(self.selector.tmp_entry)
         return self._end_run(end_node.output, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
         
 

@@ -1,5 +1,5 @@
 scaffold_name: genselect_agent
-n_threads: 4
+n_threads: 30
 num_solves: 4
 comparison_size: 2
 max_concurrent_calls: 4
@@ -17,9 +17,9 @@ generator:
     <your numeric answer here>"
   selector:
     name:
-      myselect
+      evoselect
     threshold:
-      0.7
+      0.2
     w_p:
       1
     w_c:
@@ -82,9 +82,9 @@ filter:
 #     <your index here>"
   selector:
     name:
-      myselect
+      evoselect
     threshold:
-      0.7
+      0.2
     w_p:
       1
     w_c:

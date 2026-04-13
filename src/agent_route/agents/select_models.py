@@ -20,7 +20,7 @@ from agent_route.api_client import APIClient
 from agent_route.agents import Node
 import numpy as np
 from scipy.stats import invgamma, norm
-# from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer
 
 class Selector:
     
@@ -53,7 +53,7 @@ class GenselectSelector(Selector):
         pass
         
 class EvoSelector(Selector):
-    # embed_model = SentenceTransformer("all-MiniLM-L6-v2")
+    embed_model = SentenceTransformer("all-MiniLM-L6-v2")
 
     def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
         super().__init__(model_pool)
@@ -401,7 +401,7 @@ class MySelector(Selector):
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]

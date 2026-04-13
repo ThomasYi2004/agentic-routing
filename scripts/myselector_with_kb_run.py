@@ -37,7 +37,7 @@ for o in data:
     for d in o:
         tmp.append(FeatureEntry(**d))
     kb.append(tmp)
-w_c_set = [0.5]
+w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5,1,2]
 for w_c in w_c_set:
     # print(w_c)
     correct = np.linspace(0, 0, 30, dtype=int)
@@ -61,9 +61,9 @@ for w_c in w_c_set:
     data.extend(new_kb)
     print(correct)
     print(sum(correct))
-    kb_path = "knowledge_base/save_features2.json"
+    # kb_path = "knowledge_base/save_features2.json"
     #saved with w_c=0.05
-    with open(kb_path,"w") as f:
-        json.dump(data, f)
-    # with open(f"benchmark/myselector_goodgenerators_sf3_gb-{w_c}.json", "w") as f:
-    #     json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
+    # with open(kb_path,"w") as f:
+    #     json.dump(data, f)
+    with open(f"benchmark/myselector_goodgenerators_gb-{w_c}.json", "w") as f:
+        json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

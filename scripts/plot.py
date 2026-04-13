@@ -529,7 +529,6 @@ for w_c in w_c_set:
         y.append(P)
         print(cost, P)
         print()
-
 plt.scatter(x,y,label="random")
 
 x=[]
@@ -549,7 +548,7 @@ for w_c in w_c_set:
 
 plt.scatter(x,y,label="logistic_good_gens")
 
-w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5]
+w_c_set = [0,0.001,0.01,0.03,0.05,0.1,0.2,0.5,1,2]
 x=[]
 y=[]
 for w_c in w_c_set:
@@ -617,6 +616,21 @@ for w_c in w_c_set:
         print()
 
 plt.scatter(x,y,label="gb good gens sf3")
+
+x=[]
+y=[]
+w_c_set = [0.01,0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.75,1]
+for w_c in w_c_set:
+    with open(f"benchmark/evoroute_w_c-{w_c}.json", "r") as f:
+        data = json.load(f)['kb']
+        P = sum([o['P'] for o in data])/len(data)
+        cost = sum([o['c'] for o in data])/len(data)
+        x.append(cost)
+        y.append(P)
+        print(cost, P)
+        print()
+
+plt.scatter(x,y,label="evoroute")
 plt.legend()
 plt.show()
 
@@ -948,5 +962,32 @@ for i in range(5):
     y.append(mymap[i]/mycount[i])
 plt.scatter(x,y)
 plt.show()
+
+
+with open("build_dataset/save_singlemodel-gptoss.json", "r") as f:
+    counter = 0
+    data = json.load(f)
+    for i in range(30):
+        o = data[i]['answers'][0]
+        text = parse_result(o)
+        match = re.search(r"\d+", text)
+        if match:
+            ind = int(match.group())
+            if ind == int(rows[i]['answer']):
+                counter += 1
+print(counter/30)
+
+with open("build_dataset/save_singlemodel-geminilow.json", "r") as f:
+    counter = 0
+    data = json.load(f)
+    for i in range(30):
+        o = data[i]['answers'][0]
+        text = parse_result(o)
+        match = re.search(r"\d+", text)
+        if match:
+            ind = int(match.group())
+            if ind == int(rows[i]['answer']):
+                counter += 1
+print(counter/30)
 
 

@@ -55,20 +55,22 @@ class SingleLLM(Graph):
     @override
     def solve(self, stmt: str) -> SolverResponse:     
         self.problem_statement = stmt
+        numgens = 1
 
         self._start_run(stmt)
-        for i in range(9):
+        for i in range(numgens):
             self.add_node(Generator(i,self.generator_selector(self.client_names,0)))
         
-        self.add_node(Stop(9, self.stop_selector))
+        self.add_node(Stop(numgens, self.stop_selector))
 
-        for i in range(9):
-            self.add_edge(i,9)
+        for i in range(numgens):
+            self.add_edge(i,numgens)
         
-        self.end_node = 9
+        self.end_node = numgens
 
             
         end_node = self.execute()
-        results = [self.nodes[i].output for i in range(9)]
-        costs = [self.nodes[i].cost for i in range(9)]
+        results = [self.nodes[i].output for i in range(numgens)]
+        costs = [self.nodes[i].cost for i in range(numgens)]
+        assert end_node.output is not None
         return self._end_run(end_node.output,answers=results,costs=costs)

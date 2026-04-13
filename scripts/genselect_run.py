@@ -52,7 +52,7 @@ with open(kb_path, "w") as f:
 
 # models = [o.l for o in kb]
 
-p=0.5
+# p=0.5
 
-with open(f"benchmark/evoroute_p-{p}.json", "w") as f:
-    json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": objects}, f)
+# with open(f"benchmark/evoroute_p-{p}.json", "w") as f:
+#     json.dump({"p": p, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": objects}, f)
