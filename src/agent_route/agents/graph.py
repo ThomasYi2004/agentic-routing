@@ -21,10 +21,10 @@ class Graph(BaseAgent):
         # with open("build_dataset/save_dmv.json", "r") as f:
         #     data = json.load(f)
         self.saved_gens = None
-        with open("build_dataset/save_all.json", "r") as f:
+        with open("build_dataset/save_all_3.json", "r") as f:
             data = json.load(f)
         self.saved_all = data
-        self.saved_all = None
+        # self.saved_all = None
 
     def add_node(self, node, is_end_node = False):
         node.graph = self
@@ -163,7 +163,7 @@ class Graph(BaseAgent):
                         completed.add(n)
                         if (component_class == Stop):
                             return self.nodes[n]
-                        if (True):
+                        if (ok):
                             for i in range(len(self.nodes[n].post)):
                                 if (component_class != Decision or output == i):
                                     v = self.nodes[n].post[i]

@@ -70,7 +70,7 @@ class EvoSelector(Selector):
     def choose_model(self, query, input_list, role, node_nr):
 
         # return random.choice(self.model_pool)
-        # return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
+        return self.model_pool[0] if random.random() < 1.0 else self.model_pool[1]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] >= stats[l2][1] and stats[l1][2] >= stats[l2][2]
@@ -401,7 +401,7 @@ class MySelector(Selector):
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+        return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]

@@ -45,12 +45,12 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-with open(kb_path, "w") as f:
-    json.dump(kb, f)
-# w_c = 0.05
+# with open(kb_path, "w") as f:
+#     json.dump(kb, f)
+w_c = 0.05
 # p = 0.65
 # models = [o.l for o in new_kb]
 print(correct)
 print(sum(correct))
-# with open(f"benchmark/customselector2_w_c-{w_c}.json", "w") as f:
-#     json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
+with open(f"benchmark/customselector_test.json", "w") as f:
+    json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": kb}, f)

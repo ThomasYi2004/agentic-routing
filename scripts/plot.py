@@ -964,6 +964,7 @@ plt.scatter(x,y)
 plt.show()
 
 
+solved1 = np.linspace(0,0,30)
 with open("build_dataset/save_singlemodel-gptoss.json", "r") as f:
     counter = 0
     data = json.load(f)
@@ -975,8 +976,10 @@ with open("build_dataset/save_singlemodel-gptoss.json", "r") as f:
             ind = int(match.group())
             if ind == int(rows[i]['answer']):
                 counter += 1
+                solved1[i] = 1
 print(counter/30)
 
+solved = np.linspace(0,0,30)
 with open("build_dataset/save_singlemodel-geminilow.json", "r") as f:
     counter = 0
     data = json.load(f)
@@ -988,6 +991,64 @@ with open("build_dataset/save_singlemodel-geminilow.json", "r") as f:
             ind = int(match.group())
             if ind == int(rows[i]['answer']):
                 counter += 1
+                solved[i] = 1
 print(counter/30)
+plt.scatter(np.linspace(0,30,30),(solved+solved1)/2)
+# plt.scatter(np.linspace(0,30,30),solved1)
+plt.show()
 
+x=[]
+y=[]
+with open(f"build_dataset/save_generators_2.json", "r") as f:
+    data = json.load(f)
+    
+    for i in range(30):
+        rate = 0
+        for j in range(4):
+            try:
+                text1 = data[i]['answers'][j]
+                text1 = parse_result(text1)
+                match1 = re.search(r"\d+", text1)
+                if match1:
+                    ind1 = int(match1.group())
+                else:
+                    continue
+            
+                if (ind1 == int(rows[i]['answer'])):
+                    rate += 1
+            except:
+                pass
+        y.append(rate/4)
 
+plt.scatter(np.linspace(0,30,30),y)
+# plt.show()
+
+x=[]
+y2=[]
+with open(f"build_dataset/save_generators_2.json", "r") as f:
+    data = json.load(f)
+    
+    for i in range(30):
+        rate = 0
+        for j in range(4,8):
+            try:
+                text1 = data[i]['answers'][j]
+                text1 = parse_result(text1)
+                match1 = re.search(r"\d+", text1)
+                if match1:
+                    ind1 = int(match1.group())
+                else:
+                    continue
+            
+                if (ind1 == int(rows[i]['answer'])):
+                    rate += 1
+            except:
+                pass
+        y2.append(rate/4)
+
+plt.scatter(np.linspace(0,30,30),y2)
+plt.show()
+
+print((np.array(y)+np.array(y2))/2)
+print(y)
+print(y2)
