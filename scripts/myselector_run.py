@@ -45,8 +45,8 @@ for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int
     if solver_response.correct_solve:
         correct[solver_response.idx] = 1
 
-# with open(kb_path, "w") as f:
-#     json.dump(kb, f)
+with open(kb_path, "w") as f:
+    json.dump(kb, f)
 w_c = 0.05
 # p = 0.65
 # models = [o.l for o in new_kb]

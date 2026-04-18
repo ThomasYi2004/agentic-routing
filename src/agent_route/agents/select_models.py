@@ -367,7 +367,7 @@ class Genom:
 class MySelector(Selector):
     # embed_model = SentenceTransformer("all-MiniLM-L6-v2")
     encoder: OrdinalEncoder
-    def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict()):
+    def __init__(self, model_pool, threshold, kb, kblock, w_p, w_c, w_d, count_models = dict(), **kwargs):
         super().__init__(model_pool)
         self.kb = kb
         self.kblock = kblock
@@ -384,17 +384,18 @@ class MySelector(Selector):
         self.difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
       0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
       0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
-        best_val = -2e9
-        best_num = 0
-        for i in range(5):
-            q_hat = self.generator_quality[i]
-            c_hat = self.generator_cost[i]
-            val = q_hat-self.w_c*c_hat
-            if (val > best_val):
-                best_val = val
-                best_num = i
-        result = random.sample(sorted({0,1,2,3}),best_num)
-        self.good_generators = result
+        self.problem_idx = kwargs.get("problem_idx")
+        # best_val = -2e9
+        # best_num = 0
+        # for i in range(5):
+        #     q_hat = self.generator_quality[i]
+        #     c_hat = self.generator_cost[i]
+        #     val = q_hat-self.w_c*c_hat
+        #     if (val > best_val):
+        #         best_val = val
+        #         best_num = i
+        # result = random.sample(sorted({0,1,2,3}),best_num)
+        # self.good_generators = result
                 
 
 
@@ -404,7 +405,7 @@ class MySelector(Selector):
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -420,20 +421,21 @@ class MySelector(Selector):
             if (len(loc_kb) == 0):
                 continue
             X = self._compute_X(keyset,node_nr,reference_elems,input_ids,i)
-            if len(X) <= 1:
+            if len(input_list) <= 0:
                 #do averaging
-                # q_tmp = [o.P for o in loc_kb if o.id == node_nr]
-                # c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
-                # q_hat = sum(q_tmp)/len(q_tmp)
-                # c_hat = sum(c_tmp)/len(c_tmp)
-                # val = q_hat-self.w_c*c_hat
-                # # print(q_hat,c_hat) #This has value
-                # if (len(input_ids) == 0):
-                #     val_store.append(val)
-                #     if (i == len(self.model_pool)-1):
-                #         softmax_val = np.exp(val_store)/sum(np.exp(val_store))
-                #         model = np.random.choice(self.model_pool, p=softmax_val, size=1)
-                #         return model[0]
+                q_tmp = [o.P for o in loc_kb if o.id == node_nr]
+                c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
+                diff_tmp = [[o.difficulty] for o in loc_kb if o.id == node_nr]
+                q_hat = LogisticRegression()
+                q_hat.fit(diff_tmp,q_tmp)
+                q_pred = q_hat.predict_proba([[self.difficulty_scores[self.problem_idx]]])[0][1]
+                c_hat = LinearRegression()
+                c_hat.fit(diff_tmp,c_tmp)
+                c_pred = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])[0]
+                val = q_pred-self.w_c*c_pred
+                if (val > best_val):
+                    best_val = val
+                    best_model = self.model_pool[i]
 
                 #do optimal selection
                 # if (node_nr in self.good_generators):
@@ -441,9 +443,9 @@ class MySelector(Selector):
                 # else:
                 #     return self.model_pool[0]
 
-                if (difficulty_scores[self.problem_idx] < 0.5 or difficulty_scores[self.problem_idx] > 0.6):
-                    return self.model_pool[0]
-                return self.model_pool[1]
+                # if (self.difficulty_scores[self.problem_idx] < 0.5 or self.difficulty_scores[self.problem_idx] > 0.6):
+                #     return self.model_pool[0]
+                # return self.model_pool[1]
 
             else:
                 y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]

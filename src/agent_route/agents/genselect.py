@@ -44,7 +44,7 @@ class GenselectAgent(Graph):
         for name in self.client_names:
             self.count_models[name] = 0
         print(self.kblock)
-        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, w_p=gens_config["w_p"], w_c=w_c, w_d=gens_config["w_d"], count_models=self.count_models)
+        self.selector = GenselectAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, gens_config["threshold"], kb=self.kb, kblock=self.kblock, w_p=gens_config["w_p"], w_c=w_c, w_d=gens_config["w_d"], count_models=self.count_models,problem_idx=self.problem_idx)
         self.generator_selector = self.selector
         self.filter_selector = self.selector
         self.fail = 0

@@ -21,7 +21,8 @@ class Graph(BaseAgent):
         # with open("build_dataset/save_dmv.json", "r") as f:
         #     data = json.load(f)
         self.saved_gens = None
-        with open("build_dataset/save_all_3.json", "r") as f:
+        self.generator_dataset = "build_dataset/save_generators_2.json"
+        with open("build_dataset/save_all_2.json", "r") as f:
             data = json.load(f)
         self.saved_all = data
         # self.saved_all = None
@@ -67,7 +68,7 @@ class Graph(BaseAgent):
             ind = 1
         if (component.id <4):
             index = component.id+4*ind
-            with open("build_dataset/save_generators.json", "r") as f:
+            with open(self.generator_dataset, "r") as f:
                 save_gen = json.load(f)
             return [{"content":save_gen[self.problem_idx]["answers"][component.id+4*ind]}], save_gen[self.problem_idx]["costs"][component.id+4*ind], 0,index
         index = self.compute_ind(ind, component)

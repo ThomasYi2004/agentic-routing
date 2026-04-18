@@ -517,6 +517,40 @@ with open(f"knowledge_base/dmv_features_25.json", "r") as f:
 
 x=[]
 y=[]
+w_c_set = [0,0.25,0.5,0.75,1]
+for w_c in w_c_set:
+    with open(f"benchmark/myselectordiff_random-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(cost, P)
+        print()
+plt.scatter(x,y,label="random")
+
+x=[]
+y=[]
+w_c_set = [0,100,250,500]
+for w_c in w_c_set:
+    with open(f"benchmark/myselectordiff_gb-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print(cost, P)
+        print()
+plt.scatter(x,y,label="gb")
+plt.legend()
+plt.show()
+
+x=[]
+y=[]
 w_c_set = [0.1,0.25,0.5,0.75,0.9,1]
 for w_c in w_c_set:
     with open(f"benchmark/myselector_random-{w_c}.json", "r") as f:
