@@ -26,7 +26,7 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/save_features.json"
+kb_path = "knowledge_base/save_features_difficulty.json"
 
 # kb = [KBEntry(**d) for d in data]
 kb = []

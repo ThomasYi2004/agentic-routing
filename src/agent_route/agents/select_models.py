@@ -381,6 +381,9 @@ class MySelector(Selector):
             self.model_to_id[model_pool[i]] = i
         self.generator_cost = [1.013471459227468,1.910996716101695,2.840445308123249,3.781838445378155,4.714046610169484]
         self.generator_quality = [0.6695278969957081,0.7203389830508474,0.7598039215686274,0.7783613445378151,0.788135593220339]
+        self.difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
+      0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
+      0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
         best_val = -2e9
         best_num = 0
         for i in range(5):
@@ -401,7 +404,7 @@ class MySelector(Selector):
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -433,10 +436,14 @@ class MySelector(Selector):
                 #         return model[0]
 
                 #do optimal selection
-                if (node_nr in self.good_generators):
-                    return self.model_pool[1]
-                else:
+                # if (node_nr in self.good_generators):
+                #     return self.model_pool[1]
+                # else:
+                #     return self.model_pool[0]
+
+                if (difficulty_scores[self.problem_idx] < 0.5 or difficulty_scores[self.problem_idx] > 0.6):
                     return self.model_pool[0]
+                return self.model_pool[1]
 
             else:
                 y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
@@ -492,7 +499,7 @@ class MySelector(Selector):
 
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
         with self.kblock:
-            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id]))
+            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id],self.difficulty_scores[self.problem_idx]))
 
     def _compute_features(self, input_list: list[Node], node_nr) -> list[list[int]]:
         # return [np.mean([[o.cost, self.model_to_id[o.client]] for o in input_list], axis=0)]
@@ -503,6 +510,7 @@ class MySelector(Selector):
             res.append(o.cost if model == 1 else 0)
             res.append(model)
         res.append(self.perc_agree_array[node_nr])
+        res.append(self.difficulty_scores[self.problem_idx])
         return [res]
     
     def _compute_X(self, keyset, node_nr, reference_elems, input_ids, i):
@@ -518,6 +526,7 @@ class MySelector(Selector):
                     tmp.append(o.cost if model == 1 else 0)
                     tmp.append(1 if model == 1 else 0)
             tmp.append(o.percentage_agree)
+            tmp.append(o.difficulty)
             if (len(tmp) > 1):
                 X.append(tmp)
 
@@ -588,12 +597,13 @@ class MySelector(Selector):
 
 class FeatureEntry:
 
-    def __init__(self, id=None, cost=None, P=None, client=None, percentage_agree=None):
+    def __init__(self, id=None, cost=None, P=None, client=None, percentage_agree=None, difficulty=None):
         self.id = id
         self.cost = cost
         self.P = P
         self.client = client
         self.percentage_agree = percentage_agree
+        self.difficulty = difficulty
 
     def __str__(self):
         return f"FeatureEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"
