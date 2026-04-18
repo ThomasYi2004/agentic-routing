@@ -4,9 +4,9 @@ temperature: null
 top_p: null
 concurrent_requests: 32
 max_tokens: 64000
-read_cost: 0.1
+read_cost: 0.047
 tool_choice: auto
-write_cost: 0.6
+write_cost: 0.182
 human_readable_id: gpt oss
 date: "2025-12-17"
 reasoning_effort: low

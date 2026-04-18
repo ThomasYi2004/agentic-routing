@@ -18,25 +18,33 @@ rows = [
 # print(rows)
 
 
-kb_path = "build_dataset/save_generators.json"
+kb_path = "build_dataset/save_generators_2.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 solver = load_model_config("configs/models/agents/build_dataset.yaml")
-kb_path = "build_dataset/save_all.json"
+kb_path = "build_dataset/save_all_2.json"
 
 # kb = [KBEntry(**d) for d in data]
 kb = [[] for _ in range(30)]
 correct = np.linspace(0, 0, 30, dtype=int)
-# cost = np.linspace(0, 0, 30, dtype=int)
+costs = [0 for _ in range(30)]
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
+cost = 0
 try:
     for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=data):
 
-        cost =solver_response.costs
-        # cost[solver_response.idx] = cost
+        costs[solver_response.idx] = solver_response.detailed_cost['cost']
+
+        # costs[solver_response.idx] = cost
         kb[solver_response.idx] = solver_response.answers
 finally:
+    # print(costs)
+    # print([sum(i) for i in costs])
+    # print(sum([sum(i) for i in costs]))
+    print(costs)
+    print(sum(costs))
+
     with open(kb_path, "w") as f:
         json.dump(kb, f)
 

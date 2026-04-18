@@ -233,7 +233,7 @@ class NoneSelector(Selector):
     def choose_model(self, query, input_list, role, node_nr):
         return None
     
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client,id,node):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client,id,node,**kwargs):
         pass
 
 
@@ -613,7 +613,7 @@ class ManualSelector(Selector):
     def choose_model(self, query, input_list, role, node_nr):
         return self.model_pool[self.model]
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node,**kwargs):
         pass
 
 

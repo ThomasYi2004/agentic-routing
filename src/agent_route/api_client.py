@@ -297,8 +297,7 @@ class APIClient:
 
     def _get_cost(self, input_tokens, output_tokens):
         # print(input_tokens, output_tokens, self.read_cost, self.write_cost)
-        #divide by 1e3 instead of 1e6 here for larger numbers
-        return (input_tokens * self.read_cost + output_tokens * self.write_cost) / 1e3
+        return (input_tokens * self.read_cost + output_tokens * self.write_cost) / 1e6
 
     def _drop_cot(self, messages):
         """Drops all CoT/thinking/reasoning messages from a conversation.

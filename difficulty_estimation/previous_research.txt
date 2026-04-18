@@ -1,0 +1,116 @@
+# Predicting math problem difficulty for LLMs from text alone
+
+**The most effective approach combines LLM-extracted features with gradient-boosted trees, achieving correlations up to r = 0.87 with true difficulty scores.** Pure zero-shot LLM judgments perform surprisingly poorly compared to trained models, and the strongest single signal comes not from hand-crafted features or direct prompting but from embedding-based representations fed through simple regressors. Ensembling multiple signal types — hand-crafted features, embeddings, and LLM judgments — yields a consistent 5–15% improvement over the best single method. This report synthesizes findings from dozens of papers, shared tasks, and practical guides to outline what works, what doesn't, and how to build the best predictor for your setting of a few thousand labeled competition math problems.
+
+---
+
+## The research landscape is richer than you might expect
+
+Predicting item difficulty from text is a well-studied problem in educational measurement, and recent work has specifically targeted math competition problems and LLM performance. The most directly relevant resources are:
+
+**Easy2Hard-Bench** (NeurIPS 2024 Datasets Track) uses Item Response Theory and Glicko-2 rating systems to assign continuous difficulty scores to AMC 8/10/12, AIME, and HMMT problems based on AoPS ratings and official competition data. The **MATH dataset** (Hendrycks et al., NeurIPS 2021) contains 12,500 competition problems with difficulty labels 1–5, drawn from AoPS community categorization. **MathArena** fits a 2-parameter IRT model at the individual question level — p(solve) = σ(α(θ_model − β_question)) — which is essentially the statistical framework underlying your use case.
+
+A crucial 2025 paper, "LLMs Encode How Difficult Problems Are," demonstrated that **difficulty information is encoded in LLM hidden representations** even when models fail to articulate it through prompting. Linear probes on intermediate layers achieved correlation ~0.58 with human-labeled AMC difficulty, while explicit prompting yielded much weaker results. A related system, Gnosis, trains a **5M-parameter probe on frozen LLM hidden states** and achieves AUROC 0.92 for predicting math reasoning correctness — suggesting that if you have access to model internals, this is an exceptionally powerful signal.
+
+The **BEA 2024 Shared Task** on automated difficulty prediction is the closest formal competition. Forty-eight teams participated; the winning system used BERT-like transformers with scalar mixing and rational activation regression heads. A sobering finding: on 667 medical exam items, the best RMSE only marginally beat a dummy regressor baseline (0.29 vs. 0.31), underscoring how hard absolute difficulty prediction is. Ranking, however, is considerably more tractable.
+
+The most impressive result for math items comes from Razavi & Powers (2025), where **GPT-4o-extracted features fed into random forest/gradient boosting achieved r = 0.87** on 5,170 K–5 math assessment items. The Nature 2026 paper "General Scales Unlock AI Evaluation" introduced 18 cognitive-demand rubrics rated by GPT-4o, training random forests that achieve **AUROC 0.84 with near-perfect calibration (ECE = 0.01)** for predicting LLM success across benchmarks.
+
+---
+
+## Feature engineering delivers strong baselines with interpretability
+
+Hand-crafted features fall into four categories, each contributing meaningful signal:
+
+**Linguistic surface features** include word count, sentence count, average sentence length, and readability indices (Flesch-Kincaid, Coleman-Liau, SMOG, Automated Readability Index). SHAP analysis from the IDEA framework (Kadam et al., 2026) found that **readability and sentence-structure features were the dominant contributors** to difficulty prediction on the MATH dataset, achieving within-one-level accuracy of 0.71. Competition problems with more sentences are harder: performance drops sharply beyond 4 sentences.
+
+**Math-specific features** are where domain knowledge pays off. Count distinct variables, mathematical operators, and their diversity. Track keyword signals: "prove" and "show that" indicate harder proof problems; "find all" requires exhaustive search; "compute" suggests easier direct calculation. Count constraints and conditions. The number and diversity of mathematical operations is "particularly challenging" for LLMs according to Srivatsa & Kochmar (2024). Infrequent numerical tokens also correlate with difficulty.
+
+**LaTeX structural features** are unique to your setting. Count specific commands (\\frac, \\sqrt, \\sum, \\binom, \\int, \\pmod), measure nesting depth of braces, compute the ratio of math tokens to natural language tokens, and count subscripts/superscripts. A dual-track extraction pipeline works best: extract features directly from raw LaTeX (command counts, nesting depth), then convert to semi-plain text for readability analysis and TF-IDF.
+
+**Topic classification** is highly predictive. Different competition math topics have dramatically different LLM solve rates — Intermediate Algebra and Precalculus are consistently hardest (~20% solve rate even for GPT-4), while Prealgebra is easiest. A simple TF-IDF + logistic regression classifier achieves ~84% topic accuracy on AIME-level problems. Topic can be encoded as one-hot features or probability vectors from LDA with 4–7 topics.
+
+For classical ML models, **gradient-boosted trees (XGBoost or scikit-learn's GradientBoostingRegressor) are the top choice** for a few thousand samples, followed closely by Random Forest. A systematic review across 55 difficulty-prediction studies found RF consistently outperformed linear regression, SVM, Gaussian processes, and neural networks. Elastic Net is the best linear model for continuous difficulty prediction. Key hyperparameters for XGBoost on small data: max_depth 3–5, learning_rate 0.01–0.1, subsample 0.7–0.9, strong L1/L2 regularization. Keep total feature count under 200–300 to avoid overfitting with a few thousand samples.
+
+---
+
+## Embeddings plus ridge regression are the sweet spot for effort vs. performance
+
+The embedding-based approach offers the best ratio of implementation simplicity to predictive power. Encode each problem with a pretrained model, optionally reduce dimensions, and train a lightweight regression head.
+
+**For embedding models**, the strongest options are:
+
+- **OpenAI text-embedding-3-large** (3072 dimensions, truncatable via Matryoshka representations) — highest general quality but API-dependent
+- **intfloat/e5-large-v2** (1024 dimensions) — trained on 1B pairs including StackExchange math content; strong open-source choice
+- **hkunlp/instructor-xl** — allows task-specific instructions ("Represent the math problem for difficulty assessment:"), which can focus representations on difficulty-relevant features
+- **witiko/mathberta** — RoBERTa extended with LaTeX math symbols, trained on 52GB of ArXiv and Math StackExchange; **best tokenization of LaTeX** among available models
+
+A key finding from the item difficulty literature: specific embedding model choice matters less than having good labeled data and an appropriate regression head. BERT, ModernBERT, and LLaMA embeddings performed similarly for predicting reading item difficulty.
+
+**For regression heads, ridge regression is the clear winner** on small datasets. It handles high-dimensional embeddings gracefully through L2 regularization, has essentially one hyperparameter (α, tuned via CV), and is extremely fast. The UnibucLLM paper (BEA 2024) showed that **ν-SVR on frozen BERT embeddings matched fine-tuned BERT** for difficulty prediction on just 466 examples. Ridge achieved r = 0.77 with RMSE = 0.52 in a reading difficulty study. XGBoost on embeddings works but benefits from PCA first (reduce to 80–95% of variance, or 128–512 dimensions).
+
+For fine-tuning a full language model, **DeBERTa-v3-base with num_labels=1** is the strongest general encoder. HuggingFace automatically switches to MSE loss when num_labels=1. Use learning rate 1–3 × 10⁻⁵, 5–10 epochs with early stopping, batch size 8–16, and weight decay 0.01. **MathBERTa** (witiko/mathberta) is preferred for LaTeX-heavy content since its tokenizer was extended with LaTeX symbols. However, fine-tuning carries meaningful overfitting risk with only a few thousand examples. The evidence suggests that **frozen embeddings + ridge regression is competitive with full fine-tuning at this data scale**, with dramatically faster iteration (minutes vs. hours per experiment).
+
+---
+
+## LLM-as-judge works, but not the way you'd expect
+
+The most counterintuitive finding in this research: **directly asking GPT-4 "how hard is this problem?" produces mediocre results, but using the LLM to extract structured features is excellent.**
+
+Razavi & Powers (2025) tested both approaches head-to-head. Zero-shot GPT-4o difficulty ratings on a 1–100 scale produced moderate correlations with true IRT-calibrated difficulty. But their feature-based pipeline — where GPT-4o extracts structured attributes (reasoning steps required, concept complexity, Depth of Knowledge level, distractor quality) and these feed into a random forest — achieved **r = 0.87**, substantially outperforming direct rating. Critically, **few-shot examples did not improve direct estimation** — a surprising negative result that suggests in-context calibration examples are better used as regression training data than as demonstrations.
+
+The "LLMs Encode How Difficult Problems Are" paper confirms this pattern: LLMs "perform poorly when explicitly prompted to predict problem difficulty" despite encoding rich difficulty information internally. The gap between implicit knowledge (hidden states) and explicit articulation (prompted ratings) is substantial.
+
+For practical implementation, the best LLM-as-judge workflow is:
+
+1. **Extract structured features** via prompting: domain classification, estimated reasoning steps (1–15), whether creative insight is required, concept sophistication level, and common failure modes
+2. **Use pairwise comparisons** rather than absolute ratings when possible — "which problem is harder?" reduces calibration issues and leverages LLMs' stronger comparative judgment
+3. **Calibrate raw scores** against known solve rates using even a small regression model (50–100 calibration examples suffice)
+4. **Set temperature to 0** for reproducibility; use JSON structured output for reliable numeric extraction
+
+If you have access to model internals (open-source LLMs), **hidden-state probes are remarkably effective**. A 3-layer MLP on intermediate representations (e.g., layer 45 of a 64-layer model) trained to predict difficulty achieves strong results with minimal compute. Gnosis achieves AUROC 0.92 with just 5M parameters. The key insight from Zhao et al. (2025): mid-layer representations are most informative — early layers capture syntax, late layers are tuned for generation, and middle layers encode problem understanding.
+
+---
+
+## Ensembling multiple signals yields the best overall predictions
+
+Combining hand-crafted features, embeddings, and LLM judgments consistently outperforms any single signal by **5–15% in correlation and 5–20% in RMSE reduction**. The evidence for this is strong across multiple studies: a reading comprehension difficulty paper found combining BERT embeddings with hand-crafted features achieved the best performance (r = 0.77, RMSE = 0.59 vs. 0.92 baseline), and patch correctness prediction showed statistically significant gains from combining learned embeddings with engineered features.
+
+The recommended architecture for ~2K–5K samples uses **stacking with out-of-fold predictions**:
+
+1. **Signal A** — XGBoost on ~50–100 hand-crafted features (readability scores, keyword counts, LaTeX complexity, topic one-hot) → prediction_A
+2. **Signal B** — Ridge regression on PCA-reduced embeddings (e.g., E5-large or MathBERTa, reduced to ~200 dimensions) → prediction_B  
+3. **Signal C** — Calibrated LLM difficulty score (GPT-4o structured feature extraction, mapped to solve rate via logistic curve) → prediction_C
+4. **Meta-learner** — Ridge regression on [prediction_A, prediction_B, prediction_C] using out-of-fold predictions to prevent leakage
+
+A simpler alternative is **weighted averaging**: final_prediction = w₁·A + w₂·B + w₃·C, with weights optimized on a validation set. This is more robust against overfitting and often performs within 1–2% of stacking.
+
+An important practical note: **apply logit transformation** to solve rates before training (log(p/(1−p))), then inverse-transform predictions. This handles the bounded [0,1] nature of solve rates, spreads out the extremes where discrimination matters most, and is standard practice in psychometrics. For tree-based models, raw percentages work fine since trees naturally handle bounded targets, but for linear models and neural networks the transformation matters significantly.
+
+---
+
+## Evaluation requires ranking metrics and careful cross-validation
+
+The choice of evaluation framework can make or break your ability to iterate effectively.
+
+**Primary metrics should be Spearman rank correlation (ρ) and RMSE.** Spearman ρ measures whether your model correctly ranks problems by difficulty — which is often more valuable than exact solve-rate prediction — and is robust to non-linear but monotonic relationships. RMSE penalizes large errors heavily, which matters because wildly wrong predictions (calling an easy problem hard or vice versa) are especially costly. Report MAE as a secondary interpretable metric ("predictions are off by X percentage points on average") and Pearson r alongside Spearman to detect non-linearity. R² provides variance-explained context.
+
+**For validation with a few thousand samples, use 5×5-fold stratified repeated cross-validation** (5 repetitions of 5-fold CV = 25 evaluations). Stratify by binned solve rate (5–10 quantile bins) to maintain difficulty distribution across folds. This provides stable performance estimates while maximizing training data. For hyperparameter tuning, **nested cross-validation** (5-fold outer, 5-fold inner) is essential to prevent optimistic bias — non-nested CV produces inflated scores, especially on small datasets.
+
+**For comparing models statistically**, the standard paired t-test on K-fold scores violates independence assumptions. Use the **5×2cv paired t-test** (Dietterich, 1998): perform 5 repetitions of 2-fold cross-validation and compute the test statistic, which follows a t-distribution with 5 degrees of freedom. This is available in the mlxtend library. Bootstrap confidence intervals (1000+ samples) on held-out predictions provide a practical alternative.
+
+**Calibration assessment** matters if you need accurate absolute solve rates rather than just rankings. Plot predicted vs. observed values (observed on y-axis), fit a regression line, and check that slope ≈ 1 and intercept ≈ 0. A slope below 1 indicates overfitting (predictions too extreme). Create binned calibration curves by grouping predictions into deciles and comparing mean predicted vs. mean observed per bin.
+
+---
+
+## Conclusion: a practical roadmap for maximum predictive performance
+
+The optimal strategy for predicting LLM solve rates on competition math problems involves three phases of increasing sophistication, each building on the last:
+
+**Phase 1 (baseline, ~1 day):** Generate embeddings with E5-large-v2 or OpenAI text-embedding-3-large, apply PCA to ~200 dimensions, and train ridge regression. This alone should achieve Spearman ρ in the 0.6–0.75 range based on the literature. Simultaneously extract ~50 hand-crafted features (readability scores, word/sentence count, variable count, keyword indicators, topic classification) and train XGBoost. Compare the two.
+
+**Phase 2 (enhancement, ~1 week):** Use GPT-4o to extract structured features for each problem (domain, reasoning steps, insight required, concept level) and add these as features. Try MathBERTa embeddings as an alternative to general-purpose embeddings. Build the stacking ensemble combining all three signals. Target Spearman ρ of 0.75–0.85.
+
+**Phase 3 (if needed, ~1–2 weeks):** Fine-tune DeBERTa-v3-base or MathBERTa as a regression model. Explore hidden-state probes if you have access to an open-source LLM's internals. Implement pairwise LLM comparisons with Bradley-Terry aggregation for problems where ranking precision matters most.
+
+The single most important insight from this research is that **the LLM-as-feature-extractor paradigm dominates both pure prompting and pure feature engineering**. The r = 0.87 achieved by Razavi & Powers with LLM-extracted features + gradient boosting represents the current ceiling for text-only difficulty prediction on math items. Competition math problems at the AMC/AIME/Olympiad level are harder to predict than K–5 items, so expect somewhat lower correlations — but the same methodological hierarchy holds. The problems that remain hardest to predict are those requiring creative insight, where surface features give no indication of the conceptual leap needed to solve them.
