@@ -1,0 +1,112 @@
+Device: cuda
+
+[1] Rebuilding non-FT OOFs (feature-engineered + embeddings + XGB) ...
+
+[2] Fine-tune OOFs ...
+  + F1_deberta_L_s42_mse
+  + F2_deberta_L_s123_mse
+  + F5_deberta_L_s999_mse
+  + F7_deberta_L_rank_s42
+  + F3_deberta_B_s42_mse
+  + F6_deberta_B_s123_mse
+  + F4_mathberta_s42_mse
+
+Base OOF scores:
+  B6_tfidf                          Spearman +0.5173  Pearson +0.5141  MAE 0.267
+  M1_bge                            Spearman +0.5137  Pearson +0.5073  MAE 0.261
+  M2_gte                            Spearman +0.5078  Pearson +0.5029  MAE 0.264
+  M3_e5                             Spearman +0.5230  Pearson +0.5196  MAE 0.260
+  M4_cat                            Spearman +0.5293  Pearson +0.5259  MAE 0.255
+  M6_rank                           Spearman +0.5316  Pearson +0.5266  MAE 0.265
+  M5_xgb                            Spearman +0.5320  Pearson +0.5289  MAE 0.258
+  F1_deberta_L_s42_mse              Spearman +0.5318  Pearson +0.5231  MAE 0.249
+  F2_deberta_L_s123_mse             Spearman +0.5520  Pearson +0.5420  MAE 0.244
+  F5_deberta_L_s999_mse             Spearman +0.5559  Pearson +0.5455  MAE 0.245
+  F7_deberta_L_rank_s42             Spearman +0.5508  Pearson +0.5401  MAE 0.244
+  F3_deberta_B_s42_mse              Spearman +0.5401  Pearson +0.5288  MAE 0.248
+  F6_deberta_B_s123_mse             Spearman +0.5321  Pearson +0.5193  MAE 0.250
+  F4_mathberta_s42_mse              Spearman +0.5038  Pearson +0.4933  MAE 0.257
+  Fens_deberta_L_mse                Spearman +0.5618  Pearson +0.5542  MAE 0.240
+  Fens_deberta_L_all                Spearman +0.5633  Pearson +0.5555  MAE 0.239
+
+========================================================================================
+RIDGE STACK
+========================================================================================
+  atomic base count: 14
+    Ridge α=0.25    Spearman +0.5686  MAE 0.245
+    Ridge α=0.50    Spearman +0.5689  MAE 0.245
+    Ridge α=1.00    Spearman +0.5691  MAE 0.245
+    Ridge α=2.00    Spearman +0.5695  MAE 0.245
+    Ridge α=4.00    Spearman +0.5697  MAE 0.245
+    Ridge α=8.00    Spearman +0.5698  MAE 0.246
+    Ridge α=16.00   Spearman +0.5699  MAE 0.246
+    Ridge α=32.00   Spearman +0.5697  MAE 0.246
+    Ridge α=64.00   Spearman +0.5695  MAE 0.247
+  → best α = 16.0, Spearman +0.5699
+
+========================================================================================
+NNLS BLEND (weights ≥ 0)
+========================================================================================
+  Spearman +0.5740  MAE 0.244
+    w(B6_tfidf                        ) = +0.1516
+    w(M3_e5                           ) = +0.0125
+    w(M6_rank                         ) = +0.1632
+    w(M5_xgb                          ) = +0.2371
+    w(F1_deberta_L_s42_mse            ) = +0.0349
+    w(F2_deberta_L_s123_mse           ) = +0.1036
+    w(F5_deberta_L_s999_mse           ) = +0.1467
+    w(F7_deberta_L_rank_s42           ) = +0.0336
+    w(F3_deberta_B_s42_mse            ) = +0.0514
+    w(F4_mathberta_s42_mse            ) = +0.0289
+
+========================================================================================
+SIMPLEX HILL CLIMB (maximise Spearman directly, weights ≥ 0, sum=1)
+========================================================================================
+  Spearman +0.5744  MAE 0.242
+  weights (non-zero):
+    w(M5_xgb                          ) = +0.2461
+    w(F5_deberta_L_s999_mse           ) = +0.1823
+    w(M6_rank                         ) = +0.1494
+    w(F2_deberta_L_s123_mse           ) = +0.1475
+    w(B6_tfidf                        ) = +0.0874
+    w(F3_deberta_B_s42_mse            ) = +0.0534
+    w(F4_mathberta_s42_mse            ) = +0.0500
+    w(F1_deberta_L_s42_mse            ) = +0.0362
+    w(F7_deberta_L_rank_s42           ) = +0.0349
+    w(M3_e5                           ) = +0.0129
+
+========================================================================================
+FINAL COMPARISON (5-fold CV, seed=42) — all models
+========================================================================================
+  SIMPLEX hill-climb                          Spearman +0.5744  Pearson +0.5699  MAE 0.242
+  STACK best Ridge                            Spearman +0.5699  Pearson +0.5656  MAE 0.246
+  Fens_deberta_L_all                          Spearman +0.5633  Pearson +0.5555  MAE 0.239
+  Fens_deberta_L_mse                          Spearman +0.5618  Pearson +0.5542  MAE 0.240
+  F5_deberta_L_s999_mse                       Spearman +0.5559  Pearson +0.5455  MAE 0.245
+  F2_deberta_L_s123_mse                       Spearman +0.5520  Pearson +0.5420  MAE 0.244
+  F7_deberta_L_rank_s42                       Spearman +0.5508  Pearson +0.5401  MAE 0.244
+  F3_deberta_B_s42_mse                        Spearman +0.5401  Pearson +0.5288  MAE 0.248
+  F6_deberta_B_s123_mse                       Spearman +0.5321  Pearson +0.5193  MAE 0.250
+  M5_xgb                                      Spearman +0.5320  Pearson +0.5289  MAE 0.258
+  F1_deberta_L_s42_mse                        Spearman +0.5318  Pearson +0.5231  MAE 0.249
+  M6_rank                                     Spearman +0.5316  Pearson +0.5266  MAE 0.265
+  M4_cat                                      Spearman +0.5293  Pearson +0.5259  MAE 0.255
+  M3_e5                                       Spearman +0.5230  Pearson +0.5196  MAE 0.260
+  B6_tfidf                                    Spearman +0.5173  Pearson +0.5141  MAE 0.267
+  M1_bge                                      Spearman +0.5137  Pearson +0.5073  MAE 0.261
+  M2_gte                                      Spearman +0.5078  Pearson +0.5029  MAE 0.264
+  F4_mathberta_s42_mse                        Spearman +0.5038  Pearson +0.4933  MAE 0.257
+  B1 category-mean target                     Spearman +0.2719  Pearson +0.2785  MAE 0.303
+  B2 source-mean target                       Spearman +0.1848  Pearson +0.2456  MAE 0.308
+  B0 global mean                              Spearman -0.0225  Pearson -0.0268  MAE 0.323
+
+>>> BEST: SIMPLEX hill-climb — Spearman +0.5744 <<<
+
+Improvement over baselines:
+  vs B0 global mean                    Δ Spearman = +0.5968
+  vs B1 category-mean target           Δ Spearman = +0.3025
+  vs M1_bge                            Δ Spearman = +0.0607
+  vs B6_tfidf                          Δ Spearman = +0.0571
+  vs F2_deberta_L_s123_mse             Δ Spearman = +0.0223
+
+  saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/stack_final.npz

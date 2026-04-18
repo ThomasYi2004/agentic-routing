@@ -1,0 +1,43 @@
+[embed] BAAI/bge-m3
+  loading BAAI/bge-m3 ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+    0/4281  (0.7s)
+    160/4281  (1.2s)
+    320/4281  (1.6s)
+    480/4281  (2.1s)
+    640/4281  (2.6s)
+    800/4281  (3.2s)
+    960/4281  (3.7s)
+    1120/4281  (4.2s)
+    1280/4281  (4.7s)
+    1440/4281  (5.2s)
+    1600/4281  (5.7s)
+    1760/4281  (6.2s)
+    1920/4281  (6.6s)
+    2080/4281  (7.1s)
+    2240/4281  (7.5s)
+    2400/4281  (8.0s)
+    2560/4281  (8.4s)
+    2720/4281  (8.9s)
+    2880/4281  (9.4s)
+    3040/4281  (9.8s)
+    3200/4281  (10.2s)
+    3360/4281  (10.6s)
+    3520/4281  (11.1s)
+    3680/4281  (11.5s)
+    3840/4281  (11.9s)
+    4000/4281  (12.3s)
+    4160/4281  (12.8s)
+  done: (4281, 1024)  (13.1s)
+
+E shape = (4281, 1024)
+  Ridge α=0.5    Spearman +0.4900  MAE 0.266
+  Ridge α=1.0    Spearman +0.4906  MAE 0.268
+  Ridge α=2.0    Spearman +0.4865  MAE 0.271
+  Ridge α=4.0    Spearman +0.4776  MAE 0.276
+  Ridge α=8.0    Spearman +0.4638  MAE 0.282
+  Ridge α=16.0   Spearman +0.4453  MAE 0.289
+  Ridge α=32.0   Spearman +0.4240  MAE 0.297
+
+  best: α=1.0  Spearman +0.4906
+  saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/bge_m3_oof.npz

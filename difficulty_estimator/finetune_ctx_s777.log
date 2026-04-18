@@ -1,0 +1,79 @@
+Device: cuda | model=microsoft/deberta-v3-large seed=777 epochs=4 avg-last=3 mse=0.3 rank=1.0 max_len=512 bs=6 lr=1e-05  CTX-PREFIX=ON
+
+── Fold 1/5 (train=3424, val=857) ──
+    [f1] ep1 step 200/571 mse 8.2536 rnk 0.6562
+    [f1] ep1 step 400/571 mse 7.1383 rnk 0.5944
+    [f1] ep1 done (128.1s) | val Spearman ep=+0.5453 avg-last-1=+0.5453
+    [f1] ep2 step 200/571 mse 5.8023 rnk 0.5416
+    [f1] ep2 step 400/571 mse 6.1893 rnk 0.5215
+    [f1] ep2 done (133.5s) | val Spearman ep=+0.5467 avg-last-2=+0.5586
+    [f1] ep3 step 200/571 mse 4.6406 rnk 0.4795
+    [f1] ep3 step 400/571 mse 4.2402 rnk 0.4382
+    [f1] ep3 done (131.9s) | val Spearman ep=+0.5481 avg-last-3=+0.5628
+    [f1] ep4 step 200/571 mse 3.2427 rnk 0.3630
+    [f1] ep4 step 400/571 mse 3.0453 rnk 0.3296
+    [f1] ep4 done (131.7s) | val Spearman ep=+0.5494 avg-last-3=+0.5569
+  fold 1 Spearman = +0.5569
+
+── Fold 2/5 (train=3425, val=856) ──
+    [f2] ep1 step 200/571 mse 8.4883 rnk 0.6629
+    [f2] ep1 step 400/571 mse 6.9044 rnk 0.6032
+    [f2] ep1 done (128.2s) | val Spearman ep=+0.5716 avg-last-1=+0.5716
+    [f2] ep2 step 200/571 mse 5.9511 rnk 0.5641
+    [f2] ep2 step 400/571 mse 6.1213 rnk 0.5557
+    [f2] ep2 done (126.5s) | val Spearman ep=+0.5908 avg-last-2=+0.5950
+    [f2] ep3 step 200/571 mse 4.5082 rnk 0.5249
+    [f2] ep3 step 400/571 mse 4.5702 rnk 0.4703
+    [f2] ep3 done (129.2s) | val Spearman ep=+0.5992 avg-last-3=+0.6064
+    [f2] ep4 step 200/571 mse 3.2766 rnk 0.3679
+    [f2] ep4 step 400/571 mse 3.0582 rnk 0.3311
+    [f2] ep4 done (126.5s) | val Spearman ep=+0.5947 avg-last-3=+0.6065
+  fold 2 Spearman = +0.6065
+
+── Fold 3/5 (train=3425, val=856) ──
+    [f3] ep1 step 200/571 mse 8.4014 rnk 0.6361
+    [f3] ep1 step 400/571 mse 7.1713 rnk 0.6062
+    [f3] ep1 done (126.9s) | val Spearman ep=+0.5361 avg-last-1=+0.5361
+    [f3] ep2 step 200/571 mse 5.7096 rnk 0.5477
+    [f3] ep2 step 400/571 mse 6.3022 rnk 0.5569
+    [f3] ep2 done (130.3s) | val Spearman ep=+0.5616 avg-last-2=+0.5590
+    [f3] ep3 step 200/571 mse 4.5421 rnk 0.4592
+    [f3] ep3 step 400/571 mse 4.7708 rnk 0.4988
+    [f3] ep3 done (127.3s) | val Spearman ep=+0.5693 avg-last-3=+0.5732
+    [f3] ep4 step 200/571 mse 3.4089 rnk 0.3539
+    [f3] ep4 step 400/571 mse 3.4274 rnk 0.3746
+    [f3] ep4 done (127.6s) | val Spearman ep=+0.5629 avg-last-3=+0.5757
+  fold 3 Spearman = +0.5757
+
+── Fold 4/5 (train=3425, val=856) ──
+    [f4] ep1 step 200/571 mse 8.1522 rnk 0.6390
+    [f4] ep1 step 400/571 mse 7.0136 rnk 0.6144
+    [f4] ep1 done (127.5s) | val Spearman ep=+0.5468 avg-last-1=+0.5468
+    [f4] ep2 step 200/571 mse 5.8575 rnk 0.5635
+    [f4] ep2 step 400/571 mse 5.7157 rnk 0.5273
+    [f4] ep2 done (127.4s) | val Spearman ep=+0.5522 avg-last-2=+0.5605
+    [f4] ep3 step 200/571 mse 4.6206 rnk 0.4655
+    [f4] ep3 step 400/571 mse 4.5509 rnk 0.4676
+    [f4] ep3 done (127.5s) | val Spearman ep=+0.5545 avg-last-3=+0.5635
+    [f4] ep4 step 200/571 mse 3.4014 rnk 0.3425
+    [f4] ep4 step 400/571 mse 3.1059 rnk 0.3421
+    [f4] ep4 done (129.3s) | val Spearman ep=+0.5514 avg-last-3=+0.5606
+  fold 4 Spearman = +0.5606
+
+── Fold 5/5 (train=3425, val=856) ──
+    [f5] ep1 step 200/571 mse 8.3582 rnk 0.6559
+    [f5] ep1 step 400/571 mse 7.2271 rnk 0.6153
+    [f5] ep1 done (127.0s) | val Spearman ep=+0.5136 avg-last-1=+0.5136
+    [f5] ep2 step 200/571 mse 5.6999 rnk 0.5465
+    [f5] ep2 step 400/571 mse 5.8652 rnk 0.5494
+    [f5] ep2 done (128.0s) | val Spearman ep=+0.5135 avg-last-2=+0.5209
+    [f5] ep3 step 200/571 mse 4.4236 rnk 0.4425
+    [f5] ep3 step 400/571 mse 4.5369 rnk 0.4374
+    [f5] ep3 done (130.0s) | val Spearman ep=+0.5046 avg-last-3=+0.5227
+    [f5] ep4 step 200/571 mse 3.1676 rnk 0.3288
+    [f5] ep4 step 400/571 mse 2.9205 rnk 0.3248
+    [f5] ep4 done (128.1s) | val Spearman ep=+0.4915 avg-last-3=+0.5114
+  fold 5 Spearman = +0.5114
+
+OOF Spearman = +0.5600  (folds [0.5569, 0.6065, 0.5757, 0.5606, 0.5114], mean +0.5622 ± 0.0308)
+  saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/deberta_v3_large_ctx_s777.npz

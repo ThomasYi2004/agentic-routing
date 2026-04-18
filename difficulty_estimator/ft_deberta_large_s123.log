@@ -1,0 +1,79 @@
+Device: cuda | model=microsoft/deberta-v3-large seed=123 epochs=4 avg-last=3 max_len=320 bs=8 lr=1e-05
+
+── Fold 1/5 (train=3424, val=857) ──
+    [f1] ep1 step 200/428 loss 7.9640
+    [f1] ep1 step 400/428 loss 7.3236
+    [f1] ep1 done (epoch time 105.3s) | val Spearman ep=+0.5010  avg-last-1=+0.5010
+    [f1] ep2 step 200/428 loss 6.0756
+    [f1] ep2 step 400/428 loss 5.5552
+    [f1] ep2 done (epoch time 104.3s) | val Spearman ep=+0.5519  avg-last-2=+0.5378
+    [f1] ep3 step 200/428 loss 4.5630
+    [f1] ep3 step 400/428 loss 4.4376
+    [f1] ep3 done (epoch time 104.4s) | val Spearman ep=+0.5604  avg-last-3=+0.5545
+    [f1] ep4 step 200/428 loss 3.2984
+    [f1] ep4 step 400/428 loss 3.1286
+    [f1] ep4 done (epoch time 105.9s) | val Spearman ep=+0.5511  avg-last-3=+0.5607
+  fold 1 Spearman (avg-last-3) = +0.5607
+
+── Fold 2/5 (train=3425, val=856) ──
+    [f2] ep1 step 200/429 loss 8.0456
+    [f2] ep1 step 400/429 loss 7.4052
+    [f2] ep1 done (epoch time 104.8s) | val Spearman ep=+0.5586  avg-last-1=+0.5586
+    [f2] ep2 step 200/429 loss 6.7503
+    [f2] ep2 step 400/429 loss 5.8045
+    [f2] ep2 done (epoch time 105.2s) | val Spearman ep=+0.5952  avg-last-2=+0.5885
+    [f2] ep3 step 200/429 loss 4.9505
+    [f2] ep3 step 400/429 loss 4.6588
+    [f2] ep3 done (epoch time 104.9s) | val Spearman ep=+0.5893  avg-last-3=+0.6017
+    [f2] ep4 step 200/429 loss 3.3410
+    [f2] ep4 step 400/429 loss 3.3319
+    [f2] ep4 done (epoch time 104.5s) | val Spearman ep=+0.5897  avg-last-3=+0.6046
+  fold 2 Spearman (avg-last-3) = +0.6046
+
+── Fold 3/5 (train=3425, val=856) ──
+    [f3] ep1 step 200/429 loss 8.1622
+    [f3] ep1 step 400/429 loss 7.1880
+    [f3] ep1 done (epoch time 105.0s) | val Spearman ep=+0.4998  avg-last-1=+0.4998
+    [f3] ep2 step 200/429 loss 6.2333
+    [f3] ep2 step 400/429 loss 5.8323
+    [f3] ep2 done (epoch time 105.0s) | val Spearman ep=+0.5596  avg-last-2=+0.5482
+    [f3] ep3 step 200/429 loss 4.9500
+    [f3] ep3 step 400/429 loss 4.7555
+    [f3] ep3 done (epoch time 104.9s) | val Spearman ep=+0.5650  avg-last-3=+0.5605
+    [f3] ep4 step 200/429 loss 3.5617
+    [f3] ep4 step 400/429 loss 3.6503
+    [f3] ep4 done (epoch time 105.6s) | val Spearman ep=+0.5595  avg-last-3=+0.5669
+  fold 3 Spearman (avg-last-3) = +0.5669
+
+── Fold 4/5 (train=3425, val=856) ──
+    [f4] ep1 step 200/429 loss 8.1003
+    [f4] ep1 step 400/429 loss 6.8096
+    [f4] ep1 done (epoch time 104.0s) | val Spearman ep=+0.5032  avg-last-1=+0.5032
+    [f4] ep2 step 200/429 loss 5.8131
+    [f4] ep2 step 400/429 loss 6.0539
+    [f4] ep2 done (epoch time 106.4s) | val Spearman ep=+0.5591  avg-last-2=+0.5436
+    [f4] ep3 step 200/429 loss 4.7404
+    [f4] ep3 step 400/429 loss 4.2880
+    [f4] ep3 done (epoch time 104.9s) | val Spearman ep=+0.5550  avg-last-3=+0.5548
+    [f4] ep4 step 200/429 loss 3.3407
+    [f4] ep4 step 400/429 loss 3.1982
+    [f4] ep4 done (epoch time 105.0s) | val Spearman ep=+0.5503  avg-last-3=+0.5640
+  fold 4 Spearman (avg-last-3) = +0.5640
+
+── Fold 5/5 (train=3425, val=856) ──
+    [f5] ep1 step 200/429 loss 8.2358
+    [f5] ep1 step 400/429 loss 7.1265
+    [f5] ep1 done (epoch time 106.0s) | val Spearman ep=+0.4896  avg-last-1=+0.4896
+    [f5] ep2 step 200/429 loss 5.9745
+    [f5] ep2 step 400/429 loss 5.8196
+    [f5] ep2 done (epoch time 104.9s) | val Spearman ep=+0.4856  avg-last-2=+0.5037
+    [f5] ep3 step 200/429 loss 4.6513
+    [f5] ep3 step 400/429 loss 4.4570
+    [f5] ep3 done (epoch time 104.8s) | val Spearman ep=+0.5068  avg-last-3=+0.5151
+    [f5] ep4 step 200/429 loss 3.2927
+    [f5] ep4 step 400/429 loss 3.1636
+    [f5] ep4 done (epoch time 105.8s) | val Spearman ep=+0.5039  avg-last-3=+0.5107
+  fold 5 Spearman (avg-last-3) = +0.5107
+
+OOF Spearman = +0.5520  (folds [0.5607, 0.6046, 0.5669, 0.564, 0.5107], mean +0.5614 ± 0.0299)
+  saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/deberta_v3_large_seed123.npz

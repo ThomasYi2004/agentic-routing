@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//local/home/tianyi/agentic-routing/**)",
+      "Read(//local/home/tianyi/agentic-routing/difficulty_estimation/**)",
+      "Bash(/local/home/tianyi/agentic-routing/.venv/bin/python *)",
+      "Bash(nvidia-smi)",
+      "Bash(tee /tmp/train_full.log)",
+      "WebSearch",
+      "Bash(tee /tmp/improve.log)",
+      "Bash(tee /tmp/analyze.log)"
+    ]
+  }
+}

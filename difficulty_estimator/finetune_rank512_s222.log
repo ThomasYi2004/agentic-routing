@@ -1,0 +1,79 @@
+Device: cuda | model=microsoft/deberta-v3-large seed=222 epochs=4 avg-last=3 mse=0.2 rank=1.0 max_len=512 bs=6 lr=1e-05
+
+── Fold 1/5 (train=3424, val=857) ──
+    [f1] ep1 step 200/571 mse 8.2112 rnk 0.6460
+    [f1] ep1 step 400/571 mse 7.1559 rnk 0.6248
+    [f1] ep1 done (126.8s) | val Spearman ep=+0.4951 avg-last-1=+0.4951
+    [f1] ep2 step 200/571 mse 5.7981 rnk 0.5603
+    [f1] ep2 step 400/571 mse 6.0895 rnk 0.5509
+    [f1] ep2 done (125.5s) | val Spearman ep=+0.5285 avg-last-2=+0.5253
+    [f1] ep3 step 200/571 mse 4.8001 rnk 0.4519
+    [f1] ep3 step 400/571 mse 4.2093 rnk 0.4497
+    [f1] ep3 done (125.8s) | val Spearman ep=+0.5482 avg-last-3=+0.5467
+    [f1] ep4 step 200/571 mse 3.3566 rnk 0.3776
+    [f1] ep4 step 400/571 mse 3.2864 rnk 0.3445
+    [f1] ep4 done (124.6s) | val Spearman ep=+0.5464 avg-last-3=+0.5494
+  fold 1 Spearman = +0.5494
+
+── Fold 2/5 (train=3425, val=856) ──
+    [f2] ep1 step 200/571 mse 7.9574 rnk 0.6437
+    [f2] ep1 step 400/571 mse 7.3838 rnk 0.6188
+    [f2] ep1 done (125.2s) | val Spearman ep=+0.5759 avg-last-1=+0.5759
+    [f2] ep2 step 200/571 mse 6.0104 rnk 0.5768
+    [f2] ep2 step 400/571 mse 5.7838 rnk 0.5124
+    [f2] ep2 done (126.2s) | val Spearman ep=+0.5754 avg-last-2=+0.5898
+    [f2] ep3 step 200/571 mse 4.5135 rnk 0.4400
+    [f2] ep3 step 400/571 mse 4.4711 rnk 0.4436
+    [f2] ep3 done (124.7s) | val Spearman ep=+0.5862 avg-last-3=+0.6049
+    [f2] ep4 step 200/571 mse 3.1388 rnk 0.3723
+    [f2] ep4 step 400/571 mse 3.1988 rnk 0.3441
+    [f2] ep4 done (124.6s) | val Spearman ep=+0.5848 avg-last-3=+0.5949
+  fold 2 Spearman = +0.5949
+
+── Fold 3/5 (train=3425, val=856) ──
+    [f3] ep1 step 200/571 mse 8.3389 rnk 0.6534
+    [f3] ep1 step 400/571 mse 7.2258 rnk 0.6013
+    [f3] ep1 done (126.0s) | val Spearman ep=+0.5465 avg-last-1=+0.5465
+    [f3] ep2 step 200/571 mse 5.8901 rnk 0.5437
+    [f3] ep2 step 400/571 mse 5.6894 rnk 0.5637
+    [f3] ep2 done (125.0s) | val Spearman ep=+0.5569 avg-last-2=+0.5607
+    [f3] ep3 step 200/571 mse 4.3309 rnk 0.4422
+    [f3] ep3 step 400/571 mse 4.1616 rnk 0.4377
+    [f3] ep3 done (126.4s) | val Spearman ep=+0.5653 avg-last-3=+0.5692
+    [f3] ep4 step 200/571 mse 2.8800 rnk 0.3214
+    [f3] ep4 step 400/571 mse 2.7541 rnk 0.3391
+    [f3] ep4 done (127.7s) | val Spearman ep=+0.5508 avg-last-3=+0.5657
+  fold 3 Spearman = +0.5657
+
+── Fold 4/5 (train=3425, val=856) ──
+    [f4] ep1 step 200/571 mse 8.1261 rnk 0.6700
+    [f4] ep1 step 400/571 mse 6.9315 rnk 0.6093
+    [f4] ep1 done (124.8s) | val Spearman ep=+0.5126 avg-last-1=+0.5126
+    [f4] ep2 step 200/571 mse 5.5032 rnk 0.5409
+    [f4] ep2 step 400/571 mse 6.0823 rnk 0.5569
+    [f4] ep2 done (124.9s) | val Spearman ep=+0.5224 avg-last-2=+0.5328
+    [f4] ep3 step 200/571 mse 4.4359 rnk 0.4451
+    [f4] ep3 step 400/571 mse 4.2124 rnk 0.4416
+    [f4] ep3 done (126.9s) | val Spearman ep=+0.5524 avg-last-3=+0.5492
+    [f4] ep4 step 200/571 mse 2.8976 rnk 0.3396
+    [f4] ep4 step 400/571 mse 2.7819 rnk 0.3170
+    [f4] ep4 done (127.4s) | val Spearman ep=+0.5329 avg-last-3=+0.5449
+  fold 4 Spearman = +0.5449
+
+── Fold 5/5 (train=3425, val=856) ──
+    [f5] ep1 step 200/571 mse 8.4153 rnk 0.6696
+    [f5] ep1 step 400/571 mse 6.9961 rnk 0.5967
+    [f5] ep1 done (127.2s) | val Spearman ep=+0.4903 avg-last-1=+0.4903
+    [f5] ep2 step 200/571 mse 6.0699 rnk 0.5481
+    [f5] ep2 step 400/571 mse 5.7958 rnk 0.5228
+    [f5] ep2 done (127.5s) | val Spearman ep=+0.5007 avg-last-2=+0.5012
+    [f5] ep3 step 200/571 mse 4.5374 rnk 0.4227
+    [f5] ep3 step 400/571 mse 4.5535 rnk 0.4493
+    [f5] ep3 done (127.5s) | val Spearman ep=+0.5173 avg-last-3=+0.5123
+    [f5] ep4 step 200/571 mse 2.9134 rnk 0.3340
+    [f5] ep4 step 400/571 mse 3.2652 rnk 0.3623
+    [f5] ep4 done (127.5s) | val Spearman ep=+0.5062 avg-last-3=+0.5143
+  fold 5 Spearman = +0.5143
+
+OOF Spearman = +0.5521  (folds [0.5494, 0.5949, 0.5657, 0.5449, 0.5143], mean +0.5538 ± 0.0264)
+  saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/deberta_v3_large_rank512_s222.npz

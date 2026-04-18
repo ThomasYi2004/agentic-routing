@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import datasets; print\\('datasets:', datasets.__version__\\)\")",
+      "Bash(python -c \"import sklearn; print\\('sklearn:', sklearn.__version__\\)\")",
+      "Bash(python -c \"import xgboost; print\\('xgboost:', xgboost.__version__\\)\")",
+      "Bash(python -c \"import sentence_transformers; print\\('sentence_transformers:', sentence_transformers.__version__\\)\")",
+      "Bash(python -c \"import lightgbm; print\\('lightgbm:', lightgbm.__version__\\)\")",
+      "Bash(uv pip *)",
+      "Bash(python *)",
+      "Bash(uv run *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(grep -vE \"^Batches|^Generating|^Xet|^$|pip install\")",
+      "Bash(nvidia-smi)",
+      "Bash(pip list *)",
+      "Bash(uv --version)",
+      "Bash(uv init *)",
+      "Bash(uv sync *)",
+      "Bash(uv python *)",
+      "Bash(CUDA_VISIBLE_DEVICES=0 uv run *)",
+      "Bash(uv add *)",
+      "Bash(env)",
+      "Bash(tee results_v4.log)"
+    ]
+  }
+}

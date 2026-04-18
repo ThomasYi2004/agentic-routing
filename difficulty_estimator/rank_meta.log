@@ -1,0 +1,11 @@
+bases: 24
+  XGBRanker top-8    Spearman -0.0075
+  XGBRanker top-12   Spearman -0.0075
+  XGBRanker top-17   Spearman -0.0075
+  XGBRanker top-24   Spearman -0.0075
+  simplex-ranker α=0.0   Spearman +0.5976
+  simplex-ranker α=0.1   Spearman +0.5931
+  simplex-ranker α=0.2   Spearman +0.5782
+  simplex-ranker α=0.3   Spearman +0.5484
+  simplex-ranker α=0.5   Spearman +0.4146
+  simplex-ranker α=0.7   Spearman +0.2195

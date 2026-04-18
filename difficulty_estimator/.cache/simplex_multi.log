@@ -1,0 +1,21 @@
+27 bases
+  NNLS-start simplex  Spearman +0.5997
+  trial 1: new best +0.5997
+  trial 4: new best +0.5997
+  trial 8: new best +0.5997
+
+=== BEST simplex Spearman +0.5997 ===
+  w(X_qwen2_7b_ranktgt              ) = +0.5537
+  w(M5_xgb                          ) = +0.1100
+  w(F8_deberta_L_ctx                ) = +0.1000
+  w(X_nn_on_mega                    ) = +0.0800
+  w(X_nn_on_qwen2_7b                ) = +0.0684
+  w(F5_deberta_L_s999               ) = +0.0400
+  w(F2_deberta_L_s123               ) = +0.0280
+  w(F9_deberta_L_rank555            ) = +0.0100
+  w(X_megaV2_mse                    ) = +0.0036
+  w(X_mega_emb                      ) = +0.0027
+  w(F7_deberta_L_rank               ) = +0.0020
+  w(X_megaV2_rnk                    ) = +0.0012
+
+saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/simplex_multi.npz

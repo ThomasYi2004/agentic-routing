@@ -1,0 +1,88 @@
+Device: cuda
+
+[1] Non-fine-tune OOFs ...
+[2] Fine-tune OOFs ...
+
+Base OOFs:
+  B6_tfidf                  Spearman +0.5173  Pearson +0.5141 MAE 0.267
+  M1_bge                    Spearman +0.5137  Pearson +0.5073 MAE 0.261
+  M2_gte                    Spearman +0.5078  Pearson +0.5029 MAE 0.264
+  M3_e5                     Spearman +0.5230  Pearson +0.5196 MAE 0.260
+  M4_cat                    Spearman +0.5293  Pearson +0.5259 MAE 0.255
+  M6_rank                   Spearman +0.5316  Pearson +0.5266 MAE 0.265
+  M5_xgb                    Spearman +0.5320  Pearson +0.5289 MAE 0.258
+  F1_deberta_L_s42          Spearman +0.5318  Pearson +0.5231 MAE 0.249
+  F2_deberta_L_s123         Spearman +0.5520  Pearson +0.5420 MAE 0.244
+  F3_deberta_B_s42          Spearman +0.5401  Pearson +0.5288 MAE 0.248
+  F4_mathberta_s42          Spearman +0.5038  Pearson +0.4933 MAE 0.257
+  F12_deberta_L_seedavg     Spearman +0.5543  Pearson +0.5468 MAE 0.241
+  F_all_FT_avg              Spearman +0.5618  Pearson +0.5542 MAE 0.239
+
+Pearson corr among base preds:
+                   B6_tfidf  M1_bge  M2_gte  M3_e5  M4_cat  M6_rank  M5_xgb  F1_deberta_L_s42  F2_deberta_L_s123  F3_deberta_B_s42  F4_mathberta_s42
+B6_tfidf              1.000   0.839   0.847  0.828   0.838    0.840   0.841             0.790              0.816             0.809             0.789
+M1_bge                0.839   1.000   0.969  0.878   0.960    0.959   0.894             0.778              0.801             0.785             0.757
+M2_gte                0.847   0.969   1.000  0.891   0.943    0.942   0.901             0.778              0.804             0.784             0.763
+M3_e5                 0.828   0.878   0.891  1.000   0.928    0.927   0.905             0.802              0.824             0.801             0.769
+M4_cat                0.838   0.960   0.943  0.928   1.000    0.997   0.911             0.802              0.825             0.807             0.769
+M6_rank               0.840   0.959   0.942  0.927   0.997    1.000   0.911             0.802              0.827             0.808             0.770
+M5_xgb                0.841   0.894   0.901  0.905   0.911    0.911   1.000             0.795              0.820             0.799             0.770
+F1_deberta_L_s42      0.790   0.778   0.778  0.802   0.802    0.802   0.795             1.000              0.896             0.868             0.798
+F2_deberta_L_s123     0.816   0.801   0.804  0.824   0.825    0.827   0.820             0.896              1.000             0.900             0.813
+F3_deberta_B_s42      0.809   0.785   0.784  0.801   0.807    0.808   0.799             0.868              0.900             1.000             0.817
+F4_mathberta_s42      0.789   0.757   0.763  0.769   0.769    0.770   0.770             0.798              0.813             0.817             1.000
+
+========================================================================
+STACKS (Ridge meta, 5-fold CV)
+========================================================================
+  prev stack (no FT)                                       α=1.00   Spearman +0.5514  Pearson +0.5486  MAE 0.251
+  + F1 deberta-L s42                                       α=1.00   Spearman +0.5610  Pearson +0.5586  MAE 0.248
+  + F2 deberta-L s123                                      α=1.00   Spearman +0.5654  Pearson +0.5620  MAE 0.246
+  + seed-avg(F1,F2)                                        α=1.00   Spearman +0.5666  Pearson +0.5636  MAE 0.246
+  + seed-avg + F3 deberta-B                                α=1.00   Spearman +0.5678  Pearson +0.5645  MAE 0.246
+  + seed-avg + F3 + F4                                     α=1.00   Spearman +0.5677  Pearson +0.5643  MAE 0.246
+  all base learners (full stack)                           α=1.00   Spearman +0.5673  Pearson +0.5637  MAE 0.246
+
+  alpha scan on full stack:
+    alpha=0.25   Spearman +0.5671
+    alpha=0.50   Spearman +0.5672
+    alpha=1.00   Spearman +0.5673
+    alpha=2.00   Spearman +0.5674
+    alpha=4.00   Spearman +0.5675
+    alpha=8.00   Spearman +0.5675
+    alpha=16.00  Spearman +0.5676
+    alpha=32.00  Spearman +0.5675
+  best alpha = 16.0  (Spearman +0.5676)
+
+  rank-standardised columns:
+  rank-cols full                                           α=1.00   Spearman +0.5668  Pearson +0.5598  MAE 0.247
+
+[4] NNLS blend (weights ≥ 0) — uses OOFs directly, no extra CV
+  weights:
+    B6_tfidf                  w = +0.1615
+    M1_bge                    w = +0.0000
+    M2_gte                    w = +0.0000
+    M3_e5                     w = +0.0217
+    M5_xgb                    w = +0.2496
+    M6_rank                   w = +0.1588
+    F1_deberta_L_s42          w = +0.0740
+    F2_deberta_L_s123         w = +0.1756
+    F3_deberta_B_s42          w = +0.0928
+    F4_mathberta_s42          w = +0.0385
+  Spearman +0.5721  MAE 0.245
+
+[5] Simplex weight search maximising Spearman (hill climb on OOFs)
+  hill-climbed weights (sum=1):
+    B6_tfidf                  w = +0.1061
+    M1_bge                    w = +0.0000
+    M2_gte                    w = +0.0000
+    M3_e5                     w = +0.0023
+    M5_xgb                    w = +0.2567
+    M6_rank                   w = +0.1833
+    F1_deberta_L_s42          w = +0.0761
+    F2_deberta_L_s123         w = +0.2205
+    F3_deberta_B_s42          w = +0.1154
+    F4_mathberta_s42          w = +0.0395
+  Spearman +0.5724  MAE 0.243
+
+  saved → /local/home/tianyi/agentic-routing/difficulty_estimator/.cache/final_predictions.npz

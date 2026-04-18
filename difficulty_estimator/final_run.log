@@ -1,0 +1,59 @@
+Device: cuda
+Loading lm-provers/FineProofs-SFT ...
+  N = 4281 | y mean 0.464 std 0.357
+  categories: {'Number Theory': 1132, 'Geometry': 1011, 'Combinatorics': 813, 'Algebra': 644, 'Inequalities': 390, 'Other': 186, 'Calculus': 105}
+  sources: {'aops': 3047, 'olympiads': 1234}
+
+=== Baselines ===
+  B0 global mean                                   | Spearman -0.0225 | Pearson -0.0268 | MAE 0.323
+  B1 category-mean target                          | Spearman +0.2719 | Pearson +0.2785 | MAE 0.303
+  B2 source-mean target                            | Spearman +0.1848 | Pearson +0.2456 | MAE 0.308
+  B3 0.5·cat + 0.5·src mean                        | Spearman +0.3626 | Pearson +0.3610 | MAE 0.303
+  B4 length feats + Ridge                          | Spearman +0.4075 | Pearson +0.3879 | MAE 0.288
+  B5 length feats + GradientBoosting               | Spearman +0.4154 | Pearson +0.4048 | MAE 0.281
+
+  building TF-IDF (word+char) ...
+  TF-IDF shape (4281, 37301)  (1.5s)
+  B6 TF-IDF(word+char) + Ridge                     | Spearman +0.5173 | Pearson +0.5141 | MAE 0.267
+
+=== Embedding-based models ===
+  [cache] BAAI/bge-large-en-v1.5 → (4281, 1024)
+  [cache] thenlper/gte-large → (4281, 1024)
+  [cache] intfloat/e5-large-v2 → (4281, 1024)
+  concat shape (4281, 3072)
+  M1 bge-large + Ridge                             | Spearman +0.5137 | Pearson +0.5073 | MAE 0.261
+  M2 gte-large + Ridge                             | Spearman +0.5078 | Pearson +0.5029 | MAE 0.264
+  M3 e5-large-v2 + Ridge                           | Spearman +0.5230 | Pearson +0.5196 | MAE 0.260
+  M4 concat-3-emb + Ridge                          | Spearman +0.5293 | Pearson +0.5259 | MAE 0.255
+  M5 concat-3-emb + XGBoost(GPU)                   | Spearman +0.5320 | Pearson +0.5289 | MAE 0.258
+  M6 concat-3-emb + Ridge(rank(y))                 | Spearman +0.5316 | Pearson +0.5266 | MAE 0.265
+
+=== Stacking ===
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge) | Spearman +0.5514 | Pearson +0.5486 | MAE 0.251
+
+========================================================================================
+RANKED (by OOF Spearman, 5-fold CV, seed=42)
+========================================================================================
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge) | Spearman +0.5514 | Pearson +0.5486 | MAE 0.251
+  M5 concat-3-emb + XGBoost(GPU)                   | Spearman +0.5320 | Pearson +0.5289 | MAE 0.258
+  M6 concat-3-emb + Ridge(rank(y))                 | Spearman +0.5316 | Pearson +0.5266 | MAE 0.265
+  M4 concat-3-emb + Ridge                          | Spearman +0.5293 | Pearson +0.5259 | MAE 0.255
+  M3 e5-large-v2 + Ridge                           | Spearman +0.5230 | Pearson +0.5196 | MAE 0.260
+  B6 TF-IDF(word+char) + Ridge                     | Spearman +0.5173 | Pearson +0.5141 | MAE 0.267
+  M1 bge-large + Ridge                             | Spearman +0.5137 | Pearson +0.5073 | MAE 0.261
+  M2 gte-large + Ridge                             | Spearman +0.5078 | Pearson +0.5029 | MAE 0.264
+  B5 length feats + GradientBoosting               | Spearman +0.4154 | Pearson +0.4048 | MAE 0.281
+  B4 length feats + Ridge                          | Spearman +0.4075 | Pearson +0.3879 | MAE 0.288
+  B3 0.5·cat + 0.5·src mean                        | Spearman +0.3626 | Pearson +0.3610 | MAE 0.303
+  B1 category-mean target                          | Spearman +0.2719 | Pearson +0.2785 | MAE 0.303
+  B2 source-mean target                            | Spearman +0.1848 | Pearson +0.2456 | MAE 0.308
+  B0 global mean                                   | Spearman -0.0225 | Pearson -0.0268 | MAE 0.323
+
+========================================================================================
+IMPROVEMENT OVER BASELINES (Spearman)
+========================================================================================
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge)  vs  B0 global mean                      Δ Spearman = +0.5739
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge)  vs  B1 category-mean target             Δ Spearman = +0.2796
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge)  vs  B3 0.5·cat + 0.5·src mean           Δ Spearman = +0.1889
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge)  vs  B4 length feats + Ridge             Δ Spearman = +0.1439
+  M7 Ridge stack (TF-IDF + 3 emb + XGB + rankRidge)  vs  B6 TF-IDF(word+char) + Ridge        Δ Spearman = +0.0342
