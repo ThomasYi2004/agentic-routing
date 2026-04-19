@@ -31,24 +31,25 @@ with open(kb_path, "r") as f:
     data = json.load(f)
 
 kb = [KBEntry(**d) for d in data]
-w_c_set = [0.01,0.05,0.1,0.15,0.2,0.25,0.3,0.4,0.5,0.75,1]
-for w_c in w_c_set:
-    correct = np.linspace(0, 0, 30, dtype=int)
-    cost = np.linspace(0, 0, 30, dtype=int)
-    fail = np.linspace(0, 0, 30, dtype=int)
-    count_models = [{} for _ in range(30)]
-    new_kb = []
-    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=kb,w_c=w_c):
+w_c_set = [4.5,5,5.5]
+for i in range(2,6):
+    for w_c in w_c_set:
+        correct = np.linspace(0, 0, 30, dtype=int)
+        cost = np.linspace(0, 0, 30, dtype=int)
+        fail = np.linspace(0, 0, 30, dtype=int)
+        count_models = [{} for _ in range(30)]
+        new_kb = []
+        for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=kb,w_c=w_c,dataset=i):
 
-        cost[solver_response.idx] = solver_response.detailed_cost["cost"]
-        fail[solver_response.idx] = solver_response.fail
-        new_kb.extend(solver_response.tmp_kb)
-        count_models[solver_response.idx] = solver_response.count_models
-        if solver_response.correct_solve:
-            correct[solver_response.idx] = 1
+            cost[solver_response.idx] = solver_response.detailed_cost["cost"]
+            fail[solver_response.idx] = solver_response.fail
+            new_kb.extend(solver_response.tmp_kb)
+            count_models[solver_response.idx] = solver_response.count_models
+            if solver_response.correct_solve:
+                correct[solver_response.idx] = 1
 
-    # models = [o.l for o in new_kb]
-    new_kb = [o.__dict__ for o in new_kb]
-    print(correct)
-    with open(f"benchmark/evoroute_w_c-{w_c}.json", "w") as f:
-        json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
+        # models = [o.l for o in new_kb]
+        new_kb = [o.__dict__ for o in new_kb]
+        print(correct)
+        with open(f"benchmark/evoroute_r{i}-{w_c}.json", "w") as f:
+            json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

@@ -48,12 +48,13 @@ class AgentPool(BaseSolver):
             kblock=self.kblock,
             answer=answer,
             count_models = self.count_models,
-            w_c = self.w_c
+            w_c = self.w_c,
+            dataset = self.dataset
             )
         return agent.solve(stmt)
 
     @override
-    def solve_batch(self, stmt_batch: list[tuple[str, Any]], batch_idx_to_problem_idx: dict[int, int], batch_idx_to_run_idx: dict[int, int], kb=[],w_c=None):
+    def solve_batch(self, stmt_batch: list[tuple[str, Any]], batch_idx_to_problem_idx: dict[int, int], batch_idx_to_run_idx: dict[int, int], kb=[],w_c=None,dataset=None):
         """
         Solves a batch of problems. Handles multithreading, launching one Agent per problem.
 
@@ -68,6 +69,7 @@ class AgentPool(BaseSolver):
 
         self.kb = kb
         self.w_c = w_c
+        self.dataset = dataset
         logger.info(f"Starting agents with n_threads={self.n_threads} for batch of size {len(stmt_batch)}.")
         with ThreadPoolExecutor(max_workers=self.n_threads) as executor:
             futures = []

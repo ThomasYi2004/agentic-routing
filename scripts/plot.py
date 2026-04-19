@@ -8,6 +8,7 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 
 from agent_route.agents.select_models import FeatureEntry
+from sklearn.linear_model import LinearRegression, LogisticRegression
 
 # with open("knowledge_base/save.json", "r") as f:
 #     data = json.load(f)
@@ -515,6 +516,87 @@ with open(f"knowledge_base/dmv_features_25.json", "r") as f:
 #     plt.legend()
 #     plt.show()
 
+w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
+x=[]
+y=[]
+for w_c in w_c_set:
+    P = 0
+    cost = 0
+    for j in range(2,6):
+        with open(f"benchmark/myselectordiff_manual_r{j}-{w_c}.json", "r") as f:
+            data = json.load(f)
+            data = data['kb']
+            unrolled = [FeatureEntry(**o) for i in data for o in i]
+            P += sum([o[0]['P'] for o in data])/len(data)
+            cost += sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(cost/4)
+    y.append(P/4)
+    print("difficulty",w_c,cost, P)
+    print()
+
+plt.scatter(x,y,label="difficulty")
+
+w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
+x=[]
+y=[]
+for w_c in w_c_set:
+    P = 0
+    cost = 0
+    for j in range(2,6):
+        with open(f"benchmark/myselectordiff_manual_goodfilter_r{j}-{w_c}.json", "r") as f:
+            data = json.load(f)
+            data = data['kb']
+            unrolled = [FeatureEntry(**o) for i in data for o in i]
+            P += sum([o[0]['P'] for o in data])/len(data)
+            cost += sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(cost/4)
+    y.append(P/4)
+    print("difficulty",w_c,cost, P)
+    print()
+
+plt.scatter(x,y,label="difficulty good filter")
+
+w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
+x=[]
+y=[]
+for w_c in w_c_set:
+    P = 0
+    cost = 0
+    for j in range(2,6):
+        with open(f"benchmark/myselectordiff_manual_badfilter_r{j}-{w_c}.json", "r") as f:
+            data = json.load(f)
+            data = data['kb']
+            unrolled = [FeatureEntry(**o) for i in data for o in i]
+            P += sum([o[0]['P'] for o in data])/len(data)
+            cost += sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(cost/4)
+    y.append(P/4)
+    print("difficulty",w_c,cost, P)
+    print()
+
+plt.scatter(x,y,label="difficulty bad filter")
+
+w_c_set = [0,1,2,4,4.5,5,5.5,6,8,10,100,1000]
+x=[]
+y=[]
+for w_c in w_c_set:
+    P = 0
+    cost = 0
+    for j in range(2,6):
+        with open(f"benchmark/evoroute_r{j}-{w_c}.json", "r") as f:
+            data = json.load(f)['kb']
+            P += sum([o['P'] for o in data])/len(data)
+            cost += sum([o['c'] for o in data])/len(data)
+    x.append(cost/4)
+    y.append(P/4)
+    print("evoroute",w_c,cost, P)
+    print()
+
+plt.scatter(x,y,label="evoroute")
+
+plt.legend()
+plt.show()
+
 x=[]
 y=[]
 w_c_set = [0,0.25,0.5,0.75,1]
@@ -665,6 +747,23 @@ for w_c in w_c_set:
         print()
 
 plt.scatter(x,y,label="evoroute")
+
+w_c_set=[0,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.92,0.94,0.96,0.98,1]
+x=[]
+y=[]
+for w_c in w_c_set:
+    with open(f"benchmark/myselectordiff_manual-{w_c}.json", "r") as f:
+        data = json.load(f)
+        data = data['kb']
+        unrolled = [FeatureEntry(**o) for i in data for o in i]
+        P = sum([o[0]['P'] for o in data])/len(data)
+        cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
+        print("gb",w_c,cost, P)
+        print()
+
+plt.scatter(x,y,label="difficulty")
 plt.legend()
 plt.show()
 
@@ -925,7 +1024,11 @@ y=[]
 mymap = dict()
 mycount = dict()
 mycost = dict()
-with open(f"build_dataset/save_generators.json", "r") as f:
+filter = dict()
+filter[0] = np.linspace(0,0,30)
+filter[1] = np.linspace(0,0,30)
+countfilter = np.linspace(0,0,30)
+with open(f"build_dataset/save_generators_2.json", "r") as f:
     data = json.load(f)
     for gen1 in [0,4]:
         for gen2 in [1,5]:
@@ -939,6 +1042,23 @@ with open(f"build_dataset/save_generators.json", "r") as f:
                             for k2 in range(2):
                                 for k3 in range(2):
                                     # try:    
+                                    try:
+                                        textgen1 = parse_result(data[i]['answers'][gen1])
+                                        textgen2 = parse_result(data[i]['answers'][gen2])
+                                        textgen3 = parse_result(data[i]['answers'][gen3])
+                                        textgen4 = parse_result(data[i]['answers'][gen4])
+                                        match1 = re.search(r"\d+", textgen1)
+                                        match2 = re.search(r"\d+", textgen2)
+                                        match3 = re.search(r"\d+", textgen3)
+                                        match4 = re.search(r"\d+", textgen4)
+                                        result1 = int(match1.group())
+                                        result2 = int(match2.group())
+                                        # result3 = int(match3.group())
+                                        # result4 = int(match4.group())
+                                        answer = int(rows[i]['answer'])
+                                    except:
+                                        continue
+                                        
                                     ind1 = k1*64+gen1*8+gen2
                                     ind2 = k2*64+gen3*8+gen4
                                     fil1 = mydict[i][ind1]
@@ -948,6 +1068,12 @@ with open(f"build_dataset/save_generators.json", "r") as f:
                                     match1 = re.search(r"\d+", text1)
                                     if match1:
                                         ind1 = int(match1.group())
+                                        if (result1 == result2 and (result1 == answer or result2 == answer)):
+                                            countfilter[i] += 1
+                                            if (result1 == answer and ind1 == 0):
+                                                    filter[k1][i] += 1
+                                            elif (result2 == answer and ind1 == 1):
+                                                filter[k1][i] += 1
                                     else:
                                         continue
 
@@ -997,6 +1123,21 @@ for i in range(5):
 plt.scatter(x,y)
 plt.show()
 
+difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
+      0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
+      0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+
+for i in range(30):
+    if (countfilter[i] == 0):
+        filter[0][i] = -1
+        filter[1][i] = -1
+    else:
+        filter[0][i] /= countfilter[i]/2
+        filter[1][i] /= countfilter[i]/2
+# plt.scatter(difficulty_scores, filter[0])
+plt.scatter(difficulty_scores,filter[1])
+plt.show()
+
 
 solved1 = np.linspace(0,0,30)
 with open("build_dataset/save_singlemodel-gptoss.json", "r") as f:
@@ -1032,57 +1173,75 @@ plt.scatter(np.linspace(0,30,30),(solved+solved1)/2)
 plt.show()
 
 x=[]
-y=[]
-with open(f"build_dataset/save_generators_2.json", "r") as f:
-    data = json.load(f)
-    
-    for i in range(30):
-        rate = 0
-        for j in range(4):
-            try:
-                text1 = data[i]['answers'][j]
-                text1 = parse_result(text1)
-                match1 = re.search(r"\d+", text1)
-                if match1:
-                    ind1 = int(match1.group())
-                else:
-                    continue
-            
-                if (ind1 == int(rows[i]['answer'])):
-                    rate += 1
-            except:
-                pass
-        y.append(rate/4)
+y=np.linspace(0,0,30)
+for i in range(2,6):
+    with open(f"build_dataset/save_generators_{i}.json", "r") as f:
+        data = json.load(f)
+        
+        for i in range(30):
+            rate = 0
+            for j in range(4):
+                try:
+                    text1 = data[i]['answers'][j]
+                    text1 = parse_result(text1)
+                    match1 = re.search(r"\d+", text1)
+                    if match1:
+                        ind1 = int(match1.group())
+                    else:
+                        continue
+                
+                    if (ind1 == int(rows[i]['answer'])):
+                        rate += 1
+                except:
+                    pass
+            y[i] += rate/4
 
-plt.scatter(np.linspace(0,30,30),y)
+y /= 4
+plt.scatter(difficulty_scores,y)
 # plt.show()
 
 x=[]
-y2=[]
-with open(f"build_dataset/save_generators_2.json", "r") as f:
-    data = json.load(f)
-    
-    for i in range(30):
-        rate = 0
-        for j in range(4,8):
-            try:
-                text1 = data[i]['answers'][j]
-                text1 = parse_result(text1)
-                match1 = re.search(r"\d+", text1)
-                if match1:
-                    ind1 = int(match1.group())
-                else:
-                    continue
-            
-                if (ind1 == int(rows[i]['answer'])):
-                    rate += 1
-            except:
-                pass
-        y2.append(rate/4)
+y2=np.linspace(0,0,30)
+for i in range(2,6):
+    with open(f"build_dataset/save_generators_{i}.json", "r") as f:
+        data = json.load(f)
+        
+        for i in range(30):
+            rate = 0
+            for j in range(4,8):
+                try:
+                    text1 = data[i]['answers'][j]
+                    text1 = parse_result(text1)
+                    match1 = re.search(r"\d+", text1)
+                    if match1:
+                        ind1 = int(match1.group())
+                    else:
+                        continue
+                
+                    if (ind1 == int(rows[i]['answer'])):
+                        rate += 1
+                except:
+                    pass
+            y2[i] += rate/4
 
-plt.scatter(np.linspace(0,30,30),y2)
+from sklearn.linear_model import HuberRegressor
+from scipy.stats import spearmanr
+y2 /= 4
+# plt.scatter(difficulty_scores,y2)
+linreg = HuberRegressor()
+linreg.fit([[o] for o in difficulty_scores], y)
+pred = linreg.predict([[0.3],[0.8]])
+plt.plot([0.3,0.8], [pred[0],pred[1]])
+linreg = HuberRegressor()
+linreg.fit([[o] for o in difficulty_scores], y2)
+pred = linreg.predict([[0.3],[0.8]])
+plt.plot([0.3,0.8], [pred[0],pred[1]])
 plt.show()
 
 print((np.array(y)+np.array(y2))/2)
 print(y)
 print(y2)
+
+corr, p_value = spearmanr(difficulty_scores, y)
+print(f"Spearman correlation coefficient: {corr}")
+print(f"P-value: {p_value}")

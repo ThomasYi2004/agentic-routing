@@ -19,6 +19,7 @@ class GenselectAgent(Graph):
     SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector, "myselect": MySelector}
 
     def __init__(self, batch_idx, problem_idx, run_idx, solver_config, **kwargs):
+        self.dataset = kwargs.get("dataset")
         super().__init__(batch_idx,problem_idx,run_idx,solver_config)
         self.model_config = solver_config["model_config"]["models"]
         self.scaffold_config = solver_config["scaffold_config"]

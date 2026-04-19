@@ -21,8 +21,8 @@ class Graph(BaseAgent):
         # with open("build_dataset/save_dmv.json", "r") as f:
         #     data = json.load(f)
         self.saved_gens = None
-        self.generator_dataset = "build_dataset/save_generators_2.json"
-        with open("build_dataset/save_all_2.json", "r") as f:
+        self.generator_dataset = f"build_dataset/save_generators_{self.dataset}.json"
+        with open(f"build_dataset/save_all_{self.dataset}.json", "r") as f:
             data = json.load(f)
         self.saved_all = data
         # self.saved_all = None

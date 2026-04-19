@@ -18,11 +18,11 @@ rows = [
 # print(rows)
 
 
-kb_path = "build_dataset/save_generators_3.json"
+kb_path = "build_dataset/save_generators_1.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 solver = load_model_config("configs/models/agents/build_dataset.yaml")
-kb_path = "build_dataset/save_all_3.json"
+kb_path = "build_dataset/save_all_1.json"
 
 # kb = [KBEntry(**d) for d in data]
 kb = [[] for _ in range(30)]

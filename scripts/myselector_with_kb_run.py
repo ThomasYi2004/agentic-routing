@@ -37,33 +37,35 @@ for o in data:
     for d in o:
         tmp.append(FeatureEntry(**d))
     kb.append(tmp)
-w_c_set = [100,250,500]
-for w_c in w_c_set:
-    # print(w_c)
-    correct = np.linspace(0, 0, 30, dtype=int)
-    cost = np.linspace(0, 0, 30, dtype=int)
-    fail = np.linspace(0, 0, 30, dtype=int)
-    count_models = [{} for _ in range(30)]
-    new_kb = []
-    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=kb,w_c=w_c):
+w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
+for i in range(2,6):
+    for w_c in w_c_set:
+        # print(w_c)
+        correct = np.linspace(0, 0, 30, dtype=int)
+        cost = np.linspace(0, 0, 30, dtype=int)
+        fail = np.linspace(0, 0, 30, dtype=int)
+        count_models = [{} for _ in range(30)]
+        new_kb = []
+        for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=kb,w_c=w_c, dataset=i):
 
-        cost[solver_response.idx] = solver_response.detailed_cost["cost"]
-        fail[solver_response.idx] = solver_response.fail
-        tmp_kb = [o.__dict__ for o in solver_response.tmp_kb]
-        new_kb.append(tmp_kb)
-        # new_kb.append(solver_response.tmp_kb)
-        count_models[solver_response.idx] = solver_response.count_models
-        if solver_response.correct_solve:
-            correct[solver_response.idx] = 1
+            cost[solver_response.idx] = solver_response.detailed_cost["cost"]
+            fail[solver_response.idx] = solver_response.fail
+            tmp_kb = [o.__dict__ for o in solver_response.tmp_kb]
+            new_kb.append(tmp_kb)
+            # new_kb.append(solver_response.tmp_kb)
+            count_models[solver_response.idx] = solver_response.count_models
+            if solver_response.correct_solve:
+                correct[solver_response.idx] = 1
 
-    # p = 0.65
-    # models = [o.l for o in new_kb]
-    data.extend(new_kb)
-    print(correct)
-    print(sum(correct))
-    # kb_path = "knowledge_base/save_features2.json"
-    #saved with w_c=0.05
-    # with open(kb_path,"w") as f:
-    #     json.dump(data, f)
-    with open(f"benchmark/myselectordiff_gb-{w_c}.json", "w") as f:
-        json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
+        # p = 0.65
+        # models = [o.l for o in new_kb]
+        data.extend(new_kb)
+        print(sum(cost)/30)
+        print(correct)
+        print(sum(correct))
+        # kb_path = "knowledge_base/save_features2.json"
+        #saved with w_c=0.05
+        # with open(kb_path,"w") as f:
+        #     json.dump(data, f)
+        with open(f"benchmark/myselectordiff_manual_badfilter_r{i}-{w_c}.json", "w") as f:
+            json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
