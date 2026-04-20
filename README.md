@@ -22,3 +22,12 @@ CUDA_VISIBLE_DEVICES=0,1 nohup vllm serve deepseek-ai/DeepSeek-OCR \
   --mm-processor-cache-gb 0 &
 ```
 (or something similar based on your GPU availability)
+
+Difficulty Estimates for weak/strong model
+![alt text](image.png)
+![alt text](image-1.png)
+
+
+Filter Effectiveness for weak/strong model
+![alt text](image-3.png)
+![alt text](image-2.png)

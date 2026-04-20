@@ -516,6 +516,26 @@ with open(f"knowledge_base/dmv_features_25.json", "r") as f:
 #     plt.legend()
 #     plt.show()
 
+w_c_set=[0,0.2,0.4,0.6,0.8,1]
+x=[]
+y=[]
+for w_c in w_c_set:
+    P = 0
+    cost = 0
+    for j in range(2,6):
+        with open(f"benchmark/myselectordiff_random_r{j}-{w_c}.json", "r") as f:
+            data = json.load(f)
+            data = data['kb']
+            unrolled = [FeatureEntry(**o) for i in data for o in i]
+            P += sum([o[0]['P'] for o in data])/len(data)
+            cost += sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(cost/4)
+    y.append(P/4)
+    print("difficulty",w_c,cost, P)
+    print()
+
+plt.scatter(x,y,label="random")
+
 w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
 x=[]
 y=[]
@@ -575,6 +595,46 @@ for w_c in w_c_set:
     print()
 
 plt.scatter(x,y,label="difficulty bad filter")
+
+w_c_set=[0,6,8,10,50,100,1000]
+x=[]
+y=[]
+for w_c in w_c_set:
+    P = 0
+    cost = 0
+    for j in range(2,6):
+        with open(f"benchmark/myselectordiff_linreg_r{j}-{w_c}.json", "r") as f:
+            data = json.load(f)
+            data = data['kb']
+            unrolled = [FeatureEntry(**o) for i in data for o in i]
+            P += sum([o[0]['P'] for o in data])/len(data)
+            cost += sum([o.cost for o in unrolled])/len(unrolled)
+    x.append(cost/4)
+    y.append(P/4)
+    print("difficulty",w_c,cost, P)
+    print()
+
+plt.scatter(x,y,label="difficulty linreg")
+
+# w_c_set=[0,10,20,30,40,50,100]
+# x=[]
+# y=[]
+# for w_c in w_c_set:
+#     P = 0
+#     cost = 0
+#     for j in range(2,6):
+#         with open(f"benchmark/myselectordiff_gb_r{j}-{w_c}.json", "r") as f:
+#             data = json.load(f)
+#             data = data['kb']
+#             unrolled = [FeatureEntry(**o) for i in data for o in i]
+#             P += sum([o[0]['P'] for o in data])/len(data)
+#             cost += sum([o.cost for o in unrolled])/len(unrolled)
+#     x.append(cost/4)
+#     y.append(P/4)
+#     print("difficulty",w_c,cost, P)
+#     print()
+
+# plt.scatter(x,y,label="difficulty gb")
 
 w_c_set = [0,1,2,4,4.5,5,5.5,6,8,10,100,1000]
 x=[]
@@ -1068,7 +1128,7 @@ with open(f"build_dataset/save_generators_2.json", "r") as f:
                                     match1 = re.search(r"\d+", text1)
                                     if match1:
                                         ind1 = int(match1.group())
-                                        if (result1 == result2 and (result1 == answer or result2 == answer)):
+                                        if (result1 != result2 and (result1 == answer or result2 == answer)):
                                             countfilter[i] += 1
                                             if (result1 == answer and ind1 == 0):
                                                     filter[k1][i] += 1
@@ -1134,8 +1194,8 @@ for i in range(30):
     else:
         filter[0][i] /= countfilter[i]/2
         filter[1][i] /= countfilter[i]/2
-# plt.scatter(difficulty_scores, filter[0])
-plt.scatter(difficulty_scores,filter[1])
+plt.scatter(difficulty_scores, filter[0])
+# plt.scatter(difficulty_scores,filter[1])
 plt.show()
 
 
@@ -1197,7 +1257,7 @@ for i in range(2,6):
             y[i] += rate/4
 
 y /= 4
-plt.scatter(difficulty_scores,y)
+# plt.scatter(difficulty_scores,y)
 # plt.show()
 
 x=[]
@@ -1227,7 +1287,7 @@ for i in range(2,6):
 from sklearn.linear_model import HuberRegressor
 from scipy.stats import spearmanr
 y2 /= 4
-# plt.scatter(difficulty_scores,y2)
+plt.scatter(difficulty_scores,y2)
 linreg = HuberRegressor()
 linreg.fit([[o] for o in difficulty_scores], y)
 pred = linreg.predict([[0.3],[0.8]])

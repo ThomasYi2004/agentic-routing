@@ -400,12 +400,14 @@ class MySelector(Selector):
         linreg2.fit([[o] for o in self.difficulty_scores], self.strongmodel)
         weakprob = linreg.predict([[self.difficulty_scores[self.problem_idx]]])[0]
         strongprob = linreg2.predict([[self.difficulty_scores[self.problem_idx]]])[0]
+        print(weakprob,strongprob)
         for i in range(5):
             prob = 1-(1-weakprob)**(4-i)*(1-strongprob)**(i)
             if (prob >= self.w_c):
                 best_num = i
                 break
-        result = random.sample(sorted({0,1,2,3}),4 if (best_num == -1) else best_num)
+        result = random.sample(sorted({0,1,2,3}),1 if (best_num == -1) else best_num)
+        # result = random.sample(sorted({0,1,2,3}),self.w_c)
         self.good_generators = result
                 
 
@@ -437,25 +439,51 @@ class MySelector(Selector):
 
 
                 #do averaging
-                # q_tmp = [o.P for o in loc_kb if o.id == node_nr]
-                # c_tmp = [o.cost for o in loc_kb if o.id == node_nr]
-                # diff_tmp = [[o.difficulty] for o in loc_kb if o.id == node_nr]
+                q_tmp = [o.P for o in loc_kb if o.id == node_nr and o.client == i]
+                c_tmp = [o.cost for o in loc_kb if o.id == node_nr and o.client == i]
+                diff_tmp = [[o.difficulty] for o in loc_kb if o.id == node_nr and o.client == i]
                 # q_hat = LogisticRegression()
                 # q_hat.fit(diff_tmp,q_tmp)
                 # q_pred = q_hat.predict_proba([[self.difficulty_scores[self.problem_idx]]])[0][1]
                 # c_hat = LinearRegression()
                 # c_hat.fit(diff_tmp,c_tmp)
                 # c_pred = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])[0]
-                # val = q_pred-self.w_c*c_pred
-                # if (val > best_val):
-                #     best_val = val
-                #     best_model = self.model_pool[i]
+                
+                #Gradient Boosting
+                q_hat = GradientBoostingRegressor(
+                    n_estimators=20,
+                    learning_rate=0.1,
+                    max_depth=2,
+                    min_samples_leaf=5,
+                    subsample=0.8,
+                    random_state=42,
+                )
+                q_hat.fit(diff_tmp,q_tmp)
+                q_pred_array = q_hat.predict([[self.difficulty_scores[self.problem_idx]]]).clip(0,1)
+                q_pred = sum(q_pred_array)/len(q_pred_array)
+
+                c_hat = GradientBoostingRegressor(
+                    n_estimators=20,
+                    learning_rate=0.1,
+                    max_depth=2,
+                    min_samples_leaf=5,
+                    subsample=0.8,
+                    random_state=42,
+                )
+                c_hat.fit(diff_tmp,c_tmp)
+                c_pred_array = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])
+                c_pred = sum(c_pred_array)/len(c_pred_array)
+                
+                val = q_pred-self.w_c*c_pred
+                if (val > best_val):
+                    best_val = val
+                    best_model = self.model_pool[i]
 
                 #do optimal selection
-                if (node_nr in self.good_generators):
-                    return self.model_pool[1]
-                else:
-                    return self.model_pool[0]
+                # if (node_nr in self.good_generators):
+                #     return self.model_pool[1]
+                # else:
+                #     return self.model_pool[0]
 
                 # if (self.difficulty_scores[self.problem_idx] < 0.5 or self.difficulty_scores[self.problem_idx] > 0.6):
                 #     return self.model_pool[0]
