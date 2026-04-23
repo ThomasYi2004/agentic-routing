@@ -1194,8 +1194,8 @@ for i in range(30):
     else:
         filter[0][i] /= countfilter[i]/2
         filter[1][i] /= countfilter[i]/2
-plt.scatter(difficulty_scores, filter[0])
-# plt.scatter(difficulty_scores,filter[1])
+# plt.scatter(difficulty_scores, filter[0])
+plt.scatter(difficulty_scores,filter[1])
 plt.show()
 
 
@@ -1257,7 +1257,7 @@ for i in range(2,6):
             y[i] += rate/4
 
 y /= 4
-# plt.scatter(difficulty_scores,y)
+plt.scatter(difficulty_scores,y)
 # plt.show()
 
 x=[]
@@ -1287,7 +1287,7 @@ for i in range(2,6):
 from sklearn.linear_model import HuberRegressor
 from scipy.stats import spearmanr
 y2 /= 4
-plt.scatter(difficulty_scores,y2)
+# plt.scatter(difficulty_scores,y2)
 linreg = HuberRegressor()
 linreg.fit([[o] for o in difficulty_scores], y)
 pred = linreg.predict([[0.3],[0.8]])

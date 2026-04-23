@@ -398,15 +398,15 @@ class MySelector(Selector):
         linreg.fit([[o] for o in self.difficulty_scores], self.weakmodel)
         linreg2 = HuberRegressor()
         linreg2.fit([[o] for o in self.difficulty_scores], self.strongmodel)
-        weakprob = linreg.predict([[self.difficulty_scores[self.problem_idx]]])[0]
-        strongprob = linreg2.predict([[self.difficulty_scores[self.problem_idx]]])[0]
-        print(weakprob,strongprob)
+        weakprob = max(min(linreg.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
+        strongprob = max(min(linreg2.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
+        # print(weakprob,strongprob)
         for i in range(5):
             prob = 1-(1-weakprob)**(4-i)*(1-strongprob)**(i)
             if (prob >= self.w_c):
                 best_num = i
                 break
-        result = random.sample(sorted({0,1,2,3}),1 if (best_num == -1) else best_num)
+        result = random.sample(sorted({0,1,2,3}),0 if (best_num == -1) else best_num)
         # result = random.sample(sorted({0,1,2,3}),self.w_c)
         self.good_generators = result
                 
@@ -436,7 +436,11 @@ class MySelector(Selector):
                 continue
             X = self._compute_X(keyset,node_nr,reference_elems,input_ids,i)
             if len(input_list) <= 0:
-
+                #do optimal selection
+                if (node_nr in self.good_generators):
+                    return self.model_pool[1]
+                else:
+                    return self.model_pool[0]
 
                 #do averaging
                 q_tmp = [o.P for o in loc_kb if o.id == node_nr and o.client == i]
@@ -479,11 +483,6 @@ class MySelector(Selector):
                     best_val = val
                     best_model = self.model_pool[i]
 
-                #do optimal selection
-                # if (node_nr in self.good_generators):
-                #     return self.model_pool[1]
-                # else:
-                #     return self.model_pool[0]
 
                 # if (self.difficulty_scores[self.problem_idx] < 0.5 or self.difficulty_scores[self.problem_idx] > 0.6):
                 #     return self.model_pool[0]
