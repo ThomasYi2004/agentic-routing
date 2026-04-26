@@ -393,6 +393,14 @@ class MySelector(Selector):
  0.9375, 1.,    0.6875, 1.,     0.875,  0.9375, 0.5625, 0.5,    0.,     0.0625]
         
         
+
+        self.generator_method = kwargs.get("generator_method", "random")
+        self.filter_method = kwargs.get("filter_method", "random")
+        self.generator_method = "logistic"
+        self.filter_method = "logistic"
+        self.use_ancestors = kwargs.get("use_ancestors", False)
+        # self.use_ancestors = True
+
         best_num = -1
         linreg = HuberRegressor()
         linreg.fit([[o] for o in self.difficulty_scores], self.weakmodel)
@@ -400,7 +408,6 @@ class MySelector(Selector):
         linreg2.fit([[o] for o in self.difficulty_scores], self.strongmodel)
         weakprob = max(min(linreg.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
         strongprob = max(min(linreg2.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
-        # print(weakprob,strongprob)
         for i in range(5):
             prob = 1-(1-weakprob)**(4-i)*(1-strongprob)**(i)
             if (prob >= self.w_c):
@@ -414,22 +421,20 @@ class MySelector(Selector):
 
     def choose_model(self, query, input_list, role, node_nr):
         children_agree = self._compute_percentage_agree(input_list)
-        ancestors = self._compute_ancestors(input_list)
-        input_list = ancestors
+        if (self.use_ancestors):
+            ancestors = self._compute_ancestors(input_list)
+            input_list = ancestors
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
 
-        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
 
-        neighborhood = kb
-        kb_model, reference_elems, keyset = self.initialize(neighborhood,node_nr)
+        kb_model, reference_elems, keyset = self.initialize(kb,node_nr)
         input_ids = set([o.id for o in input_list])
         best_model = None
         best_val = -np.inf
-        val_store = []
         for i in range(len(self.model_pool)):
             loc_kb = kb_model[i]
             if (len(loc_kb) == 0):
@@ -437,98 +442,120 @@ class MySelector(Selector):
             X = self._compute_X(keyset,node_nr,reference_elems,input_ids,i)
             if len(input_list) <= 0:
                 #do optimal selection
-                if (node_nr in self.good_generators):
-                    return self.model_pool[1]
-                else:
-                    return self.model_pool[0]
-
-                #do averaging
                 q_tmp = [o.P for o in loc_kb if o.id == node_nr and o.client == i]
                 c_tmp = [o.cost for o in loc_kb if o.id == node_nr and o.client == i]
                 diff_tmp = [[o.difficulty] for o in loc_kb if o.id == node_nr and o.client == i]
-                # q_hat = LogisticRegression()
-                # q_hat.fit(diff_tmp,q_tmp)
-                # q_pred = q_hat.predict_proba([[self.difficulty_scores[self.problem_idx]]])[0][1]
-                # c_hat = LinearRegression()
-                # c_hat.fit(diff_tmp,c_tmp)
-                # c_pred = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])[0]
+                match self.generator_method:
+                    case "random":
+                        return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+                    
+                    case "difficulty":
+                        if (node_nr in self.good_generators):
+                            return self.model_pool[1]
+                        else:
+                            return self.model_pool[0]
+
+                    #do averaging
+                    case "logistic":
+                        q_hat = LogisticRegression()
+                        q_hat.fit(diff_tmp,q_tmp)
+                        q_pred = q_hat.predict_proba([[self.difficulty_scores[self.problem_idx]]])[0][1]
+                        c_hat = LinearRegression()
+                        c_hat.fit(diff_tmp,c_tmp)
+                        c_pred = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])[0]
                 
                 #Gradient Boosting
-                q_hat = GradientBoostingRegressor(
-                    n_estimators=20,
-                    learning_rate=0.1,
-                    max_depth=2,
-                    min_samples_leaf=5,
-                    subsample=0.8,
-                    random_state=42,
-                )
-                q_hat.fit(diff_tmp,q_tmp)
-                q_pred_array = q_hat.predict([[self.difficulty_scores[self.problem_idx]]]).clip(0,1)
-                q_pred = sum(q_pred_array)/len(q_pred_array)
+                    case "gb":
+                        q_hat = GradientBoostingRegressor(
+                            n_estimators=20,
+                            learning_rate=0.1,
+                            max_depth=2,
+                            min_samples_leaf=5,
+                            subsample=0.8,
+                            random_state=42,
+                        )
+                        q_hat.fit(diff_tmp,q_tmp)
+                        q_pred_array = q_hat.predict([[self.difficulty_scores[self.problem_idx]]]).clip(0,1)
+                        q_pred = sum(q_pred_array)/len(q_pred_array)
 
-                c_hat = GradientBoostingRegressor(
-                    n_estimators=20,
-                    learning_rate=0.1,
-                    max_depth=2,
-                    min_samples_leaf=5,
-                    subsample=0.8,
-                    random_state=42,
-                )
-                c_hat.fit(diff_tmp,c_tmp)
-                c_pred_array = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])
-                c_pred = sum(c_pred_array)/len(c_pred_array)
+                        c_hat = GradientBoostingRegressor(
+                            n_estimators=20,
+                            learning_rate=0.1,
+                            max_depth=2,
+                            min_samples_leaf=5,
+                            subsample=0.8,
+                            random_state=42,
+                        )
+                        c_hat.fit(diff_tmp,c_tmp)
+                        c_pred_array = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])
+                        c_pred = sum(c_pred_array)/len(c_pred_array)
                 
                 val = q_pred-self.w_c*c_pred
-                if (val > best_val):
-                    best_val = val
-                    best_model = self.model_pool[i]
-
-
-                # if (self.difficulty_scores[self.problem_idx] < 0.5 or self.difficulty_scores[self.problem_idx] > 0.6):
-                #     return self.model_pool[0]
-                # return self.model_pool[1]
+                # if (val > best_val):
+                #     best_val = val
+                #     best_model = self.model_pool[i]
 
             else:
-                return self.model_pool[0] if (children_agree == 1) else self.model_pool[1]
                 y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
+                match self.filter_method:
+                    case "random":
+                        return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+                    case "children_agree":
+                        return self.model_pool[0] if (children_agree == 1) else self.model_pool[1]
+
                 #Logistic
-                # q_hat = LogisticRegression()
-                # q_hat.fit(X,y_q)
-                # q_pred_array = q_hat.predict_proba(features)
-                # q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
+                    case "logistic":
+                        q_hat = LogisticRegression()
+                        q_hat.fit(X,y_q)
+                        q_pred_array = q_hat.predict_proba(features)
+                        q_pred = sum([o[1] for o in q_pred_array])/len(q_pred_array)
 
                 #Gradient Boosting
-                q_hat = GradientBoostingRegressor(
-                    n_estimators=200,
-                    learning_rate=0.05,
-                    max_depth=3,
-                    min_samples_leaf=3,
-                    subsample=0.8,
-                    random_state=42,
-                )
-                q_hat.fit(X, y_q)
-                q_pred_array = q_hat.predict(features).clip(0,1)
-                q_pred = sum(q_pred_array)/len(q_pred_array)
+                    case "simple_gb":
+                        q_hat = GradientBoostingRegressor(
+                            n_estimators=20,
+                            learning_rate=0.1,
+                            max_depth=2,
+                            min_samples_leaf=5,
+                            subsample=0.8,
+                            random_state=42,
+                        )
+                        q_hat.fit(X, y_q)
+                        q_pred_array = q_hat.predict(features).clip(0,1)
+                        q_pred = sum(q_pred_array)/len(q_pred_array)
+                    case "gb":
+                        q_hat = GradientBoostingRegressor(
+                            n_estimators=200,
+                            learning_rate=0.05,
+                            max_depth=3,
+                            min_samples_leaf=3,
+                            subsample=0.8,
+                            random_state=42,
+                        )
+                        q_hat.fit(X, y_q)
+                        q_pred_array = q_hat.predict(features).clip(0,1)
+                        q_pred = sum(q_pred_array)/len(q_pred_array)
 
                 #Sigmoid:
-                # q_hat = xgb.XGBRegressor(
-                #     objective="reg:logistic",   # sigmoid output, no transform needed
-                #     n_estimators=200,
-                #     learning_rate=0.05,
-                #     max_depth=3,
-                #     subsample=0.8,
-                #     random_state=42,
-                # )
-                # q_hat.fit(X, y_q)   # pass raw y_q directly — no logit transform
-                # q_pred_array = q_hat.predict(features)   # already in (0,1)
-                # q_pred = sum(q_pred_array)/len(q_pred_array)
+                    case "xgb":
+                        q_hat = xgb.XGBRegressor(
+                            objective="reg:logistic",   # sigmoid output, no transform needed
+                            n_estimators=200,
+                            learning_rate=0.05,
+                            max_depth=3,
+                            subsample=0.8,
+                            random_state=42,
+                        )
+                        q_hat.fit(X, y_q)   # pass raw y_q directly — no logit transform
+                        q_pred_array = q_hat.predict(features)   # already in (0,1)
+                        q_pred = sum(q_pred_array)/len(q_pred_array)
 
                 y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
                 c_pred_array = c_hat.predict(features)
                 c_pred = sum(c_pred_array)/len(c_pred_array)
-                val = q_pred-self.w_c*c_pred*1000
+                val = q_pred-self.w_c*c_pred
             if (val > best_val):
                 best_val = val
                 best_model = self.model_pool[i]
@@ -573,8 +600,6 @@ class MySelector(Selector):
             tmp.append(o.difficulty)
             if (len(tmp) > 1):
                 X.append(tmp)
-
-        # print(X)
         return X
    
     def _compute_ancestors(self,input_list):

@@ -37,7 +37,7 @@ for o in data:
     for d in o:
         tmp.append(FeatureEntry(**d))
     kb.append(tmp)
-w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
+w_c_set=[0,10,12,14,16,18,20,50]
 for i in range(2,6):
     for w_c in w_c_set:
         # print(w_c)
@@ -67,5 +67,5 @@ for i in range(2,6):
         #saved with w_c=0.05
         # with open(kb_path,"w") as f:
         #     json.dump(data, f)
-        with open(f"benchmark/myselectordiff_manual_r{i}-{w_c}.json", "w") as f:
+        with open(f"benchmark/myselectordiff_log_log_r{i}-{w_c}.json", "w") as f:
             json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

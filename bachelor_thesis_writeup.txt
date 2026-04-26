@@ -1,0 +1,28 @@
+Implemented Genselect Agent with 4 generations. Genselect roles are called Generators and Filters. 	
+
+Implemented Graph class structure as general agent execution class. Can simply create agents by inheriting from graph and creating the agent graph and the graph handles parallel execution. 
+
+The graph is consisted of multiple node instances which are connected by edges. Each node also has a different model selector which can be implemented in select_models.py. This ensure that the model selection logic is separated from the agent structure logic so that different selection methods can be used with different agents smoothly. 
+
+There is also the visualization module where I use the checkpoint generated from the graph class as parameters to visualize the graph structure, the outputs of the nodes and the costs.
+
+
+Different Agents:
+
+Genselect Agent: 
+
+DMV agent:
+
+Different Selectors:
+
+EvorouteSelector (We’re trying to beat this one)
+DMVSelector (Model selection for DMV, still TODO)
+NoneSelector (Don’t run model, instead run pregenerated response)
+GeneticSelector (Tried to use genetic optimization to optimize model selection)
+MySelector (The selector we’re trying to use to beat EvoRoute now.)
+
+Also I implemented various benchmarks to test the performance of the different setups
+and see if we can beat EvoRoute.
+
+I also implemented a difficulty estimator as an additional feature to MySelector
+in addition to cost and model selected of the children.

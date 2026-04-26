@@ -31,7 +31,7 @@ with open(kb_path, "r") as f:
     data = json.load(f)
 
 kb = [KBEntry(**d) for d in data]
-w_c_set = [4.5,5,5.5]
+w_c_set = [10000]
 for i in range(2,6):
     for w_c in w_c_set:
         correct = np.linspace(0, 0, 30, dtype=int)
