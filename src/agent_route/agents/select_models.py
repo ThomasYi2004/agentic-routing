@@ -86,6 +86,7 @@ class EvoSelector(Selector):
         L_cand = set([r.l for r in K_cand])
 
         K = dict([])
+        print(len(self.kb))
         for l in L_cand:
             K[l] = list(filter(lambda x: x.l == l, K_cand))
         K_cand = K
@@ -97,13 +98,15 @@ class EvoSelector(Selector):
             c = sum([r.c for r in K_cand[l]])/length
             d = sum([r.d for r in K_cand[l]])/length
             stats[l] = (p,c,d)
+            # print(stats[l])
 
         L_diff = set([])
         for l1 in L_cand:
             for l2 in L_cand:
                 if (lt(l1,l2)):
                     L_diff.add(l1)
-        L_pareto = L_cand - L_diff
+        # L_pareto = L_cand - L_diff
+        L_pareto = L_cand
 
         l_max = self.model_pool[0]
         U_max = -2e9
@@ -111,15 +114,15 @@ class EvoSelector(Selector):
             n = len(K_cand[l])
             print(l, n)
             if (n > 1):
-                sp = max(sum([(r.P*r.sigma-stats[l][0])**2 for r in K_cand[l]])/(n-1),1e-5)
-                sc = max(sum([(r.c-stats[l][1])**2 for r in K_cand[l]])/(n-1),1e-5)
-                sd = max(sum([(r.d-stats[l][2])**2 for r in K_cand[l]])/(n-1),1e-5)
+                sp = max(sum([(r.P*r.sigma-stats[l][0])**2 for r in K_cand[l]])/(n-1),1e-9)
+                sc = max(sum([(r.c-stats[l][1])**2 for r in K_cand[l]])/(n-1),1e-9)
+                sd = max(sum([(r.d-stats[l][2])**2 for r in K_cand[l]])/(n-1),1e-9)
             else:
-                sp = 1e-5
-                sc = 1e-5
-                sd = 1e-5
+                sp = 1e-9
+                sc = 1e-9
+                sd = 1e-9
             v = [sp,sc,sd]
-            print(v)
+            # print(v)
             mu = list(stats[l])
             alpha = [n/2 for i in range(3)]
             beta = [(n-1)*v[i]/2 for i in range(3)]

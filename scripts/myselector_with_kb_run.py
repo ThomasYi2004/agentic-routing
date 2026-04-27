@@ -37,7 +37,7 @@ for o in data:
     for d in o:
         tmp.append(FeatureEntry(**d))
     kb.append(tmp)
-w_c_set=[0,10,12,14,16,18,20,50]
+w_c_set=[10000000]
 for i in range(2,6):
     for w_c in w_c_set:
         # print(w_c)

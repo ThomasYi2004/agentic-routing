@@ -17,7 +17,7 @@ generator:
     <your numeric answer here>"
   selector:
     name:
-      myselect
+      evoselect
     threshold:
       0.2
     w_p:
@@ -82,7 +82,7 @@ filter:
 #     <your index here>"
   selector:
     name:
-      myselect
+      evoselect
     threshold:
       0.2
     w_p:

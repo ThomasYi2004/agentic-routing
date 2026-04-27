@@ -290,6 +290,42 @@ if ("difficulty" in interested):
 
     plt.scatter(x,y,label="evoroute")
 
+    w_c_set=[0,10,12,14,16,18,20,50]
+    x=[]
+    y=[]
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for j in range(2,6):
+            with open(f"benchmark/evoroute_nosim_r{j}-{w_c}.json", "r") as f:
+                data = json.load(f)['kb']
+                P += sum([o['P'] for o in data])/len(data)
+                cost += sum([o['c'] for o in data])/len(data)
+        x.append(cost/4)
+        y.append(P/4)
+        print("evoroute",w_c,cost, P)
+        print()
+
+    plt.scatter(x,y,label="evoroute no similarity")
+
+    w_c_set=[0,10,12,14,16,18,20,50,10000000]
+    x=[]
+    y=[]
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for j in range(2,6):
+            with open(f"benchmark/evoroute_nopareto_r{j}-{w_c}.json", "r") as f:
+                data = json.load(f)['kb']
+                P += sum([o['P'] for o in data])/len(data)
+                cost += sum([o['c'] for o in data])/len(data)
+        x.append(cost/4)
+        y.append(P/4)
+        print("evoroute",w_c,cost, P)
+        print()
+
+    plt.scatter(x,y,label="evoroute no pareto")
+
     plt.legend()
     plt.show()
 

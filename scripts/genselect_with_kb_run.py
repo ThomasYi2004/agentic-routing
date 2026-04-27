@@ -31,7 +31,7 @@ with open(kb_path, "r") as f:
     data = json.load(f)
 
 kb = [KBEntry(**d) for d in data]
-w_c_set = [10000]
+w_c_set=[10000000]
 for i in range(2,6):
     for w_c in w_c_set:
         correct = np.linspace(0, 0, 30, dtype=int)
@@ -51,5 +51,5 @@ for i in range(2,6):
         # models = [o.l for o in new_kb]
         new_kb = [o.__dict__ for o in new_kb]
         print(correct)
-        with open(f"benchmark/evoroute_r{i}-{w_c}.json", "w") as f:
+        with open(f"benchmark/evoroute_nopareto_r{i}-{w_c}.json", "w") as f:
             json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
