@@ -142,25 +142,22 @@ The strongest difficulty signal on AIME 2026 comes from a deliberately simple ze
 2. **L2-normalize** the embedding.
 3. **Rank-transform** the FineProofs target `qwen3-4b-thinking-reward@128` to `[0,1]` so the regressor predicts a percentile rather than a raw reward.
 4. **Fit Ridge** (α swept in `{1, 2, 4, 8, 16, 32}`) on the FineProofs-SFT training set.
-5. *(Optional)* concatenate 9 z-scored lexical features (char/word/digit counts, `$`/`\`/`(`/`{`/`\n`/long-word counts) before Ridge — a small but consistent gain.
 6. **Predict** on AIME 2026 and score Spearman against the two empirical solve-rate arrays.
 
 No AIME data enters training: the transfer is purely FineProofs → AIME 2026.
 
 ### SOTA embedder comparison on AIME 2026
 
-Average Spearman of the better of `Ridge(emb)` / `Ridge(emb+lex)` against GPT-OSS-20B-low and Gemini-3-Flash-low solve rates:
-
 | Embedder (year) | avg ρ |
 |---|---|
-| **`Alibaba-NLP/gte-Qwen2-7B-instruct`** (2024, mean-pool) | **+0.598** |
-| `Qwen/Qwen3-Embedding-4B` (2025, EOS-pool) | +0.37 |
-| `Qwen/Qwen3-Embedding-8B` (2025, EOS-pool) | +0.34 |
-| `Qwen/Qwen3-Embedding-0.6B` (2025) | +0.29 |
-| `sentence-transformers/all-mpnet-base-v2` (2021) | +0.24 |
-| `Qwen/Qwen2.5-Math-7B-Instruct` (LLM hidden states, EOS-pool) | +0.12 |
-| `Snowflake/snowflake-arctic-embed-l-v2.0` (2024-12) | +0.06 |
-| `BAAI/bge-multilingual-gemma2` (Gemma2 9B, EOS-pool) | +0.04 |
+| **`Alibaba-NLP/gte-Qwen2-7B-instruct`** | **+0.598** |
+| `Qwen/Qwen3-Embedding-4B` | +0.37 |
+| `Qwen/Qwen3-Embedding-8B` | +0.34 |
+| `Qwen/Qwen3-Embedding-0.6B` | +0.29 |
+| `sentence-transformers/all-mpnet-base-v2` | +0.24 |
+| `Qwen/Qwen2.5-Math-7B-Instruct` | +0.12 |
+| `Snowflake/snowflake-arctic-embed-l-v2.0` | +0.06 |
+| `BAAI/bge-multilingual-gemma2` | +0.04 |
 | `intfloat/e5-mistral-7b-instruct` | −0.03 |
 
 **Why gte-Qwen2-7B wins.** Mean pooling over the full problem preserves length- and structure-related signal that EOS-pool models (Qwen3-Embedding, e5-mistral) collapse into a single token. Qwen2's math-heavy pretraining gives the right inductive bias for olympiad text. Smaller MPNet-class models lack capacity; math-specialized LLMs (Qwen2.5-Math) cluster by topic rather than difficulty; ensembles of embedders degraded rather than helped.
