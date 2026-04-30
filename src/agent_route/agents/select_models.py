@@ -429,7 +429,7 @@ class MySelector(Selector):
             input_list = ancestors
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
-
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[1]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -493,6 +493,9 @@ class MySelector(Selector):
                         c_pred_array = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])
                         c_pred = sum(c_pred_array)/len(c_pred_array)
                 
+                c_hat = LinearRegression()
+                c_hat.fit(diff_tmp,c_tmp)
+                c_pred = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])[0]
                 val = q_pred-self.w_c*c_pred
                 # if (val > best_val):
                 #     best_val = val
