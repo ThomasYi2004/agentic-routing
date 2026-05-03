@@ -106,8 +106,8 @@ class EvoSelector(Selector):
             for l2 in L_cand:
                 if (lt(l1,l2)):
                     L_diff.add(l1)
-        # L_pareto = L_cand - L_diff
-        L_pareto = L_cand
+        L_pareto = L_cand - L_diff
+        # L_pareto = L_cand
 
         l_max = self.model_pool[0]
         U_max = -2e9
@@ -403,8 +403,8 @@ class MySelector(Selector):
 
         self.generator_method = kwargs.get("generator_method", "random")
         self.filter_method = kwargs.get("filter_method", "random")
-        self.generator_method = "logistic"
-        self.filter_method = "logistic"
+        self.generator_method = "gb"
+        self.filter_method = "gb"
         self.use_ancestors = kwargs.get("use_ancestors", False)
         # self.use_ancestors = True
 

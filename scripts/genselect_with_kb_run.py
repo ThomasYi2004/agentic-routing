@@ -27,15 +27,18 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
 w_c_set = [0,10,50,100,1000]
+num_train = 3
 for i in range(1,6):
-    for j in range(1,6):
-        if i == j:
-            continue
-        kb_path = f"knowledge_base/evoroute_features_{i}.json"
+    kb = []
+    for k in range(num_train):
+        kb_path = f"knowledge_base/evoroute_features_{(i+k-1)%5+1}.json"
         with open(kb_path, "r") as f:
             data = json.load(f)
 
-        kb = [KBEntry(**d) for d in data]
+        kb.extend([KBEntry(**d) for d in data])
+    for j in range(1,6):
+        if (j-i+5)%5 < num_train:
+            continue
         for w_c in w_c_set:
             correct = np.linspace(0, 0, 30, dtype=int)
             cost = np.linspace(0, 0, 30, dtype=int)
@@ -47,12 +50,12 @@ for i in range(1,6):
                 cost[solver_response.idx] = solver_response.detailed_cost["cost"]
                 fail[solver_response.idx] = solver_response.fail
                 new_kb.extend(solver_response.tmp_kb)
-                count_models[solver_response.idx] = solver_response.count_models
+                count_models[solver_response.idx] = solver_response.count_models[]
                 if solver_response.correct_solve:
                     correct[solver_response.idx] = 1
 
             # models = [o.l for o in new_kb]
             new_kb = [o.__dict__ for o in new_kb]
             print(correct)
-            with open(f"benchmark/evoroute_nopareto_cv_t{i}_r{j}-{w_c}.json", "w") as f:
+            with open(f"benchmark/evoroute_3cv_t{i}_r{j}-{w_c}.json", "w") as f:
                 json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

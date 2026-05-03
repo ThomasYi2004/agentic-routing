@@ -443,6 +443,32 @@ if ("difficulty" in interested):
     w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
     x=[]
     y=[]
+    count = 0
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for i in range(1,6):
+            for j in range(1,6):
+                if (j-i+5)%5 < 3:
+                    continue
+                with open(f"benchmark/myselectordiff_gb_gb_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)
+                    data = data['kb']
+                    unrolled = [FeatureEntry(**o) for i in data for o in i]
+                    P += sum([o[0]['P'] for o in data])/len(data)
+                    cost += sum([o.cost for o in unrolled])/len(unrolled)
+                    count += 1
+        x.append(cost/10)
+        y.append(P/10)
+        print("difficulty log log 3cv",w_c,cost, P)
+        print()
+    print(count)
+
+    plt.scatter(x,y,label="gb gb 3cv")
+
+    w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    x=[]
+    y=[]
     for w_c in w_c_set:
         P = 0
         cost = 0
