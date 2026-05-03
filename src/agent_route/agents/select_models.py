@@ -433,7 +433,7 @@ class MySelector(Selector):
             input_list = ancestors
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
-        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
+        return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
