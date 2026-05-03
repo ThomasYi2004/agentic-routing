@@ -86,7 +86,7 @@ class EvoSelector(Selector):
         L_cand = set([r.l for r in K_cand])
 
         K = dict([])
-        print(len(self.kb))
+        # print(len(self.kb))
         for l in L_cand:
             K[l] = list(filter(lambda x: x.l == l, K_cand))
         K_cand = K
@@ -100,6 +100,7 @@ class EvoSelector(Selector):
             stats[l] = (p,c,d)
             # print(stats[l])
 
+        # print(stats["gpt oss"], stats["Gemini 3 Flash low"])
         L_diff = set([])
         for l1 in L_cand:
             for l2 in L_cand:
@@ -110,6 +111,7 @@ class EvoSelector(Selector):
 
         l_max = self.model_pool[0]
         U_max = -2e9
+        mydict = dict()
         for l in L_pareto:
             n = len(K_cand[l])
             print(l, n)
@@ -128,10 +130,12 @@ class EvoSelector(Selector):
             beta = [(n-1)*v[i]/2 for i in range(3)]
             # print(alpha,beta)
             var_sample = invgamma.rvs(a=alpha, scale=beta, random_state=self.seed)
-            mu_sample = norm.rvs(loc=mu, scale=np.sqrt(var_sample / v), random_state=self.seed)
+            mu_sample = norm.rvs(loc=mu, scale=np.sqrt(np.array(var_sample) / n), random_state=self.seed)
             x = norm.rvs(loc=mu_sample, scale=np.sqrt(var_sample), random_state=self.seed)
-
             U_l = self.w_p*x[0]-self.w_c*x[1]-self.w_d*x[2]
+            mydict[l] = x
+            # if (l == "gpt oss"):
+            #     print(mydict.get("gpt oss",0), mu_sample, var_sample, mu, v)
             if (U_l > U_max):
                 U_max = U_l
                 l_max = l
@@ -399,8 +403,8 @@ class MySelector(Selector):
 
         self.generator_method = kwargs.get("generator_method", "random")
         self.filter_method = kwargs.get("filter_method", "random")
-        self.generator_method = "logistic"
-        self.filter_method = "logistic"
+        self.generator_method = "difficulty"
+        self.filter_method = "children_agree"
         self.use_ancestors = kwargs.get("use_ancestors", False)
         # self.use_ancestors = True
 
@@ -429,7 +433,7 @@ class MySelector(Selector):
             input_list = ancestors
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
-        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[1]
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -502,6 +506,25 @@ class MySelector(Selector):
                 #     best_model = self.model_pool[i]
 
             else:
+                # X0 = self._compute_X(keyset,node_nr,reference_elems,input_ids,0)
+                # print("x0:", X0)
+                # X1 = self._compute_X(keyset,node_nr,reference_elems,input_ids,1)
+                # print("x1:", X1)
+                # y0 = [o.cost for o in keyset if o.id == node_nr and o.client == 0]
+                # print("y0:", y0)
+                # y1 = [o.cost for o in keyset if o.id == node_nr and o.client == 1]
+                # print("y1:", y1)
+                # c_hat = LinearRegression()
+                # c_hat.fit(X0,y0)
+                # c_pred_array = c_hat.predict(features)
+                # c_pred = sum(c_pred_array)/len(c_pred_array)
+                # print("C0:", c_pred)
+                # c2_hat = LinearRegression()
+                # c2_hat.fit(X1,y1)
+                # c2_pred_array = c2_hat.predict(features)
+                # c2_pred = sum(c2_pred_array)/len(c2_pred_array)
+                # print("C1:", c2_pred)
+                # print()
                 y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
                 match self.filter_method:
                     case "random":
@@ -556,6 +579,8 @@ class MySelector(Selector):
                         q_pred_array = q_hat.predict(features)   # already in (0,1)
                         q_pred = sum(q_pred_array)/len(q_pred_array)
 
+                # if (i == 1):
+                #     print(y_c, [o.cost for o in keyset if o.id == node_nr and o.client == i])
                 y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
@@ -599,8 +624,8 @@ class MySelector(Selector):
             for ref in reference_elems[o]:
                 if ref.id in input_ids:
                     model = ref.client
-                    tmp.append(o.cost if model == 0 else 0)
-                    tmp.append(o.cost if model == 1 else 0)
+                    tmp.append(ref.cost if model == 0 else 0)
+                    tmp.append(ref.cost if model == 1 else 0)
                     tmp.append(1 if model == 1 else 0)
             tmp.append(o.percentage_agree)
             tmp.append(o.difficulty)
