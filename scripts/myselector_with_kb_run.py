@@ -29,7 +29,7 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 
 # kb = [KBEntry(**d) for d in data]
 num_train = 3
-w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+w_c_set = [-50,-100]
 for i in range(1,6):
     kb = []
     for k in range(num_train):

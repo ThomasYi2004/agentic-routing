@@ -78,7 +78,7 @@ class Graph(BaseAgent):
     def _caller(self, node_id):
         component = self.nodes[node_id]
         query = component.prepare_query(self.problem_statement, component.pre)
-        client_name = component.select_model(query, component.pre, component.component_class)
+        client_name = component.select_model(self.problem_statement, component.pre, component.component_class)
         component.client = client_name
         index = None
         if (client_name is not None):
@@ -93,7 +93,7 @@ class Graph(BaseAgent):
         else:
             response, cost, duration = "", 0, 0
         component.cost = cost
-        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id,node=component, index = index)
+        ok, output = component.process_response(response, component.pre, cost=cost, duration=duration, role=component.component_class, query=query,P=1,client=client_name, id=component.id,node=component, index = index, problem_stmt = self.problem_statement)
         response = component.format_response(response)
         with self.checkpoint_lock:
             self._add_history(

@@ -21,6 +21,7 @@ from agent_route.agents import Node
 import numpy as np
 from scipy.stats import invgamma, norm
 from sentence_transformers import SentenceTransformer
+import threading
 
 class Selector:
     
@@ -66,11 +67,13 @@ class EvoSelector(Selector):
         #temporary entries before adding to kb after full problem solve
         self.tmp_entry = []
         self.count_models = count_models
+        self.problem_idx = kwargs.get("problem_idx")
+        self.problem_stmt = kwargs.get("problem_statement")
 
     def choose_model(self, query, input_list, role, node_nr):
 
         # return random.choice(self.model_pool)
-        # return self.model_pool[0] if random.random() < 0.5 else self.model_pool[1]
+        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] >= stats[l2][1] and stats[l1][2] >= stats[l2][2]
@@ -81,6 +84,7 @@ class EvoSelector(Selector):
             K_agent = set(filter(lambda x: x.i == str(role), self.kb))
             K_sem = set(filter(lambda x: self.sim(embed_query, x.e) >= self.threshold, self.kb))
 
+        # print(list(map(lambda x : self.sim(embed_query, x.e), self.kb)))
         K_tool = set([])
         K_cand = K_agent | K_sem | K_tool
         L_cand = set([r.l for r in K_cand])
@@ -99,6 +103,7 @@ class EvoSelector(Selector):
             d = sum([r.d for r in K_cand[l]])/length
             stats[l] = (p,c,d)
             # print(stats[l])
+        # assert stats['Gemini 3 Flash low'][0] > stats['gpt oss'][0], f"{stats["Gemini 3 Flash low"]} {stats['gpt oss']}"
 
         # print(stats["gpt oss"], stats["Gemini 3 Flash low"])
         L_diff = set([])
@@ -112,9 +117,13 @@ class EvoSelector(Selector):
         l_max = self.model_pool[0]
         U_max = -2e9
         mydict = dict()
+        mydict2 = dict()
+        mydict3 = dict()
+        # assert len(L_pareto) > 1, L_pareto
         for l in L_pareto:
+            # print(node_nr, (threading.get_ident()), self.w_c, self.problem_idx)
             n = len(K_cand[l])
-            print(l, n)
+            # print(l, n)
             if (n > 1):
                 sp = max(sum([(r.P*r.sigma-stats[l][0])**2 for r in K_cand[l]])/(n-1),1e-9)
                 sc = max(sum([(r.c-stats[l][1])**2 for r in K_cand[l]])/(n-1),1e-9)
@@ -126,21 +135,26 @@ class EvoSelector(Selector):
             v = [sp,sc,sd]
             # print(v)
             mu = list(stats[l])
-            alpha = [n/2 for i in range(3)]
+            alpha = [n/2 for _ in range(3)]
             beta = [(n-1)*v[i]/2 for i in range(3)]
             # print(alpha,beta)
-            var_sample = invgamma.rvs(a=alpha, scale=beta, random_state=self.seed)
-            mu_sample = norm.rvs(loc=mu, scale=np.sqrt(np.array(var_sample) / n), random_state=self.seed)
-            x = norm.rvs(loc=mu_sample, scale=np.sqrt(var_sample), random_state=self.seed)
+            var_sample = invgamma.rvs(a=alpha, scale=beta)
+            mu_sample = norm.rvs(loc=mu, scale=np.sqrt(np.array(var_sample) / n))
+            x = norm.rvs(loc=mu_sample, scale=np.sqrt(var_sample))
             U_l = self.w_p*x[0]-self.w_c*x[1]-self.w_d*x[2]
             mydict[l] = x
-            # if (l == "gpt oss"):
-            #     print(mydict.get("gpt oss",0), mu_sample, var_sample, mu, v)
+            mydict2[l] = mu
+            mydict3[l] = var_sample
+            # if (l == "Gemini 3 Flash low"):
+                # if (len(mydict.get("gpt oss",[]))>0  and len(mydict.get("Gemini 3 Flash low",[]))>0):
+                #     assert mydict["gpt oss"][0] < mydict["Gemini 3 Flash low"][0] and mydict["gpt oss"][1] < mydict["Gemini 3 Flash low"][1], f"{mydict['gpt oss']}  {mydict['Gemini 3 Flash low']} {mydict2['gpt oss']} {mydict2['Gemini 3 Flash low']} {mydict3['gpt oss']} {var_sample}"
             if (U_l > U_max):
                 U_max = U_l
                 l_max = l
 
-        print(U_max)
+        # print(U_max)
+        # assert l_max == "Gemini 3 Flash low", f"{mydict['gpt oss']}  {mydict['Gemini 3 Flash low']} {mydict2['gpt oss']} {mydict2['Gemini 3 Flash low']} {mydict3['gpt oss']} {mydict3['Gemini 3 Flash low']}"
+        # assert mydict2['Gemini 3 Flash low'][0] - mydict2['gpt oss'][0] < 0.1,  f"{mydict['Gemini 3 Flash low'][0] - mydict['gpt oss'][0]} {mydict['gpt oss']}  {mydict['Gemini 3 Flash low']} {mydict2['gpt oss']} {mydict2['Gemini 3 Flash low']} {mydict3['gpt oss']} {mydict3['Gemini 3 Flash low']}"
         if (l_max not in self.count_models):
             self.count_models[l_max] = 1
         else:
@@ -165,9 +179,9 @@ class EvoSelector(Selector):
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node, problem_stmt):
         with self.kblock:
-            self.add_tmp_entry(KBEntry(str(role), client, query[-1]["content"], self.embed(query).tolist(), None,cost, duration, 1, P))
+            self.add_tmp_entry(KBEntry(str(role), client, query[-1]["content"], self.embed(problem_stmt).tolist(), None,cost, duration, 1, P))
 
 class KBEntry:
 
@@ -442,6 +456,7 @@ class MySelector(Selector):
         input_ids = set([o.id for o in input_list])
         best_model = None
         best_val = -np.inf
+        mydict = dict()
         for i in range(len(self.model_pool)):
             loc_kb = kb_model[i]
             if (len(loc_kb) == 0):
@@ -501,9 +516,6 @@ class MySelector(Selector):
                 c_hat.fit(diff_tmp,c_tmp)
                 c_pred = c_hat.predict([[self.difficulty_scores[self.problem_idx]]])[0]
                 val = q_pred-self.w_c*c_pred
-                # if (val > best_val):
-                #     best_val = val
-                #     best_model = self.model_pool[i]
 
             else:
                 # X0 = self._compute_X(keyset,node_nr,reference_elems,input_ids,0)
@@ -579,14 +591,17 @@ class MySelector(Selector):
                         q_pred_array = q_hat.predict(features)   # already in (0,1)
                         q_pred = sum(q_pred_array)/len(q_pred_array)
 
-                # if (i == 1):
-                #     print(y_c, [o.cost for o in keyset if o.id == node_nr and o.client == i])
                 y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
                 c_pred_array = c_hat.predict(features)
                 c_pred = sum(c_pred_array)/len(c_pred_array)
                 val = q_pred-self.w_c*c_pred
+            if i == 0:
+                mydict[0] = [c_pred, q_pred]
+            if i == 1:
+                assert val > best_val, f"{val} {best_val} {q_pred} {c_pred} {mydict[0]}"
+            
             if (val > best_val):
                 best_val = val
                 best_model = self.model_pool[i]

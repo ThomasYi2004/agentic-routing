@@ -93,7 +93,7 @@ if ("difficulty" in interested):
         print("random cv",w_c,cost, P)
         print()
 
-    plt.scatter(x,y,label="random cv")
+    plt.plot(x,y,label="random cv", linestyle=':')
 
     # w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.92,0.94,0.96,0.98,1]
     # x=[]
@@ -313,26 +313,26 @@ if ("difficulty" in interested):
 
     # plt.scatter(x,y,label="evoroute")
 
-    w_c_set = [0,10,50,100,1000]
-    x=[]
-    y=[]
-    for w_c in w_c_set:
-        P = 0
-        cost = 0
-        for i in range(1,6):
-            for j in range(1,6):
-                if (i == j):
-                    continue
-                with open(f"benchmark/evoroute_cv_t{i}_r{j}-{w_c}.json", "r") as f:
-                    data = json.load(f)['kb']
-                    P += sum([o['P'] for o in data])/len(data)
-                    cost += sum([o['c'] for o in data])/len(data)
-        x.append(cost/20)
-        y.append(P/20)
-        print("evoroute",w_c,cost, P)
-        print()
+    # w_c_set = [0,10,50,100,1000]
+    # x=[]
+    # y=[]
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if (i == j):
+    #                 continue
+    #             with open(f"benchmark/evoroute_cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)['kb']
+    #                 P += sum([o['P'] for o in data])/len(data)
+    #                 cost += sum([o['c'] for o in data])/len(data)
+    #     x.append(cost/20)
+    #     y.append(P/20)
+    #     print("evoroute",w_c,cost, P)
+    #     print()
 
-    plt.scatter(x,y,label="evoroute cv")
+    # plt.plot(x,y,label="evoroute cv", linestyle="-.")
 
     # w_c_set = [0,10,50,100,1000]
     # x=[]
@@ -391,7 +391,28 @@ if ("difficulty" in interested):
 
     # plt.scatter(x,y,label="evoroute no pareto")
 
-    w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    # w_c_set = [0,0.25,0.5,0.75,1]
+    # x=[]
+    # y=[]
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if (j-i+5)%5 < 3:
+    #                 continue
+    #             with open(f"benchmark/random_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)['kb']
+    #                 P += sum([o['P'] for o in data])/len(data)
+    #                 cost += sum([o['c'] for o in data])/len(data)
+    #     x.append(cost/10)
+    #     y.append(P/10)
+    #     print("evoroute",w_c,cost, P)
+    #     print()
+    
+    # plt.plot(x,y, label="random 3cv", linestyle = '--')
+
+    w_c_set = [-10000,0,10,20,30,40,50,100,1000]
     x=[]
     y=[]
     for w_c in w_c_set:
@@ -399,20 +420,41 @@ if ("difficulty" in interested):
         cost = 0
         for i in range(1,6):
             for j in range(1,6):
-                if i == j:
+                if (j-i+5)%5 < 3:
                     continue
-                with open(f"benchmark/myselectordiff_log_log_cv_t{i}_r{j}-{w_c}.json", "r") as f:
-                    data = json.load(f)
-                    data = data['kb']
-                    unrolled = [FeatureEntry(**o) for i in data for o in i]
-                    P += sum([o[0]['P'] for o in data])/len(data)
-                    cost += sum([o.cost for o in unrolled])/len(unrolled)
-        x.append(cost/20)
-        y.append(P/20)
-        print("difficulty log log cv",w_c,cost, P)
+                with open(f"benchmark/evoroute_3cvn_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)['kb']
+                    P += sum([o['P'] for o in data])/len(data)
+                    cost += sum([o['c'] for o in data])/len(data)
+        x.append(cost/10)
+        y.append(P/10)
+        print("evoroute",w_c,cost, P)
         print()
+    
+    plt.plot(x,y, label="evoroute 3cv", linestyle = '--')
 
-    plt.scatter(x,y,label="difficulty log log cv")
+    # w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    # x=[]
+    # y=[]
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if i == j:
+    #                 continue
+    #             with open(f"benchmark/myselectordiff_log_log_cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)
+    #                 data = data['kb']
+    #                 unrolled = [FeatureEntry(**o) for i in data for o in i]
+    #                 P += sum([o[0]['P'] for o in data])/len(data)
+    #                 cost += sum([o.cost for o in unrolled])/len(unrolled)
+    #     x.append(cost/20)
+    #     y.append(P/20)
+    #     print("difficulty log log cv",w_c,cost, P)
+    #     print()
+
+    # plt.scatter(x,y,label="difficulty log log cv")
 
     w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
     x=[]
@@ -438,9 +480,55 @@ if ("difficulty" in interested):
         print()
     print(count)
 
-    plt.scatter(x,y,label="difficulty log log 3cv")
+    plt.plot(x,y,label="difficulty log log 3cv", linestyle=(0, (5, 5)))
 
-    w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    # w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    # x=[]
+    # y=[]
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if i == j:
+    #                 continue
+    #             with open(f"benchmark/myselectordiff_log_gb_cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)
+    #                 data = data['kb']
+    #                 unrolled = [FeatureEntry(**o) for i in data for o in i]
+    #                 P += sum([o[0]['P'] for o in data])/len(data)
+    #                 cost += sum([o.cost for o in unrolled])/len(unrolled)
+    #     x.append(cost/20)
+    #     y.append(P/20)
+    #     print("difficulty log gb cv",w_c,cost, P)
+    #     print()
+
+    # plt.scatter(x,y,label="difficulty log gb cv")
+
+    # w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.95,0.98,1]
+    # x=[]
+    # y=[]
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if i == j:
+    #                 continue
+    #             with open(f"benchmark/myselectordiff_manual_cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)
+    #                 data = data['kb']
+    #                 unrolled = [FeatureEntry(**o) for i in data for o in i]
+    #                 P += sum([o[0]['P'] for o in data])/len(data)
+    #                 cost += sum([o.cost for o in unrolled])/len(unrolled)
+    #     x.append(cost/20)
+    #     y.append(P/20)
+    #     print("difficulty log log cv",w_c,cost, P)
+    #     print()
+
+    # plt.scatter(x,y,label="difficulty manual cv")
+
+    w_c_set=[-1000000,0,5,10,12,14,16,18,20,30,40,50,1000000]
     x=[]
     y=[]
     count = 0
@@ -460,58 +548,17 @@ if ("difficulty" in interested):
                     count += 1
         x.append(cost/10)
         y.append(P/10)
-        print("difficulty log log 3cv",w_c,cost, P)
+        print("difficulty gb gb 3cv",w_c,cost, P)
         print()
     print(count)
 
-    plt.scatter(x,y,label="gb gb 3cv")
 
-    w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
-    x=[]
-    y=[]
-    for w_c in w_c_set:
-        P = 0
-        cost = 0
-        for i in range(1,6):
-            for j in range(1,6):
-                if i == j:
-                    continue
-                with open(f"benchmark/myselectordiff_log_gb_cv_t{i}_r{j}-{w_c}.json", "r") as f:
-                    data = json.load(f)
-                    data = data['kb']
-                    unrolled = [FeatureEntry(**o) for i in data for o in i]
-                    P += sum([o[0]['P'] for o in data])/len(data)
-                    cost += sum([o.cost for o in unrolled])/len(unrolled)
-        x.append(cost/20)
-        y.append(P/20)
-        print("difficulty log gb cv",w_c,cost, P)
-        print()
+    plt.plot(x,y,label="gb g 3cv")
 
-    plt.scatter(x,y,label="difficulty log gb cv")
-
-    w_c_set=[0,0.5,0.6,0.7,0.8,0.9,0.95,0.98,1]
-    x=[]
-    y=[]
-    for w_c in w_c_set:
-        P = 0
-        cost = 0
-        for i in range(1,6):
-            for j in range(1,6):
-                if i == j:
-                    continue
-                with open(f"benchmark/myselectordiff_manual_cv_t{i}_r{j}-{w_c}.json", "r") as f:
-                    data = json.load(f)
-                    data = data['kb']
-                    unrolled = [FeatureEntry(**o) for i in data for o in i]
-                    P += sum([o[0]['P'] for o in data])/len(data)
-                    cost += sum([o.cost for o in unrolled])/len(unrolled)
-        x.append(cost/20)
-        y.append(P/20)
-        print("difficulty log log cv",w_c,cost, P)
-        print()
-
-    plt.scatter(x,y,label="difficulty manual cv")
-
+    plt.xlabel("Average cost per node (usd)")
+    plt.ylabel("Avg accuracy")
+    plt.title("Accuracy (vs) Cost")
+    plt.grid(True, linestyle='--', alpha=0.5)
     plt.legend()
     plt.show()
 
