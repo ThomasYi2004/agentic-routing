@@ -48,8 +48,123 @@ def parse_result(result):
         print("splitlines error", result)
         return ""  
 
-#available options: set({"difficulty", "difficulty_single_run","myselector","dmv","full_dataset","filter_analysis","single_llm","generator_analysis"})
-interested = set({"difficulty"})
+#available options: set({"dmv_difficulty","difficulty", "difficulty_single_run","myselector","dmv","full_dataset","filter_analysis","single_llm","generator_analysis"})
+interested = set({"dmv_difficulty"})
+
+if ("dmv_difficulty" in interested):
+    x = []
+    y = []
+    x.append(0.019406943333333335)
+    y.append(0.7933333333333333)
+    w_c_set = [0,2,6,8,20,30,30.0000001,30.1,30.5,31,31.5,32,34,36,38,40,60,80,100,1000]
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for i in range(1,6):
+            for j in range(1,6):
+                if (j-i+5)%5 < 3:
+                    continue
+                with open(f"benchmark/dmv_gb_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)
+                    data = data['kb']
+                    tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+                    tmpq = [o[0]['P'] for o in data]
+                    print(sum([len(o) for o in data])/len(data)/2)
+                    xval = sum(tmpc)/len(data)
+                    yval = sum(tmpq)/len(data)
+                    P += yval
+                    cost += xval
+        x.append(cost/10)
+        y.append(P/10)
+        print("dmv gb", w_c, cost, P)
+    plt.plot(x,y,label="adaptive router")
+
+    x = []
+    y = []
+    w_c_set = [1,4,7,10,13]
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for i in range(1,6):
+            for j in range(1,6):
+                if (j-i+5)%5 < 3:
+                    continue
+                with open(f"benchmark/dmv_fixed_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)
+                    data = data['kb']
+                    tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+                    tmpq = [o[0]['P'] for o in data]
+                    print(sum([len(o) for o in data])/len(data)/2)
+                    xval = sum(tmpc)/len(data)
+                    yval = sum(tmpq)/len(data)
+                    P += yval
+                    cost += xval
+        x.append(cost/10)
+        y.append(P/10)
+        print("dmv gb", w_c, cost, P)
+            
+    plt.plot(x,y,label="fixed", linestyle="--")
+
+    x=[]
+    y=[]
+    w_c_set = [0.4,0.45,0.5,0.55,0.6,0.7,0.76,0.8]
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for i in range(1,6):
+            for j in range(1,6):
+                if (j-i+5)%5 < 3:
+                    continue
+                with open(f"benchmark/dmv_n+1_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)
+                    data = data['kb']
+                    tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+                    tmpq = [o[0]['P'] for o in data]
+                    print(sum([len(o) for o in data])/len(data)/2)
+                    xval = sum(tmpc)/len(data)
+                    yval = sum(tmpq)/len(data)
+                    P += yval
+                    cost += xval
+        x.append(cost/10)
+        y.append(P/10)
+        print("dmv gb", w_c, cost, P)
+    x.append(.019406943333333335)
+    y.append(.7933333333333333)
+    plt.plot(x,y,label="confidence", linestyle=":")
+
+    # x = []
+    # y = []
+    # w_c_set=[0,2,4,6,8,10,20,30,40,50]
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if (j-i+5)%5 < 3:
+    #                 continue
+    #             with open(f"benchmark/dmv_linreg_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)
+    #                 data = data['kb']
+    #                 tmpc = [o['cost'] for d in data for o in d if o['id']%3 == 0]
+    #                 tmpq = [o[0]['P'] for o in data]
+    #                 print(sum([len(o) for o in data])/len(data)/2)
+    #                 xval = sum(tmpc)/len(data)
+    #                 yval = sum(tmpq)/len(data)
+    #                 P += yval
+    #                 cost += xval
+    #     x.append(cost/10)
+    #     y.append(P/10)
+    #     print("dmv gb", w_c, cost, P)
+            
+    # plt.plot(x,y,label="linear", linestyle="-",marker='o')
+
+    plt.legend()
+    plt.xlabel("Average cost per node (usd)")
+    plt.ylabel("Avg accuracy")
+    plt.title("Accuracy (vs) Cost")
+    plt.grid(True, linestyle='--', alpha=0.5)
+    plt.show()
+
 
 if ("difficulty" in interested):
     # w_c_set=[0,0.2,0.4,0.6,0.8,1]
@@ -430,7 +545,7 @@ if ("difficulty" in interested):
         y.append(P/10)
         print("evoroute",w_c,cost, P)
         print()
-    
+
     plt.plot(x,y, label="evoroute 3cv", linestyle = '--')
 
     # w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
@@ -479,8 +594,59 @@ if ("difficulty" in interested):
         print("difficulty log log 3cv",w_c,cost, P)
         print()
     print(count)
-
     plt.plot(x,y,label="difficulty log log 3cv", linestyle=(0, (5, 5)))
+
+    w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    x=[]
+    y=[]
+    count = 0
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for i in range(1,6):
+            for j in range(1,6):
+                if (j-i+5)%5 < 3:
+                    continue
+                with open(f"benchmark/myselectordiff_gb_simplegb_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)
+                    data = data['kb']
+                    unrolled = [FeatureEntry(**o) for i in data for o in i]
+                    P += sum([o[0]['P'] for o in data])/len(data)
+                    cost += sum([o.cost for o in unrolled])/len(unrolled)
+                    count += 1
+        x.append(cost/10)
+        y.append(P/10)
+        print("difficulty gb simplegb 3cv",w_c,cost, P)
+        print()
+    print(count)
+
+    plt.plot(x,y,label="difficulty gb simplegb 3cv", linestyle=(0, (5, 5)))
+
+    # w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    # x=[]
+    # y=[]
+    # count = 0
+    # for w_c in w_c_set:
+    #     P = 0
+    #     cost = 0
+    #     for i in range(1,6):
+    #         for j in range(1,6):
+    #             if (j-i+5)%5 < 3:
+    #                 continue
+    #             with open(f"benchmark/myselectordiff_gb_simplegb_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+    #                 data = json.load(f)
+    #                 data = data['kb']
+    #                 unrolled = [FeatureEntry(**o) for i in data for o in i]
+    #                 P += sum([o[0]['P'] for o in data])/len(data)
+    #                 cost += sum([o.cost for o in unrolled])/len(unrolled)
+    #                 count += 1
+    #     x.append(cost/10)
+    #     y.append(P/10)
+    #     print("difficulty gb simplegb 3cv",w_c,cost, P)
+    #     print()
+    # print(count)
+
+    # plt.plot(x,y,label="difficulty gb simplegbwcost 3cv", linestyle="dotted")
 
     # w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
     # x=[]
@@ -1085,6 +1251,9 @@ if ("full_dataset" in interested):
 difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
       0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
       0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+difficulty_scores = [0.1379, 0.3793, 0.4138, 0.2414, 0.2759, 0.0000, 0.8621, 0.3103, 0.6897, 0.7241, 0.7586, 0.5172, 0.4828, 0.5517,
+  0.8966, 0.1724, 0.5862, 0.7931, 0.1034, 0.4483, 0.0345, 0.3448, 0.9655, 0.2069, 0.8276, 0.0690, 0.6207, 0.6552,
+  0.9310, 1.0000]
 
 if ("filter_analysis" in interested):
     arr = []
@@ -1160,9 +1329,56 @@ if ("single_llm" in interested):
     plt.show()
 
 if ("generator_analysis" in interested):
-    difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
-      0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
-      0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+    # x=[]
+    # y=np.linspace(0,0,30)
+    # y_cost = np.linspace(0,0,30)
+    # with open(f"knowledge_base/gptoss_25.json", "r") as f:
+    #     data = json.load(f)
+        
+    #     for i in range(30):
+    #         rate = 0
+    #         tot_cost = 0
+    #         for j in range(8):
+    #             try:
+    #                 text1 = data[i]['answers'][j]
+    #                 text1 = parse_result(text1)
+    #                 match1 = re.search(r"\d+", text1)
+    #                 if match1:
+    #                     ind1 = int(match1.group())
+    #                 else:
+    #                     continue
+                    
+    #                 if (ind1 == int(rows[i]['answer'])):
+    #                     rate += 1
+    #                 tot_cost += float(data[i]['costs'][j])
+    #             except:
+    #                 pass
+    #         y[i] += rate
+    #         y_cost[i] += tot_cost
+
+    # y /= 8
+    # y_cost /= 8
+    # print(", ".join([str(o) for o in y]))
+    # print(sum(y))
+#     difficulty_scores=[0.6997323,  0.41280502, 0.7049997,  0.7611431,  0.7515221,  0.6552777,
+#  0.5890565,  0.7666905,  0.75783247, 0.5902957,  0.6477878,  0.6445665,
+#  0.48358643, 0.5478348,  0.60193527, 0.55997574, 0.6994697,  0.5140012,
+#  0.6545652,  0.3877262,  0.47147492, 0.68928885, 0.5581692,  0.75584275,
+#  0.69762146, 0.49740496, 0.5530734,  0.7013365,  0.5878556,  0.7031392 ]
+    difficulty_scores = [0.6667, 0.5274, 0.5076, 0.6101, 0.5975, 0.7176, 0.3160, 0.5648, 0.4402, 0.4055, 0.3852, 0.4992, 0.5055,
+     0.4826, 0.3152, 0.6468, 0.4758, 0.3276, 0.6962, 0.5069, 0.7161, 0.5493, 0.2627, 0.6174, 0.3213, 0.6972,
+     0.4727, 0.4551, 0.3001, 0.2209]
+    # plt.scatter(difficulty_scores, y)
+    # linreg = HuberRegressor()
+    # linreg.fit([[o] for o in difficulty_scores], y)
+    # pred = linreg.predict([[0.3],[0.8]])
+    # plt.plot([0.3,0.8], [pred[0],pred[1]])
+    # linreg = HuberRegressor()
+    # plt.show()
+
+    # difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
+    #   0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
+    #   0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
     x=[]
     y=np.linspace(0,0,30)
     y_cost = np.linspace(0,0,30)
@@ -1193,7 +1409,8 @@ if ("generator_analysis" in interested):
 
     y /= 4
     y_cost /= 4
-    plt.scatter(difficulty_scores,y)
+    print(sum(y))
+    # plt.scatter(difficulty_scores,y)
     # plt.show()
 
     x=[]
@@ -1228,7 +1445,7 @@ if ("generator_analysis" in interested):
 
     y2 /= 4
     y2_cost /= 4
-    # plt.scatter(difficulty_scores,y2)
+    plt.scatter(difficulty_scores,y2)
     linreg = HuberRegressor()
     linreg.fit([[o] for o in difficulty_scores], y)
     pred = linreg.predict([[0.3],[0.8]])
@@ -1243,7 +1460,7 @@ if ("generator_analysis" in interested):
     print(y)
     print(y2)
 
-    corr, p_value = spearmanr(difficulty_scores, y)
+    corr, p_value = spearmanr(difficulty_scores, y2)
     print(f"Spearman correlation coefficient: {corr}")
     print(f"P-value: {p_value}")
 

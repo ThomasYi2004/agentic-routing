@@ -29,11 +29,11 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 
 # kb = [KBEntry(**d) for d in data]
 num_train = 3
-w_c_set = [-50,-100]
+w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
 for i in range(1,6):
     kb = []
     for k in range(num_train):
-        kb_path = f"knowledge_base/save_features_difficulty_{(i+k-1)%5+1}.json"
+        kb_path = f"knowledge_base/save_features_difficulty_25_{(i+k-1)%5+1}.json"
         with open(kb_path, "r") as f:
             data = json.load(f)
             for o in data:
@@ -73,5 +73,5 @@ for i in range(1,6):
             #saved with w_c=0.05
             # with open(kb_path,"w") as f:
             #     json.dump(data, f)
-            with open(f"benchmark/myselectordiff_gb_gb_{num_train}cv_t{i}_r{j}-{w_c}.json", "w") as f:
+            with open(f"benchmark/myselectordiff_gb_simplegbwcost_{num_train}cv_t{i}_r{j}-{w_c}.json", "w") as f:
                 json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

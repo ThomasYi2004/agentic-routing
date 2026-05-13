@@ -15,6 +15,7 @@ class DMVAgent(Graph):
 
     SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector, "DMV": DMVSelector}
     def __init__(self, batch_idx, problem_idx, run_idx, solver_config, **kwargs):
+        self.dataset = kwargs.get("dataset")
         super().__init__(batch_idx,problem_idx,run_idx,solver_config)
         self.model_config = solver_config["model_config"]["models"]
         self.scaffold_config = solver_config["scaffold_config"]
@@ -43,7 +44,7 @@ class DMVAgent(Graph):
         self.count_models = dict()
         for name in self.client_names:
             self.count_models[name] = 0
-        self.selector = DMVAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, kb=self.kb,kblock=self.kblock)
+        self.selector = DMVAgent.SELECTOR_CLASSES[gens_config["name"]](self.client_names, kb=self.kb,kblock=self.kblock, problem_idx=self.problem_idx)
         self.generator_selector = self.selector
         self.decision_selector = self.selector
         self.stop_selector = self.selector
@@ -62,10 +63,10 @@ class DMVAgent(Graph):
         self._start_run(stmt)
 
         for i in range(self.num_generators):
-            self.add_node(Generator(i*3,self.generator_selector,hash))
+            self.add_node(Generator(i*3,self.generator_selector,hash, self.problem_idx))
 
         for i in range(self.num_generators):
-            self.add_node(Decision(i*3+1,self.decision_selector, hash,self.w_c))
+            self.add_node(Decision(i*3+1,self.decision_selector, hash,self.w_c, self.problem_idx))
 
         for i in range(self.num_generators):
             self.add_node(Stop(i*3+2,self.stop_selector))

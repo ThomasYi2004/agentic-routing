@@ -6,7 +6,7 @@ from datasets import load_dataset
 import numpy as np
 
 # Login using e.g. `huggingface-cli login` to access this dataset
-ds = load_dataset("MathArena/aime_2025")
+ds = load_dataset("MathArena/aime_2026")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
 num_rows = 30
@@ -26,7 +26,7 @@ solver = load_model_config("configs/models/agents/dmv-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = f"knowledge_base/dmv_features_25.json"
+kb_path = f"knowledge_base/dmv_features_3.json"
 
 # kb = [KBEntry(**d) for d in data]
 kb = []
@@ -34,7 +34,7 @@ correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
-for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int)):
+for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), dataset=1):
 
     cost[solver_response.idx] = solver_response.detailed_cost["cost"]
     fail[solver_response.idx] = solver_response.fail

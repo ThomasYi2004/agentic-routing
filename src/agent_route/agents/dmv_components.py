@@ -12,9 +12,10 @@ import xgboost as xgb
 class Generator(Node):
     prompt: str
     
-    def __init__(self, index, model_selector, graph_id):
+    def __init__(self, index, model_selector, graph_id, problem_idx):
         super().__init__(index,Generator,model_selector)
         self.graph_id = graph_id
+        self.problem_idx = problem_idx
         with Decision.global_lock:
             if not Decision.init_dict.get(graph_id, False):
                 Decision.init_dict[graph_id] = True
@@ -65,10 +66,14 @@ class Decision(Node):
     lock = dict()
     num_votes = dict()
     
-    def __init__(self, index, model_selector, graph_id,w_c):
+    def __init__(self, index, model_selector, graph_id,w_c, problem_idx):
         super().__init__(index, Decision, model_selector)
         self.graph_id = graph_id
         self.w_c = w_c
+        self.problem_idx = problem_idx
+        self.difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
+      0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
+      0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
 
     def prepare_query(self, problem_statement, input_list):
         return ""
@@ -127,8 +132,11 @@ class Decision(Node):
         cost = 0
         features.append(ratio)
         features.append(self.graph.nodes[self.id-1].cost)
+        features.append(self.difficulty_scores[self.problem_idx])
+        features_with_const = features.copy()
+        features_with_const.insert(0,1)
         features = [features]
-        features_with_const = sm.add_constant(features, has_constant="add")
+        features_with_const = [features_with_const]
 
         count_models.clear()
         max_val = -2e9
@@ -150,34 +158,35 @@ class Decision(Node):
                     tmp = []
                     tmp.append(l[oid+1].ratio)
                     tmp.append(l[oid].cost)
+                    tmp.append(l[oid].difficulty)
                     X.append(tmp)
                     y_q.append(l[ind].sigma)
                 if len(X) > 1:
-                    #TODO use a stronger function than LogisticRegression e.g. Decision Trees or Gradient boosting
                     # LogisticReg:
-                    # X = sm.add_constant(X, has_constant="add")
-                    # q_hat = sm.GLM(y_q, X, family=sm.families.Binomial())
-                    # q_hat = q_hat.fit_regularized(alpha=0.1, L1_wt=0.0)
-                    # q_pred_array = q_hat.predict(features_with_const)
+                    X = sm.add_constant(X, has_constant="add")
+                    q_hat = sm.GLM(y_q, X, family=sm.families.Binomial())
+                    q_hat = q_hat.fit_regularized(alpha=0.1, L1_wt=0.0)
+                    print("Features:", features_with_const, X)
+                    q_pred_array = q_hat.predict(features_with_const)
                     # print(q_hat.predict([1,1,0]),q_hat.predict([1,1,5]),q_hat.predict([1,0.1,0]),q_hat.predict([1,0.1,5]))
                     
                     # Gradient boosting:
-                    q_hat = GradientBoostingRegressor(
-                        n_estimators=200,
-                        learning_rate=0.05,
-                        max_depth=3,
-                        min_samples_leaf=3,
-                        subsample=0.8,
-                        random_state=42,
-                    )
-                    q_hat.fit(X, y_q)
-                    q_pred_array = q_hat.predict(features)
-                    print(
-                        q_hat.predict([[1, 0]]),
-                        q_hat.predict([[1, 5]]),
-                        q_hat.predict([[0.1, 0]]),
-                        q_hat.predict([[0.1, 5]]),
-                    )
+                    # q_hat = GradientBoostingRegressor(
+                    #     n_estimators=20,
+                    #     learning_rate=0.05,
+                    #     max_depth=3,
+                    #     min_samples_leaf=3,
+                    #     subsample=0.8,
+                    #     random_state=42,
+                    # )
+                    # q_hat.fit(X, y_q)
+                    # q_pred_array = q_hat.predict(features)
+                    # print(
+                    #     q_hat.predict([[1, 0, 0.5]]),
+                    #     q_hat.predict([[1, 5, 0.5]]),
+                    #     q_hat.predict([[0.1, 0, 0.5]]),
+                    #     q_hat.predict([[0.1, 5, 0.5]]),
+                    # )
 
                     #Sigmoid:
                     # q_hat = xgb.XGBRegressor(

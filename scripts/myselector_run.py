@@ -6,7 +6,7 @@ from datasets import load_dataset
 import numpy as np
 
 # Login using e.g. `huggingface-cli login` to access this dataset
-ds = load_dataset("MathArena/aime_2026")
+ds = load_dataset("MathArena/aime_2025")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
 num_rows = 30
@@ -34,8 +34,8 @@ cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
 for i in range(1,6):
-    kb_path = f"knowledge_base/save_features_difficulty_{i}.json"
-    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int),w_c=1,dataset=i):
+    kb_path = f"knowledge_base/save_features_difficulty_25_{i}.json"
+    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int),w_c=1,dataset=None):
 
         cost[solver_response.idx] = solver_response.detailed_cost["cost"]
         fail[solver_response.idx] = solver_response.fail

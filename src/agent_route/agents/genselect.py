@@ -111,7 +111,6 @@ class GenselectAgent(Graph):
         # else:
             # result = result.split("FINAL ANSWER:")[1].strip()
         result = parse_result(end_node.output)
-        # print(result)
         result = re.search(r"\d+", result)
         try:
             if (result):

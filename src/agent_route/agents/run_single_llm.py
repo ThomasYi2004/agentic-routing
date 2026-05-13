@@ -57,18 +57,18 @@ class SingleLLM(Graph):
         self.problem_statement = stmt
 
         self._start_run(stmt)
-        for i in range(8):
-            self.add_node(Generator(i,self.generator_selector(self.client_names, i//4)))
+        for i in range(5):
+            self.add_node(Generator(i,self.generator_selector(self.client_names, 0)))
         
-        self.add_node(Stop(8, self.stop_selector))
+        self.add_node(Stop(5, self.stop_selector))
 
-        for i in range(8):
-            self.add_edge(i,8)
+        for i in range(5):
+            self.add_edge(i,5)
         
-        self.end_node = 8
+        self.end_node = 5
 
             
         end_node = self.execute()
-        results = [self.nodes[i].output for i in range(8)]
-        costs = [self.nodes[i].cost for i in range(8)]
+        results = [self.nodes[i].output for i in range(5)]
+        costs = [self.nodes[i].cost for i in range(5)]
         return self._end_run(end_node.output,answers=results,costs=costs)

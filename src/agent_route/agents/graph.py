@@ -18,14 +18,14 @@ class Graph(BaseAgent):
         self.current_step = 0
         self.log_index = f"StaticMathAgent-P{self.problem_idx}-R{self.run_idx}"
         self.checkpoint_lock = threading.Lock()
-        # with open("build_dataset/save_dmv.json", "r") as f:
+        # with open(f"build_dataset/save_dmv_{self.dataset}.json", "r") as f:
         #     data = json.load(f)
         self.saved_gens = None
-        self.generator_dataset = f"build_dataset/save_generators_{self.dataset}.json"
-        with open(f"build_dataset/save_all_{self.dataset}.json", "r") as f:
-            data = json.load(f)
-        self.saved_all = data
-        # self.saved_all = None
+        # self.generator_dataset = f"build_dataset/save_generators_{self.dataset}.json"
+        # with open(f"build_dataset/save_all_{self.dataset}.json", "r") as f:
+        #     data = json.load(f)
+        # self.saved_all = data
+        self.saved_all = None
 
     def add_node(self, node, is_end_node = False):
         node.graph = self

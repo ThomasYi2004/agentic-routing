@@ -205,12 +205,22 @@ class KBEntry:
 #TODO: Implement kb and choose what features to use
 class DMVSelector(Selector):
 
-    def __init__(self, model_pool,kb,kblock):
+    def __init__(self, model_pool,kb,kblock, **kwargs):
         super().__init__(model_pool)
         self.kb = kb
         self.kblock = kblock
         self.model_to_id = dict()
         self.tmp_entry = []
+        self.difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
+      0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
+      0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+        self.problem_idx = kwargs.get("problem_idx")
+        self.weakmodel = [0.875,  0.875,  0.75,   0.5625, 0.875,  1.,     0.875,  0.8125 ,0.1875 ,0.125,
+ 0.625,  0.5625, 0.125,  0.375,  0.,     0.9375, 0.0625, 0.25,   0.5,    0.75,
+ 0.5625, 1.,     0.,     0.75,   0.8125, 0.4375, 0.125,  0.25,   0.,     0.    ]
+        self.strongmodel = [1.,     1.,     1.,     1.,     1.,     1.,     0.875,  1.,     0.0625, 0.125,
+ 0.625,  1.,     0.875,  0.75,   0.,     1.,     0.4375, 0.125,  0.9375, 0.9375,
+ 0.9375, 1.,    0.6875, 1.,     0.875,  0.9375, 0.5625, 0.5,    0.,     0.0625]
         for i in range(len(model_pool)):
             self.model_to_id[model_pool[i]] = i
 
@@ -226,13 +236,13 @@ class DMVSelector(Selector):
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id, node, sigma=None):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id, node, sigma=None, **kwargs):
         with self.kblock:
-            self.add_tmp_entry(DMVEntry(id, cost, P, self.model_to_id[client] if client is not None else None, node.ratio if role == Decision else None, str(role),sigma))
+            self.add_tmp_entry(DMVEntry(id, cost, P, self.model_to_id[client] if client is not None else None, node.ratio if role == Decision else None, str(role),sigma, self.difficulty_scores[self.problem_idx]))
     
 class DMVEntry:
 
-    def __init__(self, id=None, cost=None, P=None, client=None, ratio=None, role=None, sigma=None):
+    def __init__(self, id=None, cost=None, P=None, client=None, ratio=None, role=None, sigma=None, difficulty=None):
         self.id = id
         self.cost = cost
         self.P = P
@@ -240,6 +250,7 @@ class DMVEntry:
         self.ratio = ratio
         self.role = role
         self.sigma = sigma
+        self.difficulty=difficulty
 
     def __str__(self):
         return f"DMVEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"
@@ -402,41 +413,44 @@ class MySelector(Selector):
             self.model_to_id[model_pool[i]] = i
         self.generator_cost = [1.013471459227468,1.910996716101695,2.840445308123249,3.781838445378155,4.714046610169484]
         self.generator_quality = [0.6695278969957081,0.7203389830508474,0.7598039215686274,0.7783613445378151,0.788135593220339]
-        self.difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
-      0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
-      0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+    #     self.difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
+    #   0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
+    #   0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+        self.difficulty_scores = [0.75,  0.415, 0.594, 0.578, 0.575, 0.534, 0.505, 0.509, 0.609, 0.495, 0.47,  0.386,
+ 0.378, 0.409, 0.419, 0.661, 0.654, 0.457, 0.547, 0.413, 0.512, 0.532, 0.455, 0.591,
+ 0.614, 0.382, 0.432, 0.485, 0.442, 0.505]
         self.problem_idx = kwargs.get("problem_idx")
-        self.weakmodel = [0.875,  0.875,  0.75,   0.5625, 0.875,  1.,     0.875,  0.8125 ,0.1875 ,0.125,
- 0.625,  0.5625, 0.125,  0.375,  0.,     0.9375, 0.0625, 0.25,   0.5,    0.75,
- 0.5625, 1.,     0.,     0.75,   0.8125, 0.4375, 0.125,  0.25,   0.,     0.    ]
-        self.strongmodel = [1.,     1.,     1.,     1.,     1.,     1.,     0.875,  1.,     0.0625, 0.125,
- 0.625,  1.,     0.875,  0.75,   0.,     1.,     0.4375, 0.125,  0.9375, 0.9375,
- 0.9375, 1.,    0.6875, 1.,     0.875,  0.9375, 0.5625, 0.5,    0.,     0.0625]
+#         self.weakmodel = [0.875,  0.875,  0.75,   0.5625, 0.875,  1.,     0.875,  0.8125 ,0.1875 ,0.125,
+#  0.625,  0.5625, 0.125,  0.375,  0.,     0.9375, 0.0625, 0.25,   0.5,    0.75,
+#  0.5625, 1.,     0.,     0.75,   0.8125, 0.4375, 0.125,  0.25,   0.,     0.    ]
+#         self.strongmodel = [1.,     1.,     1.,     1.,     1.,     1.,     0.875,  1.,     0.0625, 0.125,
+#  0.625,  1.,     0.875,  0.75,   0.,     1.,     0.4375, 0.125,  0.9375, 0.9375,
+#  0.9375, 1.,    0.6875, 1.,     0.875,  0.9375, 0.5625, 0.5,    0.,     0.0625]
         
         
 
         self.generator_method = kwargs.get("generator_method", "random")
         self.filter_method = kwargs.get("filter_method", "random")
         self.generator_method = "gb"
-        self.filter_method = "gb"
+        self.filter_method = "simple_gb"
         self.use_ancestors = kwargs.get("use_ancestors", False)
         # self.use_ancestors = True
 
-        best_num = -1
-        linreg = HuberRegressor()
-        linreg.fit([[o] for o in self.difficulty_scores], self.weakmodel)
-        linreg2 = HuberRegressor()
-        linreg2.fit([[o] for o in self.difficulty_scores], self.strongmodel)
-        weakprob = max(min(linreg.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
-        strongprob = max(min(linreg2.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
-        for i in range(5):
-            prob = 1-(1-weakprob)**(4-i)*(1-strongprob)**(i)
-            if (prob >= self.w_c):
-                best_num = i
-                break
-        result = random.sample(sorted({0,1,2,3}),0 if (best_num == -1) else best_num)
+        # best_num = -1
+        # linreg = HuberRegressor()
+        # linreg.fit([[o] for o in self.difficulty_scores], self.weakmodel)
+        # linreg2 = HuberRegressor()
+        # linreg2.fit([[o] for o in self.difficulty_scores], self.strongmodel)
+        # weakprob = max(min(linreg.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
+        # strongprob = max(min(linreg2.predict([[self.difficulty_scores[self.problem_idx]]])[0],1),0)
+        # for i in range(5):
+        #     prob = 1-(1-weakprob)**(4-i)*(1-strongprob)**(i)
+        #     if (prob >= self.w_c):
+        #         best_num = i
+        #         break
+        # result = random.sample(sorted({0,1,2,3}),0 if (best_num == -1) else best_num)
         # result = random.sample(sorted({0,1,2,3}),self.w_c)
-        self.good_generators = result
+        # self.good_generators = result
                 
 
 
@@ -447,7 +461,7 @@ class MySelector(Selector):
             input_list = ancestors
         percentage_agree = self._compute_percentage_agree(input_list)
         self.perc_agree_array[node_nr] = percentage_agree
-        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+        return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -538,6 +552,7 @@ class MySelector(Selector):
                 # print("C1:", c2_pred)
                 # print()
                 y_q = [o.P for o in keyset if o.id == node_nr and o.client == i]
+                y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 match self.filter_method:
                     case "random":
                         return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
@@ -564,6 +579,17 @@ class MySelector(Selector):
                         q_hat.fit(X, y_q)
                         q_pred_array = q_hat.predict(features).clip(0,1)
                         q_pred = sum(q_pred_array)/len(q_pred_array)
+                        # c_hat = GradientBoostingRegressor(
+                        #     n_estimators=20,
+                        #     learning_rate=0.1,
+                        #     max_depth=2,
+                        #     min_samples_leaf=5,
+                        #     subsample=0.8,
+                        #     random_state=42,
+                        # )
+                        # c_hat.fit(X, y_c)
+                        # c_pred_array = c_hat.predict(features)
+                        # c_pred = sum(c_pred_array)/len(c_pred_array)
                     case "gb":
                         q_hat = GradientBoostingRegressor(
                             n_estimators=200,
@@ -591,16 +617,15 @@ class MySelector(Selector):
                         q_pred_array = q_hat.predict(features)   # already in (0,1)
                         q_pred = sum(q_pred_array)/len(q_pred_array)
 
-                y_c = [o.cost for o in keyset if o.id == node_nr and o.client == i]
                 c_hat = LinearRegression()
                 c_hat.fit(X,y_c)
                 c_pred_array = c_hat.predict(features)
                 c_pred = sum(c_pred_array)/len(c_pred_array)
                 val = q_pred-self.w_c*c_pred
-            if i == 0:
-                mydict[0] = [c_pred, q_pred]
-            if i == 1:
-                assert val > best_val, f"{val} {best_val} {q_pred} {c_pred} {mydict[0]}"
+            # if i == 0:
+            #     mydict[0] = [c_pred, q_pred]
+            # if i == 1:
+            #     assert val > best_val, f"{val} {best_val} {q_pred} {c_pred} {mydict[0]}"
             
             if (val > best_val):
                 best_val = val
@@ -614,7 +639,7 @@ class MySelector(Selector):
     def add_tmp_entry(self, entry):
         self.tmp_entry.append(entry)
 
-    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node):
+    def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node, problem_stmt):
         with self.kblock:
             self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id],self.difficulty_scores[self.problem_idx]))
 

@@ -1,3 +1,4 @@
 models:
-  - configs/models/gpt-oss-20B.yaml
-  - configs/models/gemini-3-flash-low.yaml
+  # - configs/models/gpt-oss-20B.yaml
+  # - configs/models/gemini-3-flash-low.yaml
+  - configs/models/gemini-3-flash-minimal.yaml
