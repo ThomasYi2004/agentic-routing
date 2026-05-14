@@ -9,7 +9,15 @@ import numpy as np
 ds = load_dataset("MathArena/aime_2025")
 problems = list(ds['train']['problem'])
 answers = list(ds['train']['answer'])
-num_rows = 30
+num_rows = 2
+rows = [
+    {k: v[i] for k, v in ds['train'][0:num_rows].items()}
+    for i in range(num_rows)
+]
+
+ds = load_dataset("Hwilner/imo-answerbench")
+problems = list(ds['train']['Problem'])
+answers = list(ds['train']['Short Answer'])
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
@@ -17,7 +25,7 @@ rows = [
 # print(ds['train'][0:2].items())
 # print(rows)
 
-solver = load_model_config("configs/models/agents/genselect-agent.yaml")
+solver = load_model_config("configs/models/agents/genselect-agent-imo.yaml")
 
 # p1 = r"""A line in the plane is called \\emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
 
@@ -33,8 +41,8 @@ correct = np.linspace(0, 0, 30, dtype=int)
 cost = np.linspace(0, 0, 30, dtype=int)
 fail = np.linspace(0, 0, 30, dtype=int)
 count_models = [{} for _ in range(30)]
-for i in range(1,6):
-    kb_path = f"knowledge_base/save_features_difficulty_25_{i}.json"
+for i in range(1,2):
+    kb_path = f"knowledge_base/save_features_imo.json"
     for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int),w_c=1,dataset=None):
 
         cost[solver_response.idx] = solver_response.detailed_cost["cost"]

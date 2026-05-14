@@ -17,6 +17,32 @@ import numpy as np
 from sklearn.linear_model import HuberRegressor
 from scipy.stats import spearmanr
 
+difficulty_scores=[0.658, 0.524, 0.508, 0.599, 0.590, 0.699, 0.329, 0.564, 0.442, 0.412,
+   0.390, 0.498, 0.497, 0.474, 0.329, 0.642, 0.470, 0.335, 0.687, 0.507,
+   0.710, 0.541, 0.261, 0.599, 0.330, 0.693, 0.474, 0.452, 0.308, 0.237]
+
+SOLVE_GEMINI_3F_LOW_25 = np.array([
+    1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.75, 1.0, 0.0, 0.0,
+    0.5, 0.75, 0.75, 1.0, 0.0, 1.0, 0.75, 0.25, 1.0, 1.0,
+    1.0, 1.0, 0.25, 1.0, 1.0, 1.0, 0.75, 1.0, 0.0, 0.0, 
+])
+SOLVE_GPT_OSS_20B_25 = np.array([
+    1.0, 1.0, 0.75, 0.25, 1.0, 1.0, 1.0, 1.0, 0.0, 0.25,
+    0.25, 0.5, 0.25, 0.25, 0.0, 1.0, 0.0, 0.25, 1.0, 0.75,
+    0.25, 1.0, 0.0, 0.75, 0.5, 0.25, 0.0, 0.0, 0.0, 0.0,
+])
+from sklearn.linear_model import LinearRegression
+linreg = LinearRegression()
+linreg.fit([[o] for o in difficulty_scores], SOLVE_GEMINI_3F_LOW_25)
+pred = linreg.predict([[0.3],[0.8]])
+plt.plot([0.3,0.8], [pred[0],pred[1]])
+linreg = LinearRegression()
+linreg.fit([[o] for o in difficulty_scores], SOLVE_GPT_OSS_20B_25)
+pred = linreg.predict([[0.3],[0.8]])
+plt.plot([0.3,0.8], [pred[0],pred[1]])
+plt.scatter(difficulty_scores, SOLVE_GPT_OSS_20B_25)
+plt.show()
+
 def scatter_myselector(w_c_set, start, end, path, label):
     x=[]
     y=[]
@@ -49,7 +75,7 @@ def parse_result(result):
         return ""  
 
 #available options: set({"dmv_difficulty","difficulty", "difficulty_single_run","myselector","dmv","full_dataset","filter_analysis","single_llm","generator_analysis"})
-interested = set({"dmv_difficulty"})
+interested = set({"difficulty"})
 
 if ("dmv_difficulty" in interested):
     x = []
@@ -621,6 +647,32 @@ if ("difficulty" in interested):
     print(count)
 
     plt.plot(x,y,label="difficulty gb simplegb 3cv", linestyle=(0, (5, 5)))
+
+    w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
+    x=[]
+    y=[]
+    count = 0
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        for i in range(1,6):
+            for j in range(1,6):
+                if (j-i+5)%5 < 3:
+                    continue
+                with open(f"benchmark/myselectordiff_gb_simplegb_25_3cv_t{i}_r{j}-{w_c}.json", "r") as f:
+                    data = json.load(f)
+                    data = data['kb']
+                    unrolled = [FeatureEntry(**o) for i in data for o in i]
+                    P += sum([o[0]['P'] for o in data])/len(data)
+                    cost += sum([o.cost for o in unrolled])/len(unrolled)
+                    count += 1
+        x.append(cost/10)
+        y.append(P/10)
+        print("difficulty gb simplegb 3cv",w_c,cost, P)
+        print()
+    print(count)
+
+    plt.plot(x,y,label="difficulty gb simplegb 25 3cv", linestyle=(0, (5, 5)))
 
     # w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
     # x=[]

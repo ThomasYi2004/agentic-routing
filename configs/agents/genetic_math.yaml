@@ -102,3 +102,23 @@ score_prompt:
   {solution}
 
   Please output a single decimal number (without any addiontal text!) which denotes the score of the proof.
+
+llmjudge:
+  prompt: You are a mathematics judge. Your task is to determine whether the attempted solution at a math problem is equivalent to the true answer. 
+
+    Input:
+    - Problem: {problem}
+    - Solution attempt: {solution}
+    - True answer: {answer}
+
+    Instructions:
+    1. Only compare the final answers. Do not consider the steps, reasoning, or formatting.
+    2. Simplify expressions if necessary to determine equivalence (e.g., 2*(x+3) = 2x + 6, 1/2 = 0.5).
+    3. Ignore variable names and order of terms if they are mathematically equivalent.
+    4. Output must be exactly:
+      - explanation: 1-2 sentences explaining why.
+      - verdict: On the last line of your response, output "YES" if the answers are equivalent or "NO" if they are not.
+
+  selector:
+    name:
+      manual

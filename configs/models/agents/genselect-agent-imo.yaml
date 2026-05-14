@@ -1,0 +1,4 @@
+type: agent
+model_config: models/genselect_models_imo
+scaffold_config: agents/genselect_imo
+human_readable_id: Genselect Agent
