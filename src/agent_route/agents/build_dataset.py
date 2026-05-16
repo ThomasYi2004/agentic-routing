@@ -52,7 +52,8 @@ class BuildDataset(Graph):
         self.generator_selector = self.selector
         self.fail = 0
         if ('answer' in kwargs):
-            self.answer = int(kwargs.get("answer"))
+            self.answer = kwargs.get("answer")
+        self.llmjudge = True
 
         # self.RUN_ID = "dataset"
         # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[0],"hi", [1,1], None, 100, 100, 1, 1))
@@ -78,9 +79,9 @@ class BuildDataset(Graph):
                         for k in range(2):
                             gen1 = choices[i1][j1]
                             gen2 = choices[i2][j2]
-                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen1))
+                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen1,self.llmjudge))
                             counter += 1
-                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen2))
+                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen2, self.llmjudge))
                             counter += 1
                             self.add_node(Filter(counter, self.filter_selector(self.client_names, k)))
                             self.add_edge(counter-2, counter)
@@ -102,7 +103,6 @@ class BuildDataset(Graph):
                             results.append({"index": ind, "text": self.nodes[counter].text, "output":self.nodes[counter].output, "cost": self.nodes[counter].cost})
                             counter += 3
 
-        print(end_node.output)
         if not end_node.output:
             end_node.output = "No result"
         return self._end_run(end_node.output,answers=results)

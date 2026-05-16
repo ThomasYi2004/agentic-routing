@@ -6,10 +6,11 @@ from agent_route.agents import Node
 class Generator(Node):
     prompt: str
     
-    def __init__(self, index, model_selector, past_answers, past_answers_index):
+    def __init__(self, index, model_selector, past_answers, past_answers_index, llmjudge):
         super().__init__(index,Generator,model_selector)
         self.past_answers = past_answers
         self.past_answers_index = past_answers_index
+        self.llmjudge = llmjudge
 
     def prepare_query(self, problem_statement, input_list):
         query = [
@@ -33,7 +34,7 @@ class Generator(Node):
             return False,None
         match = re.search(r"\d+", text)
         self.model_selector.process_response(response_data, input_list, **kwargs)
-        if not match:
+        if not match and not self.llmjudge:
             return False, self.output
         return True, self.output
     

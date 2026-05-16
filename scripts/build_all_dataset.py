@@ -6,33 +6,31 @@ from datasets import load_dataset
 import numpy as np
 
 # Login using e.g. `huggingface-cli login` to access this dataset
-ds = load_dataset("MathArena/aime_2026")
-problems = list(ds['train']['problem'])
-answers = list(ds['train']['answer'])
-num_rows = 30
+ds = load_dataset("Hwilner/imo-answerbench")
+num_rows = len(ds['train'])
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
-    for i in range(num_rows)
+    for i in range(0,len(ds['train']),4)
 ]
 
 # print(rows)
 
 
-kb_path = "build_dataset/save_generators_1.json"
+kb_path = "build_dataset/save_imo_1.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
 solver = load_model_config("configs/models/agents/build_dataset.yaml")
-kb_path = "build_dataset/save_all_1.json"
+kb_path = "build_dataset/save_all_imo_1.json"
 
 # kb = [KBEntry(**d) for d in data]
-kb = [[] for _ in range(30)]
-correct = np.linspace(0, 0, 30, dtype=int)
-costs = [0 for _ in range(30)]
-fail = np.linspace(0, 0, 30, dtype=int)
-count_models = [{} for _ in range(30)]
+kb = [[] for _ in range(100)]
+correct = np.linspace(0, 0, 100, dtype=int)
+costs = [0 for _ in range(100)]
+fail = np.linspace(0, 0, 100, dtype=int)
+count_models = [{} for _ in range(100)]
 cost = 0
 try:
-    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=data):
+    for solver_response in solver.solve_batch(rows, np.linspace(0, 100, 101, dtype=int), np.linspace(0, 0, 101, dtype=int), kb=data):
 
         costs[solver_response.idx] = solver_response.detailed_cost['cost']
 

@@ -6,7 +6,7 @@ from agent_route.agents import Node
 class Generator(Node):
     prompt: str
     
-    def __init__(self, index, model_selector, llmjudge):
+    def __init__(self, index, model_selector, llmjudge=False):
         super().__init__(index,Generator,model_selector)
         self.llmjudge = llmjudge
 
@@ -19,7 +19,6 @@ class Generator(Node):
     def process_response(self, response_data, input_list, index,**kwargs):
         self.index = index
         try:
-            print("REspnose:", response_data)
             self.output = response_data[-1]["content"]
         except KeyError:
             print(response_data)
@@ -140,6 +139,7 @@ def set_prompts(prompt_dict):
 
 def set_prompts_generator(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
+    LLMJudge.prompt=prompt_dict["llmjudge"]["prompt"]
 
 def parse_result(result):
     result = result.splitlines()
@@ -161,7 +161,7 @@ class LLMJudge(Node):
     def prepare_query(self, problem_statement, input_list):
         sols = input_list[0]
         query = [
-            {"role": "user", "content": LLMJudge.prompt.format(problem=problem_statement, solution = sols, answer=self.answer)}
+            {"role": "user", "content": LLMJudge.prompt.format(problem=problem_statement, solution = sols.output, answer=self.answer)}
         ]
         return query
     

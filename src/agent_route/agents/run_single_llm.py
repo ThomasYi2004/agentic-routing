@@ -19,6 +19,7 @@ class SingleLLM(Graph):
     SELECTOR_CLASSES = {"genselect": GenselectSelector, "evoselect": EvoSelector, "myselect": MySelector, "manual": ManualSelector, "none": NoneSelector}
 
     def __init__(self, batch_idx, problem_idx, run_idx, solver_config, **kwargs):
+        self.dataset=kwargs.get("dataset")
         super().__init__(batch_idx,problem_idx,run_idx,solver_config)
         self.model_config = solver_config["model_config"]["models"]
         self.scaffold_config = solver_config["scaffold_config"]
@@ -35,7 +36,7 @@ class SingleLLM(Graph):
             self.name_client[config["human_readable_id"]] = tmp
         gens_config = self.scaffold_config["generator"]["selector"]
         stop_config = self.scaffold_config["stop"]["selector"]
-
+        llmjudge_config = self.scaffold_config["llmjudge"]["selector"]
         self.count_models = dict()
         for name in self.client_names:
             self.count_models[name] = 0
@@ -43,9 +44,8 @@ class SingleLLM(Graph):
         self.stop_selector = SingleLLM.SELECTOR_CLASSES[stop_config["name"]](self.client_names)
         self.generator_selector = self.selector
         self.fail = 0
-        if ('answer' in kwargs):
-            self.answer = int(kwargs.get("answer"))
-
+        self.llmjudge_selector = SingleLLM.SELECTOR_CLASSES[llmjudge_config["name"]](self.client_names, 0)
+        self.answer = kwargs.get("answer")
         # self.RUN_ID = "test_id"
         # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[0],"hi", [1,1], None, 100, 100, 1, 1))
         # self.generator_selector.add_entry(KBEntry(Generator, self.client_names[1],"hello", [1,1], None, 30, 150, 1, 1))
@@ -57,18 +57,21 @@ class SingleLLM(Graph):
         self.problem_statement = stmt
 
         self._start_run(stmt)
-        for i in range(5):
-            self.add_node(Generator(i,self.generator_selector(self.client_names, 0)))
-        
-        self.add_node(Stop(5, self.stop_selector))
+        for i in range(8):
+            self.add_node(Generator(i,self.generator_selector(self.client_names, i//4), True))
+        for i in range(8,16):
+            self.add_node(LLMJudge(i,self.llmjudge_selector,self.answer))
+        self.add_node(Stop(16, self.stop_selector))
 
-        for i in range(5):
-            self.add_edge(i,5)
+        for i in range(8):
+            self.add_edge(i,8+i)
+            self.add_edge(8+i,16)
         
-        self.end_node = 5
+        self.end_node = 16
 
             
         end_node = self.execute()
-        results = [self.nodes[i].output for i in range(5)]
-        costs = [self.nodes[i].cost for i in range(5)]
-        return self._end_run(end_node.output,answers=results,costs=costs)
+        # results = [self.nodes[i].output for i in range(8)]
+        costs = [self.nodes[i].cost for i in range(8,16)]
+        results = [self.nodes[i].output for i in range(8) if self.nodes[i+8].output == "yes"]
+        return self._end_run(self.nodes[0].output,answers=results,costs=costs)

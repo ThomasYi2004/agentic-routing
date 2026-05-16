@@ -11,10 +11,10 @@ generator:
 
     Solve the problem.
     Explain your reasoning for solving the problem.
-    After that please output a final answer including only a single numeric value at the end in the following format.
+    After that please output a final answer at the end in the following format.
 
     FINAL ANSWER:
-    <your numeric answer here>"
+    <your answer here>"
   selector:
     name:
       none
@@ -26,9 +26,8 @@ filter:
     Your task is to:
 
     1. Determine which proof correctly and most rigorously solves the problem.
-    2. Evaluate whether each proof satisfies the required format constraints.
-    3. Select the single best proof overall.
-    4. Select exactly one of them
+    2. Select the single best proof overall.
+    3. Select exactly one of them
 
     Definition of 'best':
     - Mathematically correct

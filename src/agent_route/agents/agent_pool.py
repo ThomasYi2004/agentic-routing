@@ -79,7 +79,6 @@ class AgentPool(BaseSolver):
                 if ('answer' in stmt):
                     futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt['problem'], answer=stmt['answer']))
                 elif ("Short Answer" in stmt):
-                    print("hi", stmt['Problem'])
                     futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt['Problem'], answer=stmt['Short Answer']))
                 else:
                     futures.append(executor.submit(self._run_agent, batch_idx, problem_idx, run_idx, stmt))

@@ -1,4 +1,4 @@
 type: agent
-model_config: models/genselect_models
+model_config: models/genselect_models_imo
 scaffold_config: agents/build_dataset
 human_readable_id: Build Dataset Agent

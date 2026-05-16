@@ -21,11 +21,11 @@ class Graph(BaseAgent):
         # with open(f"build_dataset/save_dmv_{self.dataset}.json", "r") as f:
         #     data = json.load(f)
         self.saved_gens = None
-        # self.generator_dataset = f"build_dataset/save_generators_{self.dataset}.json"
-        # with open(f"build_dataset/save_all_{self.dataset}.json", "r") as f:
-        #     data = json.load(f)
-        # self.saved_all = data
-        self.saved_all = None
+        self.generator_dataset = f"build_dataset/save_imo_{self.dataset}.json"
+        with open(f"build_dataset/save_all_{self.dataset}.json", "r") as f:
+            data = json.load(f)
+        self.saved_all = data
+        # self.saved_all = None
 
     def add_node(self, node, is_end_node = False):
         node.graph = self
@@ -66,11 +66,11 @@ class Graph(BaseAgent):
             ind = 0
         else:
             ind = 1
-        if (component.id <4):
-            index = component.id+4*ind
+        if (component.id <8):
+            index = component.id
             with open(self.generator_dataset, "r") as f:
                 save_gen = json.load(f)
-            return [{"content":save_gen[self.problem_idx]["answers"][component.id+4*ind]}], save_gen[self.problem_idx]["costs"][component.id+4*ind], 0,index
+            return [{"content":save_gen[self.problem_idx]["answers"][component.id]}], save_gen[self.problem_idx]["costs"][component.id], 0,index
         index = self.compute_ind(ind, component)
         return [{"content": mydict[self.problem_idx][index]['text']}], mydict[self.problem_idx][index]['cost'], 0,index
         
@@ -86,7 +86,7 @@ class Graph(BaseAgent):
                 response = [{"content": self.saved_gens[self.problem_idx]["answers"][node_id//3]}]
                 cost = self.saved_gens[self.problem_idx]["costs"][node_id//3]
                 duration = 0
-            elif (self.saved_all):
+            elif (self.saved_all and component.id < 8):
                 response, cost, duration, index = self.pregen_response(client_name, component)
             else:
                 response, cost, duration = self._query(self.name_client[client_name], query)
@@ -164,7 +164,7 @@ class Graph(BaseAgent):
                         completed.add(n)
                         if (component_class == Stop):
                             return self.nodes[n]
-                        if (ok):
+                        if (True):
                             for i in range(len(self.nodes[n].post)):
                                 if (component_class != Decision or output == i):
                                     v = self.nodes[n].post[i]

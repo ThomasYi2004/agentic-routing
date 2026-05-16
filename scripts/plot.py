@@ -75,7 +75,7 @@ def parse_result(result):
         return ""  
 
 #available options: set({"dmv_difficulty","difficulty", "difficulty_single_run","myselector","dmv","full_dataset","filter_analysis","single_llm","generator_analysis"})
-interested = set({"difficulty"})
+interested = set({"generator_analysis"})
 
 if ("dmv_difficulty" in interested):
     x = []
@@ -1431,27 +1431,42 @@ if ("generator_analysis" in interested):
     # difficulty_scores = [0.6498, 0.6236, 0.6138, 0.6533, 0.6171, 0.7849, 0.5515, 0.6935, 0.5836, 0.4934,
     #   0.5542, 0.4922, 0.5647, 0.6573, 0.4436, 0.7134, 0.5769, 0.5208, 0.622,  0.588,
     #   0.7133, 0.6116, 0.5187, 0.7381, 0.3723, 0.6744, 0.6204, 0.4974, 0.4964, 0.5473]
+    difficulty_scores = [0.550, 0.708, 0.504, 0.556, 0.492, 0.602, 0.539, 0.628, 0.340, 0.504,
+   0.563, 0.591, 0.680, 0.416, 0.425, 0.369, 0.498, 0.349, 0.592, 0.640,
+   0.401, 0.536, 0.483, 0.390, 0.442, 0.466, 0.574, 0.599, 0.512, 0.273,
+   0.516, 0.433, 0.379, 0.355, 0.478, 0.295, 0.475, 0.430, 0.310, 0.424,
+   0.326, 0.365, 0.456, 0.520, 0.329, 0.312, 0.391, 0.587, 0.431, 0.395,
+   0.471, 0.335, 0.215, 0.463, 0.340, 0.433, 0.333, 0.331, 0.320, 0.385,
+   0.370, 0.284, 0.467, 0.421, 0.449, 0.466, 0.568, 0.465, 0.219, 0.354,
+   0.453, 0.338, 0.486, 0.533, 0.367, 0.377, 0.470, 0.501, 0.541, 0.458,
+   0.416, 0.537, 0.435, 0.474, 0.405, 0.523, 0.465, 0.342, 0.464, 0.420,
+   0.525, 0.395, 0.471, 0.420, 0.388, 0.545, 0.567, 0.371, 0.589, 0.391]
+    with open("build_dataset/correct_answers.json", "r") as f:
+        data = json.load(f)
+    correct_answers = set(data)
     x=[]
-    y=np.linspace(0,0,30)
-    y_cost = np.linspace(0,0,30)
-    for i in range(2,6):
-        with open(f"build_dataset/save_generators_{i}.json", "r") as f:
+    y=np.linspace(0,0,100)
+    y_cost = np.linspace(0,0,100)
+    for i in range(1,2):
+        with open(f"build_dataset/save_imo_{i}.json", "r") as f:
             data = json.load(f)
             
-            for i in range(30):
+            for i in range(100):
                 rate = 0
                 tot_cost = 0
-                for j in range(4):
+                for j in range(4,8):
                     try:
                         text1 = data[i]['answers'][j]
-                        text1 = parse_result(text1)
-                        match1 = re.search(r"\d+", text1)
-                        if match1:
-                            ind1 = int(match1.group())
-                        else:
-                            continue
+                        # text1 = parse_result(text1)
+                        # match1 = re.search(r"\d+", text1)
+                        # if match1:
+                        #     ind1 = int(match1.group())
+                        # else:
+                        #     continue
                         
-                        if (ind1 == int(rows[i]['answer'])):
+                        # if (ind1 == int(rows[i]['answer'])):
+                        #     rate += 1
+                        if (text1 in correct_answers):
                             rate += 1
                         tot_cost += float(data[i]['costs'][j])
                     except:
@@ -1459,11 +1474,17 @@ if ("generator_analysis" in interested):
                 y[i] += rate/4
                 y_cost[i] += tot_cost/4
 
-    y /= 4
-    y_cost /= 4
+    s = ""
+    for i in y:
+        s += str(i)
+        s += ", "
+    print(s)
     print(sum(y))
-    # plt.scatter(difficulty_scores,y)
-    # plt.show()
+    plt.scatter(difficulty_scores,y)
+    corr, p_value = spearmanr(difficulty_scores, y)
+    print(f"Spearman correlation coefficient: {corr}")
+    print(f"P-value: {p_value}")
+    plt.show()
 
     x=[]
     y2=np.linspace(0,0,30)
