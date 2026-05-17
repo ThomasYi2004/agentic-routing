@@ -16,11 +16,10 @@ rows = [
 ]
 
 ds = load_dataset("Hwilner/imo-answerbench")
-problems = list(ds['train']['Problem'])
-answers = list(ds['train']['Short Answer'])
+num_rows = len(ds['train'])
 rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
-    for i in range(num_rows)
+    for i in range(0,len(ds['train']),4)
 ]
 # print(ds['train'][0:2].items())
 # print(rows)
@@ -37,13 +36,13 @@ solver = load_model_config("configs/models/agents/genselect-agent-imo.yaml")
 
 # kb = [KBEntry(**d) for d in data]
 kb = []
-correct = np.linspace(0, 0, 30, dtype=int)
-cost = np.linspace(0, 0, 30, dtype=int)
-fail = np.linspace(0, 0, 30, dtype=int)
-count_models = [{} for _ in range(30)]
+correct = np.linspace(0, 0, 100, dtype=int)
+cost = np.linspace(0, 0, 100, dtype=int)
+fail = np.linspace(0, 0, 100, dtype=int)
+count_models = [{} for _ in range(100)]
 for i in range(1,2):
     kb_path = f"knowledge_base/save_features_imo.json"
-    for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int),w_c=1,dataset=None):
+    for solver_response in solver.solve_batch(rows, np.linspace(0, 100, 101, dtype=int), np.linspace(0, 0, 101, dtype=int),w_c=1,dataset=None):
 
         cost[solver_response.idx] = solver_response.detailed_cost["cost"]
         fail[solver_response.idx] = solver_response.fail
@@ -59,7 +58,9 @@ for i in range(1,2):
     w_c = 0.05
     # p = 0.65
     # models = [o.l for o in new_kb]
+    print(cost)
     print(correct)
     print(sum(correct))
+    print(sum(cost))
     # with open(f"benchmark/customselector_test.json", "w") as f:
     #     json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": kb}, f)

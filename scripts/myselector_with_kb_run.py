@@ -14,10 +14,16 @@ rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
 ]
+ds = load_dataset("Hwilner/imo-answerbench")
+num_rows = len(ds['train'])
+rows = [
+    {k: v[i] for k, v in ds['train'][0:num_rows].items()}
+    for i in range(0,len(ds['train']),4)
+]
 # print(ds['train'][0:2].items())
 # print(rows)
 
-solver = load_model_config("configs/models/agents/genselect-agent.yaml")
+solver = load_model_config("configs/models/agents/genselect-agent-imo.yaml")
 
 # p1 = r"""A line in the plane is called \\emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
 
@@ -28,50 +34,44 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 # \end{itemize}"""
 
 # kb = [KBEntry(**d) for d in data]
-num_train = 3
-w_c_set=[-1000000,0,10,12,14,16,18,20,50,1000000]
-for i in range(1,6):
-    kb = []
-    for k in range(num_train):
-        kb_path = f"knowledge_base/save_features_difficulty_250_{(i+k-1)%5+1}.json"
-        with open(kb_path, "r") as f:
-            data = json.load(f)
-            for o in data:
-                tmp = []
-                for d in o:
-                    tmp.append(FeatureEntry(**d))
-                kb.append(tmp)
+kb = []
+kb_path = f"knowledge_base/save_features_imo.json"
+with open(kb_path, "r") as f:
+    data = json.load(f)
+    for o in data:
+        tmp = []
+        for d in o:
+            tmp.append(FeatureEntry(**d))
+        kb.append(tmp)
+w_c_set=[0,0.25,0.5,0.75,1]
+# w_c_set = [0]
+for w_c in w_c_set:
+    # print(w_c)
+    correct = np.linspace(0, 0, 100, dtype=int)
+    cost = np.linspace(0, 0, 100, dtype=int)
+    fail = np.linspace(0, 0, 100, dtype=int)
+    count_models = [{} for _ in range(100)]
+    new_kb = []
+    for solver_response in solver.solve_batch(rows, np.linspace(0, 100, 101, dtype=int), np.linspace(0, 0, 101, dtype=int), kb=kb,w_c=w_c, dataset=1):
 
-    for j in range(1,6):
-        if (j-i+5)%5 < num_train:
-            continue
-        for w_c in w_c_set:
-            # print(w_c)
-            correct = np.linspace(0, 0, 30, dtype=int)
-            cost = np.linspace(0, 0, 30, dtype=int)
-            fail = np.linspace(0, 0, 30, dtype=int)
-            count_models = [{} for _ in range(30)]
-            new_kb = []
-            for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int), kb=kb,w_c=w_c, dataset=j):
+        cost[solver_response.idx] = solver_response.detailed_cost["cost"]
+        fail[solver_response.idx] = solver_response.fail
+        tmp_kb = [o.__dict__ for o in solver_response.tmp_kb]
+        new_kb.append(tmp_kb)
+        # new_kb.append(solver_response.tmp_kb)
+        count_models[solver_response.idx] = solver_response.count_models
+        if solver_response.correct_solve:
+            correct[solver_response.idx] = 1
 
-                cost[solver_response.idx] = solver_response.detailed_cost["cost"]
-                fail[solver_response.idx] = solver_response.fail
-                tmp_kb = [o.__dict__ for o in solver_response.tmp_kb]
-                new_kb.append(tmp_kb)
-                # new_kb.append(solver_response.tmp_kb)
-                count_models[solver_response.idx] = solver_response.count_models
-                if solver_response.correct_solve:
-                    correct[solver_response.idx] = 1
-
-            # p = 0.65
-            # models = [o.l for o in new_kb]
-            data.extend(new_kb)
-            print(sum(cost)/30)
-            print(correct)
-            print(sum(correct))
-            # kb_path = "knowledge_base/save_features2.json"
-            #saved with w_c=0.05
-            # with open(kb_path,"w") as f:
-            #     json.dump(data, f)
-            with open(f"benchmark/myselectordiff_gb_simplegb_25_{num_train}cv_t{i}_r{j}-{w_c}.json", "w") as f:
-                json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
+    # p = 0.65
+    # models = [o.l for o in new_kb]
+    data.extend(new_kb)
+    print(sum(cost)/30)
+    print(correct)
+    print(sum(correct))
+    # kb_path = "knowledge_base/save_features2.json"
+    #saved with w_c=0.05
+    # with open(kb_path,"w") as f:
+    #     json.dump(data, f)
+    with open(f"benchmark/imo_random-{w_c}.json", "w") as f:
+        json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)
