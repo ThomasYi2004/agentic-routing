@@ -117,7 +117,7 @@ class Decision(Node):
         return self.output
     
     def stop(self,maxi,ratio):
-        # return False
+        return True if self.id == 4 else False
         # print(self.id, self.w_c)
         # return True if self.id == self.w_c else False
         # return True if random.random() < 1/(6-(self.id+2)/3) else False

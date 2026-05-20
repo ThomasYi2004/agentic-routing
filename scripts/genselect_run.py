@@ -14,10 +14,17 @@ rows = [
     {k: v[i] for k, v in ds['train'][0:num_rows].items()}
     for i in range(num_rows)
 ]
+
+ds = load_dataset("Hwilner/imo-answerbench")
+num_rows = len(ds['train'])
+rows = [
+    {k: v[i] for k, v in ds['train'][0:num_rows].items()}
+    for i in range(0,len(ds['train']),4)
+]
 # print(ds['train'][0:2].items())
 # print(rows)
 
-solver = load_model_config("configs/models/agents/genselect-agent.yaml")
+solver = load_model_config("configs/models/agents/genselect-agent-imo.yaml")
 
 # p1 = r"""A line in the plane is called \\emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
 
@@ -26,13 +33,13 @@ solver = load_model_config("configs/models/agents/genselect-agent.yaml")
 #     \item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
 #     \item exactly $k$ of the $n$ lines are sunny.
 # \end{itemize}"""
-kb_path = "knowledge_base/evoroute_features_10.json"
+kb_path = "knowledge_base/evoroute_features_imo.json"
 kb = []
-correct = np.linspace(0, 0, 30, dtype=int)
-cost = np.linspace(0, 0, 30, dtype=int)
-fail = np.linspace(0, 0, 30, dtype=int)
-count_models = [{} for _ in range(30)]
-for solver_response in solver.solve_batch(rows, np.linspace(0, 30, 31, dtype=int), np.linspace(0, 0, 31, dtype=int),dataset=5):
+correct = np.linspace(0, 0, 100, dtype=int)
+cost = np.linspace(0, 0, 100, dtype=int)
+fail = np.linspace(0, 0, 100, dtype=int)
+count_models = [{} for _ in range(100)]
+for solver_response in solver.solve_batch(rows, np.linspace(0, 100, 101, dtype=int), np.linspace(0, 0, 101, dtype=int),dataset=None):
 
     cost[solver_response.idx] = solver_response.detailed_cost["cost"]
     fail[solver_response.idx] = solver_response.fail

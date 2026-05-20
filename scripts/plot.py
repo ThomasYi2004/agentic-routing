@@ -17,6 +17,41 @@ import numpy as np
 from sklearn.linear_model import HuberRegressor
 from scipy.stats import spearmanr
 
+# kb = []
+# kb_path = f"knowledge_base/save_features_imo.json"
+# with open(kb_path, "r") as f:
+#     data = json.load(f)
+#     for o in data:
+#         tmp = [FeatureEntry(**o[0]) for _ in range(7)]
+#         for d in o:
+#             tmp[d['id']]=(FeatureEntry(**d))
+#         kb.append(tmp)
+
+# kb_path = "knowledge_base/equal_answers_features.json"
+# with open(kb_path, "r") as f:
+#     data = json.load(f)
+# # print(data)
+# equal_answers = set((str(o[0]),str(o[1])) for o in data)
+# print(equal_answers)
+
+# for entry in kb:
+#     for i in range(4,7):
+#         if (entry[i].output_1,entry[i].output_2) in equal_answers:
+#             entry[i].percentage_agree = 1
+#             print(i,"equal")
+#         else:
+#             entry[i].percentage_agree = 0.5
+#             print(i,"unequal")
+
+# kb = [[o.__dict__ for o in tmp_kb] for tmp_kb in kb]
+# with open("knowledge_base/save_features_imo_new.json", "w") as f:
+#     json.dump(kb,f)
+
+
+
+# for entry in kb:
+#     if ()
+
 # difficulty_scores=[0.658, 0.524, 0.508, 0.599, 0.590, 0.699, 0.329, 0.564, 0.442, 0.412,
 #    0.390, 0.498, 0.497, 0.474, 0.329, 0.642, 0.470, 0.335, 0.687, 0.507,
 #    0.710, 0.541, 0.261, 0.599, 0.330, 0.693, 0.474, 0.452, 0.308, 0.237]
@@ -75,7 +110,7 @@ def parse_result(result):
         return ""  
 
 #available options: set({"dmv_difficulty","difficulty", "difficulty_single_run","myselector","dmv","full_dataset","filter_analysis","single_llm","generator_analysis"})
-interested = set({"imo"})
+interested = set({"difficulty"})
 
 if ("imo" in interested):
     w_c_set=[0,0.25,0.5,0.75,1]
@@ -108,11 +143,46 @@ if ("imo" in interested):
             cost = sum([o.cost for o in unrolled])/len(unrolled)
         x.append(cost)
         y.append(P)
+        print("gb",w_c,cost, P)
+        print()
+
+
+    plt.plot(x,y,label="gb gb")
+
+    w_c_set=[-1000000,0,2,4,5,6,8,10,12,14,16,18,20,50,1000000]
+    x=[]
+    y=[]
+    for w_c in w_c_set:
+        with open(f"benchmark/imo_gb_simplegb_new-{w_c}.json", "r") as f:
+            data = json.load(f)
+            data = data['kb']
+            unrolled = [FeatureEntry(**o) for i in data for o in i]
+            P = sum([o[0]['P'] for o in data])/len(data)
+            cost = sum([o.cost for o in unrolled])/len(unrolled)
+        x.append(cost)
+        y.append(P)
         print("difficulty gb gb 3cv",w_c,cost, P)
         print()
 
 
-    plt.plot(x,y,label="gb g 3cv")
+    plt.plot(x,y,label="gb gb new")
+
+    w_c_set=[-1000000,0,20,30,40,50,1000000]
+    x=[]
+    y=[]
+    for w_c in w_c_set:
+        P = 0
+        cost = 0
+        with open(f"benchmark/evoroute_imo-{w_c}.json", "r") as f:
+            data = json.load(f)['kb']
+            P += sum([o['P'] for o in data])/len(data)
+            cost += sum([o['c'] for o in data])/len(data)
+        x.append(cost)
+        y.append(P)
+        print("evoroute",w_c,cost, P)
+        print()
+
+    plt.plot(x,y, label="evoroute", linestyle = '--')
 
     plt.xlabel("Average cost per node (usd)")
     plt.ylabel("Avg accuracy")

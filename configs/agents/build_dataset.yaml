@@ -61,3 +61,23 @@ stop:
   selector:
     name:
       none
+
+llmjudgeequal:
+  prompt: 'You are a mathematics judge. Your task is to determine whether two attempted solutions to a math problem arrive at the same answer. 
+
+    Input:
+    - Problem: {problem}
+    - Solution attempt 1: {solution1}
+    - Solution attempt 2: {solution2}
+
+    Instructions:
+    1. Only compare the final answers. Do not consider the steps, reasoning, or formatting.
+    2. Simplify expressions if necessary to determine equivalence (e.g., 2*(x+3) = 2x + 6, 1/2 = 0.5).
+    3. Ignore variable names and order of terms if they are mathematically equivalent.
+    4. Output must be exactly:
+      - explanation: 1-2 sentences explaining why.
+      - verdict: On the last line of your response, output "YES" if the solutions are equivalent or "NO" if they are not.'
+
+  selector:
+    name:
+      manual

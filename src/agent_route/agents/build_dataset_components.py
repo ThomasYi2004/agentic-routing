@@ -20,8 +20,11 @@ class Generator(Node):
     
     def process_response(self, response_data, input_list, **kwargs):
         try:
-            self.output = self.past_answers[self.graph.problem_idx]['answers'][self.past_answers_index]
-            self.cost = self.past_answers[self.graph.problem_idx]['costs'][self.past_answers_index]
+            tmp = self.past_answers[self.graph.problem_idx]
+            self.output = tmp[self.past_answers_index]
+            self.cost = -1
+            # self.output = self.past_answers[self.graph.problem_idx]['answers'][self.past_answers_index]
+            # self.cost = self.past_answers[self.graph.problem_idx]['costs'][self.past_answers_index]
         except KeyError:
             print(response_data)
             # print(response_data[-1])
@@ -105,6 +108,7 @@ class Filter(Node):
 def set_prompts(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
     Filter.prompt = prompt_dict["filter"]["prompt"]
+    LLMJudgeEqual.prompt = prompt_dict["llmjudgeequal"]["prompt"]
 
 def set_prompts_generator(prompt_dict):
     Generator.prompt = prompt_dict["generator"]["prompt"]
@@ -118,3 +122,45 @@ def parse_result(result):
     else:
         print("splitlines error", result)
         return ""
+    
+class LLMJudgeEqual(Node):
+    prompt: str
+    
+    def __init__(self, index, model_selector):
+        super().__init__(index, Filter, model_selector)
+
+    def prepare_query(self, problem_statement, input_list):
+        sols = input_list
+        query = [
+            {"role": "user", "content": LLMJudgeEqual.prompt.format(problem=problem_statement, solution1 = sols[0].output,solution2=sols[1].output)}
+        ]
+        return query
+    
+    def process_response(self, response_data, input_list, index,**kwargs):
+        try:
+            text = response_data[-1]["content"]
+        except KeyError:
+            print(response_data)
+            print(response_data[-1])
+            return False, None
+        try:
+            text = parse_result(text)
+        except AttributeError:
+            print(response_data)
+            return False,None
+        #     return False, None
+        match = re.search(r"\b(yes|no)\b", text, re.IGNORECASE)
+
+        if match:
+            self.output = match.group(0).lower()
+            self.model_selector.process_response(response_data, input_list, **kwargs)
+            return True, None
+        else:
+            print("No match found")
+            self.fail = True
+            self.output = "no"
+            self.model_selector.process_response(response_data,input_list,**kwargs)
+            return False, None
+        
+    def format_response(self, response_data):
+        return response_data[-1]["content"] if response_data is not None else None

@@ -77,7 +77,6 @@ class GenselectAgent(Graph):
         
 
         self._start_run(stmt)
-
         for i in range(self.num_solves):
             self.add_node(Generator(i,self.generator_selector, self.llmjudge))
 
@@ -102,7 +101,7 @@ class GenselectAgent(Graph):
             self.add_edge(self.end_node,self.end_node+1)
             self.end_node = self.end_node+1
         end_node = self.execute()
-
+        node_outputs = [o.output for o in self.nodes.values() if o.id < 4]
         if end_node.output is None:
             result = "No solution found"
             P = 0
@@ -111,7 +110,7 @@ class GenselectAgent(Graph):
                 entry.P = P
             # self.selector.add_entries(self.selector.tmp_entry)
             self.fail = 1
-            return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
+            return self._end_run(result, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models, node_outputs=node_outputs)
         # result = end_node.output.splitlines()
         # tmp = result.split("FINAL ANSWER:")
         # if (len(tmp) < 2):
@@ -161,7 +160,7 @@ class GenselectAgent(Graph):
         for entry in self.selector.tmp_entry:
             entry.P = P
         # self.selector.add_entries(self.selector.tmp_entry)
-        return self._end_run(end_node.output, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models)
+        return self._end_run(end_node.output, tmp_kb=self.selector.tmp_entry, correct_solve=self.correct_solve, fail=self.fail, count_models=self.count_models, node_outputs=node_outputs)
         
 
 

@@ -37,6 +37,7 @@ class BuildDataset(Graph):
         gens_config = self.scaffold_config["generator"]["selector"]
         fils_config = self.scaffold_config["filter"]["selector"]
         stop_config = self.scaffold_config["stop"]["selector"]
+        llmjudge_config = self.scaffold_config["llmjudgeequal"]["selector"]
         
         self.num_solves = self.scaffold_config["num_solves"]
         self.comparison_size = self.scaffold_config["comparison_size"]
@@ -49,6 +50,7 @@ class BuildDataset(Graph):
         self.selector = BuildDataset.SELECTOR_CLASSES[gens_config["name"]](self.client_names)
         self.filter_selector = BuildDataset.SELECTOR_CLASSES[fils_config["name"]]
         self.stop_selector = BuildDataset.SELECTOR_CLASSES[stop_config["name"]](self.client_names)
+        self.llmjudge_selector = BuildDataset.SELECTOR_CLASSES[llmjudge_config["name"]](self.client_names, 0)
         self.generator_selector = self.selector
         self.fail = 0
         if ('answer' in kwargs):
@@ -74,35 +76,51 @@ class BuildDataset(Graph):
         self.add_node(Stop(num_nodes,self.stop_selector))
         for i1 in range(3):
             for i2 in range(i1+1, 4):
-                for j1 in range(2):
-                    for j2 in range(2):
-                        for k in range(2):
-                            gen1 = choices[i1][j1]
-                            gen2 = choices[i2][j2]
-                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen1,self.llmjudge))
-                            counter += 1
-                            self.add_node(Generator(counter, self.generator_selector, self.kb,gen2, self.llmjudge))
-                            counter += 1
-                            self.add_node(Filter(counter, self.filter_selector(self.client_names, k)))
-                            self.add_edge(counter-2, counter)
-                            self.add_edge(counter-1, counter)
-                            self.add_edge(counter, num_nodes)
-                            counter += 1
+                gen1=i1
+                gen2=i2
+                self.add_node(Generator(counter, self.generator_selector, self.kb,gen1,self.llmjudge))
+                counter += 1
+                self.add_node(Generator(counter, self.generator_selector, self.kb,gen2, self.llmjudge))
+                counter += 1
+                self.add_node(LLMJudgeEqual(counter, self.llmjudge_selector))
+                self.add_edge(counter-2, counter)
+                self.add_edge(counter-1, counter)
+                self.add_edge(counter, num_nodes)
+                counter += 1
+                # for j1 in range(2):
+                #     for j2 in range(2):
+                #         # for k in range(2):
+                #         gen1 = choices[i1][j1]
+                #         gen2 = choices[i2][j2]
+                #         self.add_node(Generator(counter, self.generator_selector, self.kb,gen1,self.llmjudge))
+                #         counter += 1
+                #         self.add_node(Generator(counter, self.generator_selector, self.kb,gen2, self.llmjudge))
+                #         counter += 1
+                #         self.add_node(LLMJudgeEqual(counter, self.llmjudge_selector))
+                #         self.add_edge(counter-2, counter)
+                #         self.add_edge(counter-1, counter)
+                #         self.add_edge(counter, num_nodes)
+                #         counter += 1
 
         end_node = self.execute()
         counter = 2
         results = []
+        equal_answers = []
         for i1 in range(3):
             for i2 in range(i1+1, 4):
-                for j1 in range(2):
-                    for j2 in range(2):
-                        for k in range(2):
-                            gen1 = choices[i1][j1]
-                            gen2 = choices[i2][j2]
-                            ind = 64*k+8*gen1+gen2
-                            results.append({"index": ind, "text": self.nodes[counter].text, "output":self.nodes[counter].output, "cost": self.nodes[counter].cost})
-                            counter += 3
+                # for j1 in range(2):
+                #     for j2 in range(2):
+                        # for k in range(2):
+                        # gen1 = choices[i1][j1]
+                        # gen2 = choices[i2][j2]
+                        # ind = 64*k+8*gen1+gen2
+                if (self.nodes[counter].output == "yes"):
+                    equal_answers.append((self.nodes[counter-2].output,self.nodes[counter-1].output))
+                else:
+                    print("NO")
+                # results.append({"index": ind, "text": self.nodes[counter].text, "output":self.nodes[counter].output, "cost": self.nodes[counter].cost})
+                counter += 3
 
         if not end_node.output:
             end_node.output = "No result"
-        return self._end_run(end_node.output,answers=results)
+        return self._end_run(end_node.output,answers=results, equal_answers=equal_answers)

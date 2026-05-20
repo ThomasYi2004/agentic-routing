@@ -1,4 +1,5 @@
 import copy
+import json
 from pyexpat import model
 from queue import Queue
 import random
@@ -73,7 +74,7 @@ class EvoSelector(Selector):
     def choose_model(self, query, input_list, role, node_nr):
 
         # return random.choice(self.model_pool)
-        # return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
 
         def lt(l1,l2):
             return (stats[l1][0] <= stats[l2][0] and stats[l1][1] >= stats[l2][1] and stats[l1][2] >= stats[l2][2]
@@ -467,17 +468,22 @@ class MySelector(Selector):
         # result = random.sample(sorted({0,1,2,3}),0 if (best_num == -1) else best_num)
         # result = random.sample(sorted({0,1,2,3}),self.w_c)
         # self.good_generators = result
+
+        with open("build_dataset/equal_answers.json", "r") as f:
+            data = json.load(f)
+        self.equal_answers = set((str(o[0]),str(o[1])) for o in data)
+
                 
 
 
     def choose_model(self, query, input_list, role, node_nr):
-        children_agree = self._compute_percentage_agree(input_list)
+        children_agree = self._compute_percentage_agree(input_list,node_nr)
         if (self.use_ancestors):
             ancestors = self._compute_ancestors(input_list)
             input_list = ancestors
-        percentage_agree = self._compute_percentage_agree(input_list)
+        percentage_agree = self._compute_percentage_agree(input_list,node_nr)
         self.perc_agree_array[node_nr] = percentage_agree
-        return self.model_pool[1] if random.random() < self.w_c else self.model_pool[0]
+        # return self.model_pool[1] if random.random() < 0.5 else self.model_pool[0]
         features = self._compute_features(input_list, node_nr)
         with self.kblock:
             kb = [o for o in self.kb]
@@ -657,7 +663,7 @@ class MySelector(Selector):
 
     def process_response(self,response_data, input_list, cost, duration, role, query, P, client, id,node, problem_stmt):
         with self.kblock:
-            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id],self.difficulty_scores[self.problem_idx]))
+            self.add_tmp_entry(FeatureEntry(id, cost, P, self.model_to_id[client], self.perc_agree_array[id],self.difficulty_scores[self.problem_idx], (input_list[0].output) if id >= 4 else None, input_list[1].output if id >= 4 else None))
 
     def _compute_features(self, input_list: list[Node], node_nr) -> list[list[int]]:
         # return [np.mean([[o.cost, self.model_to_id[o.client]] for o in input_list], axis=0)]
@@ -703,7 +709,15 @@ class MySelector(Selector):
         return res
     
     
-    def _compute_percentage_agree(self, input_list):
+    def _compute_percentage_agree(self, input_list, node_nr):
+        if len(input_list) == 0:
+            return 0
+        if ((input_list[0].output, input_list[1].output) in self.equal_answers):
+            print(node_nr,"equal")
+            return 1
+        else:
+            print(node_nr,"unequal")
+            return 0.5
         percentage_agree = 0
         for o1 in input_list:
             cnt = 0
@@ -753,13 +767,15 @@ class MySelector(Selector):
 
 class FeatureEntry:
 
-    def __init__(self, id=None, cost=None, P=None, client=None, percentage_agree=None, difficulty=None):
+    def __init__(self, id=None, cost=None, P=None, client=None, percentage_agree=None, difficulty=None, output_1=None,output_2=None):
         self.id = id
         self.cost = cost
         self.P = P
         self.client = client
         self.percentage_agree = percentage_agree
         self.difficulty = difficulty
+        self.output_1 = output_1
+        self.output_2 = output_2
 
     def __str__(self):
         return f"FeatureEntry(id={self.id}, cost={self.cost}, P={self.P}, client={self.client})"

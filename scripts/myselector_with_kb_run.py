@@ -35,7 +35,7 @@ solver = load_model_config("configs/models/agents/genselect-agent-imo.yaml")
 
 # kb = [KBEntry(**d) for d in data]
 kb = []
-kb_path = f"knowledge_base/save_features_imo.json"
+kb_path = f"knowledge_base/save_features_imo_new.json"
 with open(kb_path, "r") as f:
     data = json.load(f)
     for o in data:
@@ -43,7 +43,7 @@ with open(kb_path, "r") as f:
         for d in o:
             tmp.append(FeatureEntry(**d))
         kb.append(tmp)
-w_c_set=[0,0.25,0.5,0.75,1]
+w_c_set=[7]
 # w_c_set = [0]
 for w_c in w_c_set:
     # print(w_c)
@@ -66,12 +66,12 @@ for w_c in w_c_set:
     # p = 0.65
     # models = [o.l for o in new_kb]
     data.extend(new_kb)
-    print(sum(cost)/30)
+    print(sum(cost)/100)
     print(correct)
     print(sum(correct))
     # kb_path = "knowledge_base/save_features2.json"
     #saved with w_c=0.05
     # with open(kb_path,"w") as f:
     #     json.dump(data, f)
-    with open(f"benchmark/imo_random-{w_c}.json", "w") as f:
+    with open(f"benchmark/imo_gb_simplegb_new-{w_c}.json", "w") as f:
         json.dump({"w_c": w_c, "correct": correct.tolist(), "num_correct": int(sum(correct)), "cost": cost.tolist(), "total_cost": float(sum(cost)), "fail": fail.tolist(), "kb": new_kb}, f)

@@ -21,13 +21,13 @@ class Graph(BaseAgent):
         # with open(f"build_dataset/save_dmv_{self.dataset}.json", "r") as f:
         #     data = json.load(f)
         self.saved_gens = None
-        self.generator_dataset = f"build_dataset/save_imo_{self.dataset}.json"
-        with open(f"build_dataset/save_all_imo_{self.dataset}.json", "r") as f:
-            data = json.load(f)
-        self.saved_all = data
-        # self.saved_all = None
-        with open(f"build_dataset/correct_answers.json","r") as f:
-            self.correct_answers = set(json.load(f))
+        # self.generator_dataset = f"build_dataset/save_imo_{self.dataset}.json"
+        # with open(f"build_dataset/save_all_imo_{self.dataset}.json", "r") as f:
+        #     data = json.load(f)
+        # self.saved_all = data
+        self.saved_all = None
+        # with open(f"build_dataset/correct_answers.json","r") as f:
+        #     self.correct_answers = set(json.load(f))
 
     def add_node(self, node, is_end_node = False):
         node.graph = self
@@ -74,7 +74,12 @@ class Graph(BaseAgent):
                 save_gen = json.load(f)
             return [{"content":save_gen[self.problem_idx]["answers"][component.id+4*ind]}], save_gen[self.problem_idx]["costs"][component.id+4*ind], 0,index
         elif (component.id == 7):
-            return [{"content": "yes"}] if component.pre[0].output in self.correct_answers else [{"content": "no"}],0,0,-1
+            if component.pre[0].output in self.correct_answers:
+                print("yes")
+                return [{"content": "yes"}],0,0,-1
+            else:
+                print("no")
+                return [{"content": "no"}],0,0,-1
         index = self.compute_ind(ind, component)
         return [{"content": mydict[self.problem_idx][index]['text']}], mydict[self.problem_idx][index]['cost'], 0,index
         
