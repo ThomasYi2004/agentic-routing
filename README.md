@@ -32,7 +32,7 @@ Agentic scaffolds for math reasoning (generate several candidate solutions, comp
 ```
 src/agent_route/
   agents/          agent scaffolds, Graph runtime, node components, selectors
-  tools/           code execution (Docker), knowledge-base query, paper search, answer submission
+  tools/           code execution (Docker), knowledge-base query, answer submission
   api_client.py    unified LLM client with cost accounting
 configs/
   models/          per-model configs (provider, pricing, sampling params)
@@ -101,16 +101,6 @@ Agents write checkpoints to `agent_checkpoints/`. To browse them:
 
 ```bash
 uv run web/server.py   # then open http://localhost:5000
-```
-
-### Paper search (optional)
-
-The paper-search tool reads PDFs with an OCR model served by vLLM, for example:
-
-```bash
-vllm serve deepseek-ai/DeepSeek-OCR --tensor-parallel-size 2 --max-model-len 8192 \
-  --logits_processors vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor \
-  --no-enable-prefix-caching --mm-processor-cache-gb 0
 ```
 
 ## Writing your own selector
