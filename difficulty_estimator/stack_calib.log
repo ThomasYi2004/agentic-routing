@@ -1,9 +1,0 @@
-  stack Ridge best:  Spearman +0.5744
-  stack simplex:     Spearman +0.5744
-
-Per-category isotonic calibration:
-  Ridge    calibrated  Spearman +0.5629  MAE 0.244
-  simplex  calibrated  Spearman +0.5629  MAE 0.244
-
-Rank-space ridge (convert each OOF to ranks, then fit Ridge):
-  Ridge on ranks  best α=32.0  Spearman +0.5637  (FT OOFs only, n=7)

@@ -4,3 +4,14 @@ __pycache__/
 agent_checkpoints/
 logs/
 .env
+# Local / editor
+.vscode/
+.claude/
+**/.claude/
+
+# Large or generated artifacts
+benchmark/
+difficulty_estimator/.cache/
+difficulty_estimation/catboost_info/
+*.log
+*.pdf
